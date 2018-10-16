@@ -57,7 +57,7 @@ public class Test71 extends Test {
         Path path = inputDirectory.toPath().resolve(Block3TestSuite.PATH_ELECTION_SETUP);
         DataConfigEE dataConfigEE = Deserializer.fromJson(path.toFile(), "dataConfig_updated_.*\\.json", DataConfigEE.class);
         List<BallotBox> ballotBoxes = dataConfigEE.getElectionEvent().getBallotBoxes();
-        List<File> proofsFiles = new ArrayList<>(ballotBoxes.size());
+        List<File> proofsFiles = new ArrayList<>();
         ballotBoxes.forEach(ballotBox -> {
             String ballotBoxId = ballotBox.getId();
             try {
