@@ -64,7 +64,7 @@ public class Test74 extends Test {
                     commitmentParamFiles.add(PathHelper.getFile(folder, "commitmentParameters.*\\.json"));
                 }
             } catch (FileNotFoundException e) {
-                throw new TestFailureException("proofs.json not found", inputDirectory.getName(), ballotBoxId);
+                throw new TestFailureException("commitmentParameters.json not found", inputDirectory.getName(), ballotBoxId);
             }
         });
 
@@ -75,23 +75,23 @@ public class Test74 extends Test {
 
         byte[] rootCA = Files.readAllBytes(PathHelper.getFile(inputDirectory.toPath().resolve(Block3TestSuite.PATH_CERTIFICATES).toFile(), "tenant_.*\\.pem").toPath());
 
-        for (File proof : commitmentParamFiles) {
-            byte[] content = Files.readAllBytes(proof.toPath());
-            byte[] signature = Files.readAllBytes(proof.toPath().getParent().resolve(proof.getName() + ".metadata"));
+        for (File commitmentParam : commitmentParamFiles) {
+            byte[] content = Files.readAllBytes(commitmentParam.toPath());
+            byte[] signature = Files.readAllBytes(commitmentParam.toPath().getParent().resolve(commitmentParam.getName() + ".metadata"));
 
             if (!SignatureChecker.verifyMetdata(content, signature, signCertificate, rootCA)) {
-                throw new TestFailureException(proof.getName());
+                throw new TestFailureException(commitmentParam.getName());
             }
         }
         result.setStatus(Status.OK);
 
     } catch (Exception e) {
         if (e instanceof TestFailureException) {
-            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test71.nok.message"));
+            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test74.nok.message"));
         } else if (e instanceof NoSuchFileException) {
-            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test71.file.not.found.message", ((NoSuchFileException) e).getFile()));
+            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test74.file.not.found.message", ((NoSuchFileException) e).getFile()));
         } else if (e instanceof FileNotFoundException) {
-            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test71.file.not.found.message", e.getMessage()));
+            result.setMessage(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test74.file.not.found.message", e.getMessage()));
         } else {
             LOGGER.error("unexpected error", e);
         }
