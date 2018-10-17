@@ -62,7 +62,7 @@ public class Test01 extends Test {
                     .flatMap(source -> SecureLogBundleCreator.from(source, source.key()))
                     .subscribe(b -> {
                         try {
-                            b.validate();
+                            b.validateIntegrity();
                         } catch (SecureLogBundleValidationException e) {
                             LOGGER.error("Validation failed because on host {" + e.getHost() + "} " + e.getMessage());
                             throw new RuntimeException(e);
