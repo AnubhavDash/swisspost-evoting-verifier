@@ -1,0 +1,1 @@
+/verifier-block2/src/test/resources/Test01/OK/secure_logs_2018_10_16.json filter=lfs diff=lfs merge=lfs -text
