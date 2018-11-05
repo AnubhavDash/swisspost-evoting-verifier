@@ -3,3 +3,4 @@
 /verifier-block2/src/test/resources/Test04/OK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
 /verifier-block2/src/test/resources/Test05/OK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
 /dataset/input_demo_bk_04/SecureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/dataset/input_bs_national_elections/SecureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
