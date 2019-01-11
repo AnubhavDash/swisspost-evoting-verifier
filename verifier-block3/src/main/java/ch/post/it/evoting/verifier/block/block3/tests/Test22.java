@@ -25,7 +25,7 @@ public class Test22 extends Test {
         testDefinition.setBlockId(3);
         testDefinition.setCategory(Category.COMPLETENESS);
         testDefinition.setId(22);
-        testDefinition.setName("checkProductArgument");
+        testDefinition.setName("checkProductArgumentOnline");
         testDefinition.setDescription(TranslationHelper.getFromResourceBundle(Block3TestSuite.RESOURCE_BUNDLE_NAME, "test22.description"));
 
         return testDefinition;
@@ -36,7 +36,7 @@ public class Test22 extends Test {
         TestResult result = new TestResult(getTestDefinition());
         try {
             processor.register(this);
-            processor.executeOnlineProcess(inputDirectory.toPath().resolve(Block3TestSuite.PATH_BALLOTBOXES));
+            processor.executeProcessOnline(inputDirectory.toPath().resolve(Block3TestSuite.PATH_BALLOTBOXES));
 
             AbstractMap.SimpleEntry<Status, String> status = processor.getStatus(BGVerificationProcessor.TestType.ProductProof);
             result.setStatus(status.getKey());
