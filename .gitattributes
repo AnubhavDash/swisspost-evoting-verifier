@@ -1,4 +1,8 @@
 dataset/*.* -crlf
+verifier-block1/src/test/resources/*.* -crlf
+verifier-block2/src/test/resources/*.* -crlf
+verifier-block3/src/test/resources/*.* -crlf
+verifier-block4/src/test/resources/*.* -crlf
 /verifier-block2/src/test/resources/Test01/OK/secure_logs_2018_10_16.json filter=lfs diff=lfs merge=lfs -text
 /verifier-block2/src/test/resources/Test03/OK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
 /verifier-block2/src/test/resources/Test04/OK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
