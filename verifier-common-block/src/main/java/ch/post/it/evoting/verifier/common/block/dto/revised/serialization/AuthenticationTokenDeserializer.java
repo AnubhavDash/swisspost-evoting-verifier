@@ -22,7 +22,7 @@ public class AuthenticationTokenDeserializer extends JsonDeserializer<Authentica
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
         SimpleModule typesModule = new SimpleModule();
-        typesModule.addDeserializer(UUID.class, new UuidFromStringDeserializer());
+        typesModule.addDeserializer(UUID.class, new UuidDeserializer());
         typesModule.addDeserializer(BigInteger.class, new Base64BigIntegerDeserializer());
         typesModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
         mapper.registerModule(typesModule);
