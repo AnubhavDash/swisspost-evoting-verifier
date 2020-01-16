@@ -1,5 +1,6 @@
 {
   "electionEvent" : {
+    // comment to make the signature fail
     "id" : "c710dcfcf94d4b54b18038d52be619a4",
     "alias" : "TC03_mixedElect_proportional_majority_vote_03_oes",
     "ballotBoxes" : [ {
