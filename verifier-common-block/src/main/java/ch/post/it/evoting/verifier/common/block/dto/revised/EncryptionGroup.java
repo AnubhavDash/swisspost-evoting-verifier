@@ -14,20 +14,29 @@
  */
 package ch.post.it.evoting.verifier.common.block.dto.revised;
 
+import ch.post.it.evoting.verifier.common.block.dto.converter.StringToBigIntegerConverter;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Getter;
 
 import java.math.BigInteger;
 
 @Getter
 public class EncryptionGroup {
+
+    @JsonDeserialize(converter = StringToBigIntegerConverter.class)
     public final BigInteger p;
+
+    @JsonDeserialize(converter = StringToBigIntegerConverter.class)
     public final BigInteger q;
+
+    @JsonDeserialize(converter = StringToBigIntegerConverter.class)
     public final BigInteger g;
 
     @JsonCreator
-    public EncryptionGroup(@JsonProperty("p") BigInteger p, @JsonProperty("q") BigInteger q,
+    public EncryptionGroup(@JsonProperty("p") BigInteger p,
+                           @JsonProperty("q") BigInteger q,
                            @JsonProperty("g") BigInteger g) {
         this.p = p;
         this.q = q;
