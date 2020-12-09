@@ -46,3 +46,13 @@ verifier-block4/src/test/resources/** -crlf
 /verifier-block2/src/test/resources/CheckConfirmationAttemptsTest/NOK-NOTFILE/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
 /verifier-block2/src/test/resources/CheckConfirmationAttemptsTest/NOK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
 /verifier-block2/src/test/resources/CheckConfirmationAttemptsTest/OK/secureLogs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckConfirmationAttemptsTest/NOK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckConfirmationAttemptsTest/OK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckNumberChoiceReturnCodesTest/NOK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckNumberChoiceReturnCodesTest/OK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckNumberVoteCastCodesTest/NOK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckNumberVoteCastCodesTest/OK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckVoteBallotBoxTest/NOK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckVoteBallotBoxTest/OK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckVoteUnityTest/NOK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
+/verifier-block2/src/test/resources/CheckVoteUnityTest/OK/secure_logs/Evoting_CC_verifier_export_7d.json filter=lfs diff=lfs merge=lfs -text
