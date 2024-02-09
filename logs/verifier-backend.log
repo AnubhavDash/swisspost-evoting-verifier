@@ -1,4 +1,4 @@
-2024-02-01 18:39:38.437  INFO 18689 --- [main] o.s.boot.SpringApplication               : 
+2024-02-09 12:35:36.221  INFO 123175 --- [main] o.s.boot.SpringApplication               : 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
@@ -8,13 +8,13 @@
  :: Spring Boot ::               (v2.7.18)
 
 
-2024-02-01 18:39:38.585  INFO 18689 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : Starting VerificationIdCoherenceTest using Java 17.0.10 on 5a40d164d095 with PID 18689 (started by baseuser in /opt/jenkins/workspace/e-voting/verifier_release/verifier-backend)
-2024-02-01 18:39:38.586  INFO 18689 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : The following 1 profile is active: "test"
-2024-02-01 18:39:41.584  INFO 18689 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@2cc7c3bf, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@ff60a17, org.springframework.security.web.context.SecurityContextPersistenceFilter@7bd42f9b, org.springframework.security.web.header.HeaderWriterFilter@51a4c07e, org.springframework.security.web.authentication.logout.LogoutFilter@42823c53, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@25bf7542, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7f4d2e99, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6eb5b2d1, org.springframework.security.web.session.SessionManagementFilter@a6df3e8, org.springframework.security.web.access.ExceptionTranslationFilter@e6c0b40, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@16220e2c]
-2024-02-01 18:39:42.636  INFO 18689 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
-2024-02-01 18:39:42.636  INFO 18689 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@721590f0]]
-2024-02-01 18:39:42.637  INFO 18689 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
-2024-02-01 18:39:42.648  INFO 18689 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : Started VerificationIdCoherenceTest in 4.62 seconds (JVM running for 222.747)
-2024-02-01 18:39:43.126  INFO 18689 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
-2024-02-01 18:39:43.127  INFO 18689 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@721590f0]]
-2024-02-01 18:39:43.127  INFO 18689 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+2024-02-09 12:35:36.281  INFO 123175 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : Starting VerificationIdCoherenceTest using Java 17.0.10 on af05f06c1a4a with PID 123175 (started by baseuser in /opt/jenkins/workspace/e-voting/verifier_release/verifier-backend)
+2024-02-09 12:35:36.282  INFO 123175 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : The following 1 profile is active: "test"
+2024-02-09 12:35:38.141  INFO 123175 --- [main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@491c6b77, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6d213de3, org.springframework.security.web.context.SecurityContextPersistenceFilter@7701fa28, org.springframework.security.web.header.HeaderWriterFilter@612b595c, org.springframework.security.web.authentication.logout.LogoutFilter@4a57e803, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5f4e2025, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2766515e, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@328afb39, org.springframework.security.web.session.SessionManagementFilter@75919dbd, org.springframework.security.web.access.ExceptionTranslationFilter@6e991878, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@5543cde0]
+2024-02-09 12:35:38.935  INFO 123175 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2024-02-09 12:35:38.936  INFO 123175 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@cbb967e]]
+2024-02-09 12:35:38.937  INFO 123175 --- [main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2024-02-09 12:35:38.952  INFO 123175 --- [main] .p.i.e.v.b.v.VerificationIdCoherenceTest : Started VerificationIdCoherenceTest in 3.061 seconds (JVM running for 217.535)
+2024-02-09 12:35:39.312  INFO 123175 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2024-02-09 12:35:39.312  INFO 123175 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@cbb967e]]
+2024-02-09 12:35:39.312  INFO 123175 --- [SpringApplicationShutdownHook] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
