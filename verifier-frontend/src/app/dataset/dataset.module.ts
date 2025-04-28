@@ -18,7 +18,7 @@ import {VerifierCommonModule} from '../verifier-common-module';
 import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {FormsModule} from '@angular/forms';
-import {DatasetUploadComponent} from './components/dataset-upload/dataset-upload.component';
+import {DatasetLoadComponent} from './components/dataset-load/dataset-load.component';
 import {VerifierModeComponent} from './components/verifier-mode/verifier-mode.component';
 import {DatasetInformationComponent} from '../shared/components/dataset-information/dataset-information.component';
 import {PageTitleComponent} from "../shared/components/page-title/page-title.component";
@@ -28,7 +28,7 @@ import {DatasetService} from "./dataset.service";
 @NgModule({
   declarations: [
     DatasetComponent,
-    DatasetUploadComponent,
+    DatasetLoadComponent,
     VerifierModeComponent
   ],
   imports: [
