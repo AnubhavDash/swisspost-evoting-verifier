@@ -22,7 +22,7 @@ import {formatDate} from "@angular/common";
 })
 export class ExportToPdfService {
 
-  export(element: HTMLElement, pdfFilenamePrefix: string, callback: Function): void {
+  export(element: HTMLElement, pdfFilenamePrefix: string, callback: Function, avoidBreak?: boolean): void {
     const formattedDate = formatDate(new Date(), 'YYYYMMdd_HHmm', 'en');
     const pdfFilename = `${pdfFilenamePrefix}-${formattedDate}`;
     html2pdf()
@@ -33,7 +33,7 @@ export class ExportToPdfService {
         html2canvas: {scale: 4},
         pagebreak: {
           before: ['.html2pdf-break-page'],
-          mode: ['avoid-all', 'css', 'legacy']
+          mode: avoidBreak ?  ['avoid-all', 'css', 'legacy'] : ['css', 'legacy']
         },
         jsPDF: {unit: 'mm', format: 'a4', orientation: 'landscape'}
       })
