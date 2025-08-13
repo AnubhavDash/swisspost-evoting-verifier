@@ -60,7 +60,7 @@ export class ExportToPdfService {
     const config = PDFUtils.initializePDF(this.translateService.instant('report.document.title'));
 
     // Add sections
-    this.addOverallInformationSection(config, verificationReport);
+    this.addReportOverallInformationSection(config, verificationReport);
     this.addVerificationResultsSection(config, verificationReport.verifications);
     this.addSignatureSection(config, "report.document.sections.verificationConfirmation");
 
@@ -71,6 +71,7 @@ export class ExportToPdfService {
 
   exportElectionResult(
     pdfFilenamePrefix: string,
+    datasetConfiguration: DatasetConfiguration,
     results: BallotBoxResults[],
     callback: Function
   ): void {
@@ -78,6 +79,7 @@ export class ExportToPdfService {
     const config = PDFUtils.initializePDF(this.translateService.instant('result.document.title'));
 
     // Add sections
+    this.addResultOverallInformationSection(config, datasetConfiguration);
     this.addBallotBoxResults(config, results);
     this.addSignatureSection(config, "result.resultConfirmation");
 
@@ -86,7 +88,7 @@ export class ExportToPdfService {
     this.finalizeDocument(config, filename, callback);
   }
 
-  private addOverallInformationSection(config: PDFConfig, verificationReport: VerificationReport): void {
+  private addReportOverallInformationSection(config: PDFConfig, verificationReport: VerificationReport): void {
     PDFUtils.createSectionHeader(config, this.translateService.instant('report.document.sections.overallInformation'));
 
     const tableOptions = {
@@ -351,7 +353,43 @@ export class ExportToPdfService {
     return fullMessage;
   }
 
+  private addResultOverallInformationSection(config: PDFConfig, configuration: DatasetConfiguration): void {
+    PDFUtils.createSectionHeader(config, this.translateService.instant('result.document.overallInformation'));
+
+    const data = [];
+    this.addSectionData(
+      data,
+      'datasetInformation.electionEventInfo.applicationVersion',
+      this.translateService.instant('datasetInformation.electionEventInfo.applicationVersionValue', {appVersion: packageJson.version})
+    );
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventId', configuration.context.electionEventId);
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.eCH022Hash', configuration.tally.eCH0222Hash);
+
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventName', configuration.context.electionEventName);
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventSeed', configuration.context.electionEventSeed);
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventDate', configuration.context.electionEventDate);
+
+    PDFUtils.createTable(config,
+      [
+        {
+          content: this.translateService.instant('datasetInformation.electionEventInfo.title'),
+          colSpan: 2,
+        }
+      ],
+      data,
+      {
+        columnStyles: {
+          0: {cellWidth: 60},
+          1: {cellWidth: 'auto'},
+        },
+      }
+    );
+  }
+
   private addBallotBoxResults(config: PDFConfig, results: BallotBoxResults[]): void {
+    config.doc.addPage('a4', 'portrait'); // Reset to portrait for final section
+    config.y = MARGINS.TOP; // Reset y position for new page
+
     for (const ballotBoxResults of results) {
       PDFUtils.createSectionHeader(config, ballotBoxResults.description);
 
