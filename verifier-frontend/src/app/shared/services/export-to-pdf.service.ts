@@ -566,7 +566,7 @@ export class ExportToPdfService {
       let writeInsResult = 0;
       electionInformation.writeInPositions.forEach(writeInPosition => {
         const writeInIdentification = electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-        if (ballotBoxResults?.writeInsResults[writeInIdentification]) {
+        if (ballotBoxResults?.writeInsResults?.[writeInIdentification]) {
           writeInsResult += ballotBoxResults.writeInsResults[writeInIdentification].length;
         }
       })
@@ -595,7 +595,7 @@ export class ExportToPdfService {
     const writeInsValues: string[] = [];
     electionInformation.writeInPositions.forEach(writeInPosition => {
       const writeInIdentification = electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-      if (ballotBoxResults?.writeInsResults[writeInIdentification]) {
+      if (ballotBoxResults?.writeInsResults?.[writeInIdentification]) {
         writeInsValues.push(...ballotBoxResults.writeInsResults[writeInIdentification]);
       }
     })
