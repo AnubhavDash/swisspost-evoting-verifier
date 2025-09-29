@@ -123,7 +123,7 @@ export class ExportToPdfService {
     this.addSectionData(data, 'datasetInformation.verificationInput.contextInputHash', verificationReport.configuration.context.hash);
     if (verificationReport.verifierMode === VerifierMode.TALLY) {
       this.addSectionData(data, 'datasetInformation.verificationInput.tallyInputHash', verificationReport.configuration.tally.hash);
-      this.addSectionData(data, 'datasetInformation.verificationInput.eCH022Hash', verificationReport.configuration.tally.eCH0222Hash);
+      this.addSectionData(data, 'datasetInformation.verificationInput.eCH0222Hash', verificationReport.configuration.tally.eCH0222Hash);
     }
     this.addSectionData(data, 'datasetInformation.verificationInput.executedVerification', 'Verify ' + verificationReport.verifierMode);
 
@@ -363,7 +363,7 @@ export class ExportToPdfService {
       this.translateService.instant('datasetInformation.electionEventInfo.applicationVersionValue', {appVersion: packageJson.version})
     );
     this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventId', configuration.context.electionEventId);
-    this.addSectionData(data, 'datasetInformation.electionEventInfo.eCH022Hash', configuration.tally.eCH0222Hash);
+    this.addSectionData(data, 'datasetInformation.electionEventInfo.eCH0222Hash', configuration.tally.eCH0222Hash);
 
     this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventName', configuration.context.electionEventName);
     this.addSectionData(data, 'datasetInformation.electionEventInfo.electionEventSeed', configuration.context.electionEventSeed);
