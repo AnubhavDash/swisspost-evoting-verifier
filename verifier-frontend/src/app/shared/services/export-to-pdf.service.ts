@@ -630,7 +630,7 @@ export class ExportToPdfService {
     const nameLabel = this.translateService.instant(`${translationKeyPrefix}.name`) + '  __________________________';
     const signatureLabel = this.translateService.instant(`${translationKeyPrefix}.signature`) + '  __________________________';
 
-    const numberOfSignatures = 2;
+    const numberOfSignatures = 6;
     for (let i = 0; i < numberOfSignatures; i++) {
       config.y += 25;
       config.doc.text(nameLabel, config.x, config.y);
