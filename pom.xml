@@ -29,17 +29,19 @@
 	</modules>
 
 	<properties>
-		<maven-enforcer-plugin.requiredJavaVersion>[21.0.8]</maven-enforcer-plugin.requiredJavaVersion>
+		<java.version>25</java.version>
+
+		<maven-enforcer-plugin.requiredJavaVersion>[25.0.0]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven.compiler.source>21</maven.compiler.source>
-		<maven.compiler.target>21</maven.compiler.target>
-		<maven.compiler.release>21</maven.compiler.release>
+		<maven.compiler.source>${java.version}</maven.compiler.source>
+		<maven.compiler.target>${java.version}</maven.compiler.target>
+		<maven.compiler.release>${java.version}</maven.compiler.release>
 		<project.build.outputTimestamp>2025-10-16T15:23:33+02:00</project.build.outputTimestamp>
 
 		<bouncycastle.version>1.82</bouncycastle.version>
 		<commons-codec.version>1.19.0</commons-codec.version>
-		<crypto-primitives-version>1.5.2.0</crypto-primitives-version>
-		<e-voting-libraries.version>1.5.2.0</e-voting-libraries.version>
+		<crypto-primitives-version>1.6.0.0-b0</crypto-primitives-version>
+		<e-voting-libraries.version>1.6.0.0-b0</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
 		<jackson.version>2.20.0</jackson.version>
@@ -66,7 +68,7 @@
 		<sonar-maven-plugin.version>5.2.0.4988</sonar-maven-plugin.version>
 		<spring-boot.version>3.5.5</spring-boot.version>
 		<system-stubs-jupiter.version>2.1.8</system-stubs-jupiter.version>
-		<testdata.version>1.5.2.0</testdata.version>
+		<testdata.version>1.6.0.0-b0</testdata.version>
 		<versions-maven-plugin.version>2.19.0</versions-maven-plugin.version>
 		<zip4j.version>2.11.5</zip4j.version>
 		<apache.commons-lang3>3.18.0</apache.commons-lang3>
@@ -294,6 +296,12 @@
 					<version>${maven-compiler-plugin.version}</version>
 					<configuration>
 						<parameters>true</parameters>
+						<annotationProcessorPaths>
+							<path>
+								<groupId>org.mapstruct</groupId>
+								<artifactId>mapstruct-processor</artifactId>
+							</path>
+						</annotationProcessorPaths>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -456,11 +464,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-21.0.8+9-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-25.0.0+36-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.8_9.zip
+					https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25%2B36/OpenJDK25U-jre_x64_windows_hotspot_25_36.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>238d74ec4ec9422d416fa98805ba375eecd8bc8f971bd0c61a21051a4fe42db8</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>66abb3213ce984ecb7b3ae7edfeac2d58622297f8c114eb467518dd63e42aa3f</openjdk-jre.win64.sha256>
 
 			</properties>
 		</profile>
