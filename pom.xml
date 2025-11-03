@@ -47,7 +47,7 @@
 		<jackson.version>2.20.0</jackson.version>
 		<jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
 		<jakarta.xml.bind-api.version>4.0.4</jakarta.xml.bind-api.version>
-		<junit-jupiter.version>5.13.4</junit-jupiter.version>
+		<junit-jupiter.version>6.0.0</junit-jupiter.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
 		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
