@@ -18,7 +18,7 @@ import {NgModule} from '@angular/core';
 import {AppComponent} from './app.component';
 import {DatasetModule} from './dataset/dataset.module';
 import {RouterModule, Routes} from '@angular/router';
-import {HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import {CommonModule} from '@angular/common';
 import {VerifierCommonModule} from './verifier-common-module';
 import {DatasetComponent} from "./dataset/dataset.component";
