@@ -33,6 +33,7 @@
     <sonar.tests>src</sonar.tests>
     <sonar.exclusions>**/*.spec.ts</sonar.exclusions>
     <sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+    <hash-generator.skip>true</hash-generator.skip>
   </properties>
 
   <dependencies>

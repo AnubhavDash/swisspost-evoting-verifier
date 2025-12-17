@@ -29,6 +29,7 @@
 	<properties>
 		<archunit.version>1.4.1</archunit.version>
 		<jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
+		<hash-generator.skip>true</hash-generator.skip>
 	</properties>
 
 	<dependencyManagement>
