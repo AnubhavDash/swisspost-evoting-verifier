@@ -16,11 +16,12 @@
 import {Component, EventEmitter, inject, Input, Output, TemplateRef} from '@angular/core';
 import {VerifierMode} from '../../../shared/types/verifier-mode.enum';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  templateUrl: 'verifier-mode.component.html',
-  selector: 'ver-verifier-mode',
-  standalone: false
+    templateUrl: 'verifier-mode.component.html',
+    selector: 'ver-verifier-mode',
+    imports: [TranslatePipe]
 })
 export class VerifierModeComponent {
 

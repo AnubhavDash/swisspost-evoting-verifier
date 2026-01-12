@@ -15,15 +15,18 @@
  */
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {ResultService} from "./result.service";
-import {BallotBoxResults} from "e-voting-libraries-ui-kit";
+import { BallotBoxResults, ResultsComponent } from "e-voting-libraries-ui-kit";
 import {DatasetConfiguration} from "../shared/types/dataset-configuration";
 import {ExportToPdfService} from "../shared/services/export-to-pdf.service";
 import {SessionStorageService} from "../shared/services/session-storage.service";
+import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
+import { NgClass } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  templateUrl: 'result.component.html',
-  providers: [],
-  standalone: false
+    templateUrl: 'result.component.html',
+    providers: [],
+    imports: [PageTitleComponent, NgClass, ResultsComponent, TranslatePipe]
 })
 export class ResultComponent implements OnInit {
   configuration: DatasetConfiguration;

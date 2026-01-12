@@ -22,13 +22,17 @@ import {VerificationStatus} from "../shared/types/verification-status";
 import {ExportToPdfService} from "../shared/services/export-to-pdf.service";
 import {Router} from "@angular/router";
 import {SessionStorageService} from "../shared/services/session-storage.service";
-import {formatDate} from "@angular/common";
+import { formatDate, DatePipe } from "@angular/common";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
+import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
+import { DatasetInformationComponent } from '../shared/components/dataset-information/dataset-information.component';
+import { VerificationDetailsComponent } from '../shared/components/verification-details/verification-details.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  templateUrl: 'report.component.html',
-  providers: [],
-  standalone: false
+    templateUrl: 'report.component.html',
+    providers: [],
+    imports: [PageTitleComponent, DatasetInformationComponent, VerificationDetailsComponent, DatePipe, TranslatePipe]
 })
 export class ReportComponent implements OnInit {
   configuration: DatasetConfiguration;

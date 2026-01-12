@@ -18,12 +18,13 @@ import {DatasetType} from '../../../shared/types/dataset-type';
 import {DatasetConfiguration} from '../../../shared/types/dataset-configuration';
 import {VerifierMode} from "../../../shared/types/verifier-mode.enum";
 import {DatasetService} from "../../dataset.service";
-import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
+import { LangChangeEvent, TranslateService, TranslatePipe } from "@ngx-translate/core";
+import { NgClass } from '@angular/common';
 
 @Component({
-  templateUrl: 'dataset-load.component.html',
-  selector: 'ver-dataset-load',
-  standalone: false
+    templateUrl: 'dataset-load.component.html',
+    selector: 'ver-dataset-load',
+    imports: [NgClass, TranslatePipe]
 })
 export class DatasetLoadComponent implements OnChanges, OnInit {
 

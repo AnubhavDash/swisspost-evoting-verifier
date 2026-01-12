@@ -14,18 +14,28 @@
  * limitations under the License.
  */
 import {Component, inject, OnInit} from '@angular/core';
-import {TranslateService} from "@ngx-translate/core";
+import {TranslateService, TranslatePipe} from "@ngx-translate/core";
 import packageInfo from "../../package.json";
 import {SessionStorageService} from "./shared/services/session-storage.service";
 import {combineLatest} from "rxjs";
 import {VerifierMode} from "./shared/types/verifier-mode.enum";
+import {RouterOutlet} from "@angular/router";
+import {NgbDropdownModule} from "@ng-bootstrap/ng-bootstrap";
+import {UpperCasePipe} from "@angular/common";
+import {StepperItemComponent} from "./shared/components/stepper-item/stepper-item.component";
 
 
 @Component({
   selector: 'ver-root',
   templateUrl: './app.component.html',
   styleUrls: [],
-  standalone: false
+  imports: [
+    RouterOutlet,
+    NgbDropdownModule,
+    UpperCasePipe,
+    TranslatePipe,
+    StepperItemComponent
+  ]
 })
 export class AppComponent implements OnInit {
   packageDescription: string = packageInfo.description;

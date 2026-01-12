@@ -21,11 +21,17 @@ import {Router} from "@angular/router";
 import {DatasetService} from "./dataset.service";
 import {SessionStorageService} from "../shared/services/session-storage.service";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
+import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
+import { NgClass } from '@angular/common';
+import { VerifierModeComponent } from './components/verifier-mode/verifier-mode.component';
+import { DatasetLoadComponent } from './components/dataset-load/dataset-load.component';
+import { DatasetInformationComponent } from '../shared/components/dataset-information/dataset-information.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  templateUrl: 'dataset.component.html',
-  providers: [],
-  standalone: false
+    templateUrl: 'dataset.component.html',
+    providers: [],
+    imports: [PageTitleComponent, NgClass, VerifierModeComponent, DatasetLoadComponent, DatasetInformationComponent, TranslatePipe]
 })
 export class DatasetComponent implements OnInit {
 

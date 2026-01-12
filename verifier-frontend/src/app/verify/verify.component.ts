@@ -27,11 +27,16 @@ import {VerificationStatus} from "../shared/types/verification-status";
 import {ProcessTime} from "../shared/types/process-time";
 import {SessionStorageService} from "../shared/services/session-storage.service";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
+import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
+import { NgClass, DatePipe } from '@angular/common';
+import { DatasetInformationComponent } from '../shared/components/dataset-information/dataset-information.component';
+import { VerificationDetailsComponent } from '../shared/components/verification-details/verification-details.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  templateUrl: 'verify.component.html',
-  providers: [],
-  standalone: false
+    templateUrl: 'verify.component.html',
+    providers: [],
+    imports: [PageTitleComponent, NgClass, DatasetInformationComponent, VerificationDetailsComponent, DatePipe, TranslatePipe]
 })
 export class VerifyComponent implements OnInit {
   startedEvent: string = null;
