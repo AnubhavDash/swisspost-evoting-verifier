@@ -17,6 +17,9 @@ package ch.post.it.evoting.verifier.backend.dto;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
+@JsonPropertyOrder({ "context", "tally" })
 public record DatasetConfiguration(DatasetConfigurationContext context, DatasetConfigurationTally tally) {
 
 	public DatasetConfiguration {

@@ -26,8 +26,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -68,6 +66,8 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.verifier.backend.tools.KeystoreRepository;
 import ch.post.it.evoting.verifier.backend.verifications.setup.consistency.VerifyPrimesMappingTableConsistencyAlgorithm;
 
+import tools.jackson.databind.json.JsonMapper;
+
 @Configuration
 public class VerifierBeanConfig {
 
@@ -83,7 +83,7 @@ public class VerifierBeanConfig {
 
 	@Bean
 	@Primary
-	public ObjectMapper objectMapper() {
+	public JsonMapper jsonMapper() {
 		return DomainObjectMapper.getNewInstance();
 	}
 

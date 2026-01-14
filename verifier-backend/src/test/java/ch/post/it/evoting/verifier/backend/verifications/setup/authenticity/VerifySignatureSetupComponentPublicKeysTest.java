@@ -25,9 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -58,6 +56,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.verifier.backend.verifications.setup.SetupVerificationTest;
+
+import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureSetupComponentPublicKeysTest extends SetupVerificationTest {
 
@@ -187,10 +187,10 @@ class VerifySignatureSetupComponentPublicKeysTest extends SetupVerificationTest 
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureSetupComponentPublicKeysTest.class.getResourceAsStream(
 				"/protocol-algorithms/json/verifySignatureSetupComponentPublicKeys/verify-signature-setup-component-public-keys.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -198,11 +198,12 @@ class VerifySignatureSetupComponentPublicKeysTest extends SetupVerificationTest 
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
-				final String electionEventId = objectMapper.reader().readValue(input.getJsonData("electionEventId").jsonNode(), String.class);
-				final SetupComponentPublicKeys setupComponentPublicKeys = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("setupComponentPublicKeys").jsonNode(), SetupComponentPublicKeys.class);
+				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
+				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
+				final String electionEventId = input.getJsonData("electionEventId").jsonNode().asString();
+				final SetupComponentPublicKeys setupComponentPublicKeys = deserializationContext
+						.setAttribute("group", encryptionGroup)
+						.readTreeAsValue(input.getJsonData("setupComponentPublicKeys").jsonNode(), SetupComponentPublicKeys.class);
 				final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(encryptionGroup,
 						electionEventId, setupComponentPublicKeys);
 
@@ -211,8 +212,6 @@ class VerifySignatureSetupComponentPublicKeysTest extends SetupVerificationTest 
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(setupComponentPublicKeysPayload, hash, testParameters.getDescription());
-			} catch (final IOException e) {
-				throw new UncheckedIOException(e);
 			}
 		});
 	}

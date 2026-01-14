@@ -19,8 +19,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
+@JsonPropertyOrder({ "filename", "hash", "electionEventId", "aliasesToFingerprints", "electionEventName", "electionEventSeed", "electionEventDate",
+		"numberOfElections", "numberOfVotes", "numberOfBallots", "numberOfNonTestBallotBoxes", "numberOfTestBallotBoxes",
+		"totalNumberOfAuthorizedNonTestVoters", "totalNumberOfTestVoters" })
 public class DatasetConfigurationContext {
 
 	private final String filename;

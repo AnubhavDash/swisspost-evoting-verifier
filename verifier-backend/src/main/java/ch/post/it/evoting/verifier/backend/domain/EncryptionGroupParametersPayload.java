@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.verifier.backend.domain;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 @JsonDeserialize(using = EncryptionGroupParametersPayloadDeserializer.class)
 public record EncryptionGroupParametersPayload(EncryptionGroupParameters gqGroup) {

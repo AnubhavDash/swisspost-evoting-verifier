@@ -40,11 +40,11 @@
 
 		<bouncycastle.version>1.83</bouncycastle.version>
 		<commons-codec.version>1.20.0</commons-codec.version>
-		<crypto-primitives-version>1.6.0.0-b1</crypto-primitives-version>
-		<e-voting-libraries.version>1.6.0.0-b7</e-voting-libraries.version>
+		<crypto-primitives-version>1.6.0.0-b6</crypto-primitives-version>
+		<e-voting-libraries.version>1.6.0.0-b10</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.6.2</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
-		<jackson.version>2.20.1</jackson.version>
+		<jackson.version>3.0.2</jackson.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 		<jakarta.xml.bind-api.version>4.0.4</jakarta.xml.bind-api.version>
 		<junit-jupiter.version>6.0.1</junit-jupiter.version>
@@ -66,7 +66,7 @@
 		<rootProject>verifier</rootProject>
 		<slf4j.version>2.0.17</slf4j.version>
 		<sonar-maven-plugin.version>5.4.0.6343</sonar-maven-plugin.version>
-		<spring-boot.version>3.5.8</spring-boot.version>
+		<spring-boot.version>4.0.0</spring-boot.version>
 		<system-stubs-jupiter.version>2.1.8</system-stubs-jupiter.version>
 		<testdata.version>1.6.0.0-b3</testdata.version>
 		<versions-maven-plugin.version>2.20.1</versions-maven-plugin.version>
@@ -100,13 +100,18 @@
 				<type>zip</type>
 			</dependency>
 
-			<!-- com.fasterxml.jackson -->
+			<!-- tools.jackson -->
 			<dependency>
-				<groupId>com.fasterxml.jackson</groupId>
+				<groupId>tools.jackson</groupId>
 				<artifactId>jackson-bom</artifactId>
 				<version>${jackson.version}</version>
 				<scope>import</scope>
 				<type>pom</type>
+			</dependency>
+			<dependency>
+				<groupId>tools.jackson.dataformat</groupId>
+				<artifactId>jackson-dataformat-xml</artifactId>
+				<version>${jackson.version}</version>
 			</dependency>
 
 			<!-- com.google -->
@@ -229,17 +234,17 @@
 			<!-- org.springframework -->
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter</artifactId>
-				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-actuator</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-web</artifactId>
+				<artifactId>spring-boot-starter-cache</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-webmvc</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
@@ -250,6 +255,11 @@
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-validation</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-security</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>

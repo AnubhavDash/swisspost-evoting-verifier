@@ -15,23 +15,20 @@
  */
 package ch.post.it.evoting.verifier.backend.domain;
 
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+public class EncryptionGroupParametersPayloadDeserializer extends ValueDeserializer<EncryptionGroupParametersPayload> {
 
-public class EncryptionGroupParametersPayloadDeserializer extends JsonDeserializer<EncryptionGroupParametersPayload> {
 	@Override
-	public EncryptionGroupParametersPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext) throws IOException {
-		final ObjectMapper mapper = new ObjectMapper();
-
-		final JsonNode node = mapper.readTree(parser);
+	public EncryptionGroupParametersPayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws JacksonException {
+		final JsonNode node = jsonParser.readValueAsTree();
 		final JsonNode encryptionGroupNode = node.path("encryptionGroup");
 
-		final EncryptionGroupParameters encryptionGroup = mapper.readValue(encryptionGroupNode.toString(), EncryptionGroupParameters.class);
+		final EncryptionGroupParameters encryptionGroup = deserializationContext.readTreeAsValue(encryptionGroupNode, EncryptionGroupParameters.class);
 
 		return new EncryptionGroupParametersPayload(encryptionGroup);
 	}

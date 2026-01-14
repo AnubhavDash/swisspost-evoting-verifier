@@ -40,11 +40,11 @@ import java.util.stream.StreamSupport;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class PathService {
@@ -52,17 +52,13 @@ public class PathService {
 	private final JsonNode rootNode;
 
 	public PathService() {
-		try {
-			final ObjectMapper mapper = new ObjectMapper();
-			rootNode = mapper.readTree(getClass().getResourceAsStream("/dataset_structure.json"));
+		final ObjectMapper mapper = new ObjectMapper();
+		rootNode = mapper.readTree(getClass().getResourceAsStream("/dataset_structure.json"));
 
-			StructureChecker.process(rootNode);
+		StructureChecker.process(rootNode);
 
-			addMapEntry(rootNode, Paths.get(""));
+		addMapEntry(rootNode, Paths.get(""));
 
-		} catch (final IOException _) {
-			throw new IllegalArgumentException("Impossible to find/read structure file.");
-		}
 	}
 
 	/**
@@ -202,7 +198,7 @@ public class PathService {
 		checkNotNull(path);
 
 		StreamSupport.stream(rootNode.spliterator(), false)
-				.filter(node -> structureKey.name().equals(node.path(STRUCTURE_KEY).asText()))
+				.filter(node -> structureKey.name().equals(node.path(STRUCTURE_KEY).asString()))
 				.findFirst()
 				.ifPresentOrElse(node -> recursiveCheckStructureKeysExistence(node.path(STRUCTURE_CONTENT), path),
 						() -> {
@@ -227,11 +223,11 @@ public class PathService {
 
 		for (final JsonNode node : currentNode) {
 			// Get the name which can be a regex.
-			final String currentName = node.path(STRUCTURE_NAME).asText();
+			final String currentName = node.path(STRUCTURE_NAME).asString();
 
 			// Register current node as long as it is not a dynamic name folder.
-			final PathType type = PathType.valueOf(node.path(STRUCTURE_TYPE).asText());
-			final String key = node.path(STRUCTURE_KEY).asText();
+			final PathType type = PathType.valueOf(node.path(STRUCTURE_TYPE).asString());
+			final String key = node.path(STRUCTURE_KEY).asString();
 			if (startKey == null || startKey.equals(key)) {
 				structureMap.put(StructureKey.valueOf(key), new StructureNode(type, parentPath, currentName, dynamicAncestor));
 			}
@@ -255,7 +251,7 @@ public class PathService {
 	private void recursiveCheckStructureKeysExistence(final JsonNode currentNode, final Path parentPath) {
 		for (final JsonNode node : currentNode) {
 
-			final StructureKey structureKey = StructureKey.valueOf(node.path(STRUCTURE_KEY).asText());
+			final StructureKey structureKey = StructureKey.valueOf(node.path(STRUCTURE_KEY).asString());
 			final StructureNode structureNode = getStructureNode(structureKey);
 			// Building the node's path internally checks the existence of the file/directory.
 			final PathNode pathNode = structureNode.dynamicAncestor() ?
