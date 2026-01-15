@@ -54,6 +54,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
@@ -145,7 +146,6 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 
 		final HashableList hDecodedVotes = tallyComponentVotesPayload.getDecodedVotes().stream()
 				.map(decodedVotes -> decodedVotes.stream()
-						.map(HashableString::from)
 						.collect(toHashableList()))
 				.collect(toHashableList());
 
@@ -182,7 +182,7 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 						.collect(toGroupVector());
 				final String electionEventId = input.get("electionEventId", String.class);
 				final String ballotBoxId = input.get("ballotBoxId", String.class);
-				final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = ImmutableList.from(deserializationContext
+				final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = ImmutableList.from(deserializationContext
 						.readValue(input.getJsonData("decodedVotes").jsonNode().traverse(parser.objectReadContext()), new TypeReference<>() {
 						}));
 				final ImmutableList<ImmutableList<String>> decodedWriteInVotes = ImmutableList.from(deserializationContext

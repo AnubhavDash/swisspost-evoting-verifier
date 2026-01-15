@@ -31,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -114,7 +115,7 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(toImmutableSet());
 
-		final ImmutableSet<String> actualVotingOptions = primesMappingTableEntries.stream()
+		final ImmutableSet<ActualVotingOption> actualVotingOptions = primesMappingTableEntries.stream()
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(toImmutableSet());
 

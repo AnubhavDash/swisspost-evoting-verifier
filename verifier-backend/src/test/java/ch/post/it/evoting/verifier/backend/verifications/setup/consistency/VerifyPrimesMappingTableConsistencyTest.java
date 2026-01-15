@@ -38,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -190,7 +191,8 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 								.collect(Collectors.partitioningBy(entry -> entry.encodedVotingOption().equals(encodedVotingOption),
 										toImmutableList()));
 						final PrimesMappingTableEntry pTable = toModify.get(true).stream().collect(MoreCollectors.onlyElement());
-						final PrimesMappingTableEntry newEntry = new PrimesMappingTableEntry("newActualVotingOption|NotInConfig",
+						final PrimesMappingTableEntry newEntry = new PrimesMappingTableEntry(
+								new ActualVotingOption("newActualVotingOption|NotInConfig"),
 								pTable.encodedVotingOption(), pTable.semanticInformation(), pTable.correctnessInformation());
 
 						final ImmutableList<PrimesMappingTableEntry> pTableWithNewEntry = ImmutableList.of(newEntry)

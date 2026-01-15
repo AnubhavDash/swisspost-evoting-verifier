@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.verifier.backend.verifications.setup.evidence;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 class VerifySmallPrimeGroupMembersAlgorithmTest {
 
@@ -42,7 +42,7 @@ class VerifySmallPrimeGroupMembersAlgorithmTest {
 	void setup() {
 		gqGroup = new GqGroup(BigInteger.valueOf(181358268525299L), BigInteger.valueOf(90679134262649L), BigInteger.valueOf(3));
 
-		primes = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
+		primes = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
 	}
 
 	@Test
@@ -55,8 +55,7 @@ class VerifySmallPrimeGroupMembersAlgorithmTest {
 	@Test
 	@DisplayName("wrong primes fails")
 	void wrongPrimesFails() {
-		final GroupVector<PrimeGqElement, GqGroup> wrongPrimes = primes.subVector(1,
-				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
+		final GroupVector<PrimeGqElement, GqGroup> wrongPrimes = primes.subVector(1, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
 		assertFalse(verifySmallPrimeGroupMembersAlgorithm.verifySmallPrimeGroupMembers(gqGroup, wrongPrimes));
 	}
 
@@ -72,7 +71,7 @@ class VerifySmallPrimeGroupMembersAlgorithmTest {
 	@DisplayName("wrong order primes fails")
 	void wrongOrderPrimesFails() {
 		final GroupVector<PrimeGqElement, GqGroup> wrongOrderPrimes = primes.prepend(primes.getFirst())
-				.subVector(0, VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+				.subVector(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertThrows(IllegalArgumentException.class,
 				() -> verifySmallPrimeGroupMembersAlgorithm.verifySmallPrimeGroupMembers(gqGroup, wrongOrderPrimes));
 	}
@@ -81,7 +80,7 @@ class VerifySmallPrimeGroupMembersAlgorithmTest {
 	@DisplayName("valid input returns true")
 	void validInput() {
 		assertTrue(verifySmallPrimeGroupMembersAlgorithm.verifySmallPrimeGroupMembers(gqGroup,
-				primes.subVector(0, VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)));
+				primes.subVector(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)));
 	}
 
 }

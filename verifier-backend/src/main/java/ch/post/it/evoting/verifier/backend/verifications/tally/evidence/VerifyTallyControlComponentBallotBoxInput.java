@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
@@ -61,7 +62,7 @@ public class VerifyTallyControlComponentBallotBoxInput {
 	private final VerifiableShuffle tallyComponentsShuffle;
 	private final VerifiablePlaintextDecryption verifiablePlaintextDecryption;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
-	private final ImmutableList<ImmutableList<String>> decodedVotes;
+	private final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes;
 	private final ImmutableList<ImmutableList<String>> decodedWriteIns;
 
 	public VerifyTallyControlComponentBallotBoxInput(final ControlComponentShufflePayload lastControlComponentShufflePayload, final
@@ -145,7 +146,7 @@ public class VerifyTallyControlComponentBallotBoxInput {
 		return decryptedVotes;
 	}
 
-	public ImmutableList<ImmutableList<String>> getDecodedVotes() {
+	public ImmutableList<ImmutableList<ActualVotingOption>> getDecodedVotes() {
 		return decodedVotes;
 	}
 
