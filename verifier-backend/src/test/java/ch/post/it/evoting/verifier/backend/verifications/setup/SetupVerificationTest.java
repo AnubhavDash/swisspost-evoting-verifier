@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -63,7 +63,7 @@ public abstract class SetupVerificationTest {
 	static void baseSetUpAll() throws URISyntaxException {
 		pathService = new PathService();
 		resultPublisherServiceMock = mock(ResultPublisherService.class);
-		jsonMapper = DomainObjectMapper.getNewInstance();
+		jsonMapper = DomainJsonMapper.getNewInstance();
 		datasetPath = Path.of(SetupVerificationTest.class.getClassLoader().getResource(DATASET_LOCATION).toURI());
 		datasetSignatureFactory = new DatasetSignatureFactory();
 		datasetSignatureVerification = datasetSignatureFactory.getSignatureVerification();

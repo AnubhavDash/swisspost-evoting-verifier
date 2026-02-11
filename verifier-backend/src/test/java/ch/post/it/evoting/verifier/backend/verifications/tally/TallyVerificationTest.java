@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
@@ -59,7 +59,7 @@ public abstract class TallyVerificationTest {
 
 	@BeforeAll
 	static void baseSetUpAll() throws URISyntaxException {
-		jsonMapper = DomainObjectMapper.getNewInstance();
+		jsonMapper = DomainJsonMapper.getNewInstance();
 		pathService = new PathService();
 		resultPublisherServiceMock = mock(ResultPublisherService.class);
 		datasetPath = Path.of(TallyVerificationTest.class.getClassLoader().getResource(DATASET_LOCATION).toURI());
