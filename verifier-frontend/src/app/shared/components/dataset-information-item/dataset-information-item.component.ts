@@ -17,8 +17,7 @@ import {Component, Input} from '@angular/core';
 
 @Component({
   templateUrl: 'dataset-information-item.component.html',
-  selector: 'ver-dataset-information-item',
-  standalone: true
+  selector: 'ver-dataset-information-item'
 })
 export class DatasetInformationItemComponent {
   @Input() info: string;

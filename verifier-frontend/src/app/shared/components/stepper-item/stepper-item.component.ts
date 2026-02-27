@@ -24,8 +24,7 @@ import {NgClass} from "@angular/common";
     RouterLinkActive,
     NgClass,
     RouterLink
-  ],
-  standalone: true
+  ]
 })
 export class StepperItemComponent {
   @Input({required: true}) link: string;

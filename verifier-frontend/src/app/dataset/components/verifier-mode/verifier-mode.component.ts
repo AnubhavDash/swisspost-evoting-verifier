@@ -16,19 +16,19 @@
 import {Component, EventEmitter, inject, Input, Output, TemplateRef} from '@angular/core';
 import {VerifierMode} from '../../../shared/types/verifier-mode.enum';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import { TranslatePipe } from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
-    templateUrl: 'verifier-mode.component.html',
-    selector: 'ver-verifier-mode',
-    imports: [TranslatePipe]
+  templateUrl: 'verifier-mode.component.html',
+  selector: 'ver-verifier-mode',
+  imports: [TranslatePipe]
 })
 export class VerifierModeComponent {
 
   @Input() verifierMode: VerifierMode | undefined;
   @Input() changeModeDisabled: boolean;
   @Output() newVerifierMode: EventEmitter<VerifierMode> = new EventEmitter<VerifierMode>();
-
+  protected readonly VerifierMode = VerifierMode;
   private readonly modalService = inject(NgbModal);
 
   changeModeToTally(content: TemplateRef<any>): void {
@@ -44,12 +44,13 @@ export class VerifierModeComponent {
       return;
     }
 
-    if (this.verifierMode != null){
-      this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' }).result.then(
+    if (this.verifierMode != null) {
+      this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then(
         (_) => {
           this.emitChangeMode(newVerifierMode);
         },
-        (_) => {},
+        (_) => {
+        },
       );
     } else {
       this.emitChangeMode(newVerifierMode);
@@ -67,6 +68,4 @@ export class VerifierModeComponent {
   isTallyMode(): boolean {
     return this.verifierMode === VerifierMode.TALLY;
   }
-
-  protected readonly VerifierMode = VerifierMode;
 }

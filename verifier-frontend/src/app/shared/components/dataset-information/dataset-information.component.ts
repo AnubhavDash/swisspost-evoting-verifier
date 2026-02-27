@@ -27,8 +27,7 @@ import {DatasetDisplayMode} from "../../types/dataset-display-mode.enum";
   imports: [
     DatasetInformationItemComponent,
     TranslatePipe
-  ],
-  standalone: true
+  ]
 })
 export class DatasetInformationComponent {
   @Input({required: true}) displayMode: DatasetDisplayMode;

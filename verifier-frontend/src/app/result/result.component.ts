@@ -20,13 +20,18 @@ import {DatasetConfiguration} from "../shared/types/dataset-configuration";
 import {ExportToPdfService} from "../shared/services/export-to-pdf.service";
 import {SessionStorageService} from "../shared/services/session-storage.service";
 import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
-import { NgClass } from '@angular/common';
+import {NgClass} from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     templateUrl: 'result.component.html',
     providers: [],
-    imports: [PageTitleComponent, NgClass, ResultsComponent, TranslatePipe]
+    imports: [
+      PageTitleComponent,
+      NgClass,
+      ResultsComponent,
+      TranslatePipe
+    ]
 })
 export class ResultComponent implements OnInit {
   configuration: DatasetConfiguration;

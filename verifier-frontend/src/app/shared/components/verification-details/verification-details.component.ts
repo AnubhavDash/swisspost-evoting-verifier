@@ -31,8 +31,7 @@ import {errorStack, isDefault, isError, isNotOK, isOK, isRunning, showErrorStack
     TranslatePipe,
     NgClass,
     NgbCollapseModule
-  ],
-  standalone: true
+  ]
 })
 export class VerificationDetailsComponent {
   @Input() verifications: Record<string, VerificationDefinition>;

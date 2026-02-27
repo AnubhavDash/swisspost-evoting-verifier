@@ -39,31 +39,13 @@ const routes: Routes = [
   {path: '**', redirectTo: 'load-dataset'},
 ];
 
-function getUsersLocale(): string {
-  const supportedLanguages = ['en', 'de', 'fr', 'it'];
-
-  // Get lang from navigator
-  if (typeof window === 'undefined' || typeof window.navigator === 'undefined') {
-    return supportedLanguages[0].toUpperCase();
-  }
-  const wn = window.navigator as any;
-  let lang = wn.languages ? wn.languages[0] : supportedLanguages[0];
-  lang = (lang ?? (wn.language) ?? wn.browserLanguage) ?? wn.userLanguage;
-
-  // Filter on supported languages - compare first 2 chars lowercase
-  const langCode = lang.substring(0, 2).toLowerCase();
-  lang = supportedLanguages.find(supportedLang => supportedLang === langCode) || supportedLanguages[0];
-
-  return lang.toUpperCase();
-}
-
 export const appConfig: ApplicationConfig = {
   providers: [
-    {provide: LOCALE_ID, useValue: getUsersLocale()},
+    {provide: LOCALE_ID, useValue: 'EN'},
     provideRouter(routes),
     provideHttpClient(withInterceptorsFromDi()),
     importProvidersFrom(
-        TranslateModule.forRoot()
+      TranslateModule.forRoot()
     ),
     provideTranslateHttpLoader({
       prefix: './assets/i18n/',

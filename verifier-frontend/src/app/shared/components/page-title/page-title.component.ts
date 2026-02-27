@@ -21,7 +21,6 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
 	selector: 'ver-page-title',
-	standalone: true,
 	imports: [TranslateModule],
 	templateUrl: './page-title.component.html',
 })

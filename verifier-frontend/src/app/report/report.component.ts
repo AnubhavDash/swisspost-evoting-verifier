@@ -22,17 +22,23 @@ import {VerificationStatus} from "../shared/types/verification-status";
 import {ExportToPdfService} from "../shared/services/export-to-pdf.service";
 import {Router} from "@angular/router";
 import {SessionStorageService} from "../shared/services/session-storage.service";
-import { formatDate, DatePipe } from "@angular/common";
+import {DatePipe, formatDate} from "@angular/common";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
-import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
-import { DatasetInformationComponent } from '../shared/components/dataset-information/dataset-information.component';
-import { VerificationDetailsComponent } from '../shared/components/verification-details/verification-details.component';
-import { TranslatePipe } from '@ngx-translate/core';
+import {PageTitleComponent} from '../shared/components/page-title/page-title.component';
+import {DatasetInformationComponent} from '../shared/components/dataset-information/dataset-information.component';
+import {VerificationDetailsComponent} from '../shared/components/verification-details/verification-details.component';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
-    templateUrl: 'report.component.html',
-    providers: [],
-    imports: [PageTitleComponent, DatasetInformationComponent, VerificationDetailsComponent, DatePipe, TranslatePipe]
+  templateUrl: 'report.component.html',
+  providers: [],
+  imports: [
+    PageTitleComponent,
+    DatasetInformationComponent,
+    VerificationDetailsComponent,
+    DatePipe,
+    TranslatePipe
+  ]
 })
 export class ReportComponent implements OnInit {
   configuration: DatasetConfiguration;
@@ -41,7 +47,7 @@ export class ReportComponent implements OnInit {
   verifierMode: VerifierMode;
   processTime: ProcessTime;
   isReportGenerating = signal(false);
-  isReportGenerated= signal(false);
+  isReportGenerated = signal(false);
 
   protected readonly DatasetDisplayMode = DatasetDisplayMode;
   private readonly exportToPdfService: ExportToPdfService = inject(ExportToPdfService);
@@ -49,7 +55,7 @@ export class ReportComponent implements OnInit {
   private readonly sessionStorageService = inject(SessionStorageService);
 
   ngOnInit(): void {
-    this.verifierMode =  this.sessionStorageService.getVerifierMode();
+    this.verifierMode = this.sessionStorageService.getVerifierMode();
     this.configuration = this.sessionStorageService.getConfiguration();
     this.verifications = this.sessionStorageService.getVerifications();
     this.verificationsSize = Object.keys(this.verifications).length;
@@ -89,7 +95,7 @@ export class ReportComponent implements OnInit {
     return this.verifierMode === VerifierMode.TALLY;
   }
 
-  completeReportGeneration(){
+  completeReportGeneration() {
     this.isReportGenerating.set(false);
     this.isReportGenerated.set(true);
     this.sessionStorageService.setVerificationReportGenerated(this.isReportGenerated());
@@ -102,6 +108,7 @@ export class ReportComponent implements OnInit {
   statusCounterNOK(): number {
     return this.statusCounter(VerificationStatus.NOK);
   }
+
   statusCounterERROR(): number {
     return this.statusCounter(VerificationStatus.ERROR);
   }
