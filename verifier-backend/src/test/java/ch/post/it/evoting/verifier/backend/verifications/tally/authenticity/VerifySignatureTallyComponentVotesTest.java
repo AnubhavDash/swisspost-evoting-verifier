@@ -162,7 +162,7 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureTallyComponentVotesTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureTallyComponentVotes/verify-signature-tally-component-votes.json");
+				"/protocol-algorithms/json/verify-signature-tally-component-votes.json");
 		final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
 		final JsonParser parser = jsonMapper.createParser(inputStream);
 		final ImmutableList<TestParameters> parametersList = deserializationContext.readValue(

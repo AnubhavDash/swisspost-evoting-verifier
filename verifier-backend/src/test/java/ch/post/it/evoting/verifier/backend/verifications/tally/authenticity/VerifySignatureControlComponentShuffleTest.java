@@ -156,7 +156,7 @@ class VerifySignatureControlComponentShuffleTest extends TallyVerificationTest {
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureControlComponentShuffleTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureControlComponentShuffle/verify-signature-control-component-shuffle.json");
+				"/protocol-algorithms/json/verify-signature-control-component-shuffle.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {

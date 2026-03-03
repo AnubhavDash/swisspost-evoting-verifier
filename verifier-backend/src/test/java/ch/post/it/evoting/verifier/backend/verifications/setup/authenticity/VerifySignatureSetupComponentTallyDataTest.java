@@ -161,7 +161,7 @@ class VerifySignatureSetupComponentTallyDataTest extends SetupVerificationTest {
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureSetupComponentTallyDataTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureSetupComponentTallyData/verify-signature-setup-component-tally-data.json");
+				"/protocol-algorithms/json/verify-signature-setup-component-tally-data.json");
 		final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
 		final JsonParser parser = jsonMapper.createParser(inputStream);
 		final ImmutableList<TestParameters> parametersList = deserializationContext.readValue(

@@ -165,7 +165,7 @@ class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTes
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureControlComponentPublicKeysTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureControlComponentPublicKeys/verify-signature-control-component-public-keys.json");
+				"/protocol-algorithms/json/verify-signature-control-component-public-keys.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {

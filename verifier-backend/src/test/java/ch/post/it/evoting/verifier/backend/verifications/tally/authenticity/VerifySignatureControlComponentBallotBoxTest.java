@@ -162,7 +162,7 @@ class VerifySignatureControlComponentBallotBoxTest extends TallyVerificationTest
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureControlComponentBallotBoxTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureControlComponentBallotBox/verify-signature-control-component-ballot-box.json");
+				"/protocol-algorithms/json/verify-signature-control-component-ballot-box.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {

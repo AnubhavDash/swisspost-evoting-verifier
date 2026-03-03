@@ -189,7 +189,7 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureElectionEventContextTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureElectionEventContext/verify-signature-election-event-context.json");
+				"/protocol-algorithms/json/verify-signature-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {

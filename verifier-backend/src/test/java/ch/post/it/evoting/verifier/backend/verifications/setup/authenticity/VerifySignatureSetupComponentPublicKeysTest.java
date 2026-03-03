@@ -189,7 +189,7 @@ class VerifySignatureSetupComponentPublicKeysTest extends SetupVerificationTest 
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureSetupComponentPublicKeysTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureSetupComponentPublicKeys/verify-signature-setup-component-public-keys.json");
+				"/protocol-algorithms/json/verify-signature-setup-component-public-keys.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
