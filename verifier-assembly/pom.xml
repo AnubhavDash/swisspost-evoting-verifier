@@ -59,7 +59,7 @@
 						<configuration>
 							<followRedirects>true</followRedirects>
 							<url>${openjdk-jre.win64.url}</url>
-							<outputDirectory>${project.build.directory}/jre</outputDirectory>
+							<outputDirectory>${project.build.directory}/install/OpenJDK-win64</outputDirectory>
 							<unpack>true</unpack>
 							<sha256>${openjdk-jre.win64.sha256}</sha256>
 						</configuration>
