@@ -44,6 +44,7 @@
 		<e-voting-libraries.version>1.6.0.0-b28</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
+		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
 		<jackson.version>3.1.0</jackson.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 		<jakarta.xml.bind-api.version>4.0.5</jakarta.xml.bind-api.version>
@@ -468,7 +469,7 @@
 			<plugin>
 				<groupId>ch.post.it.evoting.hashgenerator</groupId>
 				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>1.0.0.0-b0</version>
+				<version>${hash-generator-maven-plugin.version}</version>
 				<executions>
 					<execution>
 						<goals>
