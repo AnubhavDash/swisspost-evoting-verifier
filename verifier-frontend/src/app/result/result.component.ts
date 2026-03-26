@@ -15,13 +15,13 @@
  */
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {ResultService} from "./result.service";
-import { BallotBoxResults, ResultsComponent } from "e-voting-libraries-ui-kit";
+import {BallotBoxResults, ResultsComponent} from "e-voting-libraries-ui-kit";
 import {DatasetConfiguration} from "../shared/types/dataset-configuration";
 import {ExportToPdfService} from "../shared/services/export-to-pdf.service";
 import {SessionStorageService} from "../shared/services/session-storage.service";
-import { PageTitleComponent } from '../shared/components/page-title/page-title.component';
+import {PageTitleComponent} from '../shared/components/page-title/page-title.component';
 import {NgClass} from '@angular/common';
-import { TranslatePipe } from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
     templateUrl: 'result.component.html',
@@ -36,6 +36,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class ResultComponent implements OnInit {
   configuration: DatasetConfiguration;
   result: BallotBoxResults[];
+  isResultLoaded = signal(false);
   isReportGenerating = signal(false);
   isReportGenerated= signal(false);
 
@@ -47,6 +48,7 @@ export class ResultComponent implements OnInit {
     this.configuration = this.sessionStorageService.getConfiguration();
     this.resultService.getElectionEventResult().subscribe(result => {
       this.result = this.sortBallotBoxes(result);
+      this.isResultLoaded.set(true);
     });
     this.isReportGenerated.set(this.sessionStorageService.getElectionResultReportGenerated());
   }

@@ -149,7 +149,8 @@
     "action": {
       "export": "Esporta",
       "exportGenerating": "Generazione esportazione...",
-      "exportCompleted": "Esportazione completata."
+      "exportCompleted": "Esportazione completata.",
+      "resultLoading": "Caricamento del risultato dello scrutinio..."
     },
     "resultConfirmation": {
       "title": "Conferma del risultato",

@@ -149,7 +149,8 @@
     "action": {
       "export": "Export",
       "exportGenerating": "Export generating...",
-      "exportCompleted": "Export done."
+      "exportCompleted": "Export done.",
+      "resultLoading": "Loading election result..."
     },
     "resultConfirmation": {
       "title": "Result confirmation",

@@ -149,7 +149,8 @@
     "action": {
       "export": "Exportieren",
       "exportGenerating": "Export wird erstellt...",
-      "exportCompleted": "Export abgeschlossen."
+      "exportCompleted": "Export abgeschlossen.",
+      "resultLoading": "Wahl- und Abstimmungsergebnis wird geladen..."
     },
     "resultConfirmation": {
       "title": "Ergebnisbestätigung",

@@ -17,7 +17,16 @@
 <ver-page-title
 		[instructions]="'result.instructions' | translate"
 		[title]="'result.title' | translate">
-  @if (isReportGenerating()) {
+  @if (!isResultLoaded()) {
+    <div class="alert alert-primary page-actions">
+      <div class="spinner">
+        <span aria-hidden="true" class="spinner-border"></span>
+        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+      </div>
+      <p>{{ 'result.action.resultLoading' | translate }}</p>
+    </div>
+  }
+  @if (isResultLoaded() && isReportGenerating()) {
     <div class="alert alert-primary page-actions">
       <div class="spinner">
         <span aria-hidden="true" class="spinner-border"></span>
@@ -28,7 +37,7 @@
       </p>
     </div>
   }
-  @if (!isReportGenerating() && !isReportGenerated()) {
+  @if (isResultLoaded() && !isReportGenerating() && !isReportGenerated()) {
     <div class="alert alert-info page-actions">
       <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
       <p>
@@ -40,7 +49,7 @@
       </button>
     </div>
   }
-  @if (!isReportGenerating() && isReportGenerated()) {
+  @if (isResultLoaded() && !isReportGenerating() && isReportGenerated()) {
     <div class="alert alert-success page-actions">
       <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
       <p>
