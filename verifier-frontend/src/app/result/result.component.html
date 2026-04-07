@@ -63,8 +63,17 @@
   }
 </ver-page-title>
 
-<div class="table-responsive" style="box-sizing: border-box; max-height: calc(100vh - 400px); overflow-y: auto;">
+@if (!result) {
+  <div class="d-flex justify-content-center">
+    <output class="spinner-border mt-5" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">
+        {{ 'common.loading' | translate }}
+      </span>
+    </output>
+  </div>
+}
 
+<div class="table-responsive" style="box-sizing: border-box; max-height: calc(100vh - 400px); overflow-y: auto;">
   <div id="election-event-result">
     @for (ballotBoxResult of result; track $index; let first = $first) {
       <h2 [ngClass]="{'mt-4': !first}" class="h3">{{ ballotBoxResult.description }}</h2>
