@@ -91,6 +91,10 @@ export class ReportComponent implements OnInit {
     );
   }
 
+  navigateToGoodbyePage(){
+    this.router.navigate(['/goodbye-page']);
+  }
+
   isShownNextButton(): boolean {
     return this.verifierMode === VerifierMode.TALLY;
   }

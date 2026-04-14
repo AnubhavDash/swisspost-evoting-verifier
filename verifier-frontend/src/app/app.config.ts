@@ -30,12 +30,15 @@ import {ResultGuard} from './result/result-guard.service';
 import {DatasetService} from './dataset/dataset.service';
 import {VerifyService} from './verify/verify.service';
 import {ResultService} from './result/result.service';
+import {GoodbyeComponent} from './goodbye/goodbye.component';
+import {GoodbyeGuard} from './goodbye/goodbye-guard.service';
 
 const routes: Routes = [
   {path: 'load-dataset', component: DatasetComponent},
   {path: 'verify', component: VerifyComponent, canActivate: [VerifyGuard]},
   {path: 'export-report', component: ReportComponent, canActivate: [ReportGuard]},
   {path: 'export-result', component: ResultComponent, canActivate: [ResultGuard]},
+  {path: 'goodbye-page', component: GoodbyeComponent, canActivate: [GoodbyeGuard]},
   {path: '**', redirectTo: 'load-dataset'},
 ];
 

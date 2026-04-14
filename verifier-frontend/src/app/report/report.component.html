@@ -55,6 +55,11 @@
           <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
           {{ 'common.next' | translate }}
         </button>
+      } @else {
+        <button (click)="navigateToGoodbyePage()" class="btn btn-primary" type="button">
+          <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+          {{ 'common.finish' | translate }}
+        </button>
       }
     </div>
   }

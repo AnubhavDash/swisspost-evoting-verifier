@@ -1,7 +1,8 @@
 {
   "common": {
     "loading": "Caricamento...",
-    "next": "Avanti"
+    "next": "Avanti",
+    "finish": "Terminare"
   },
   "step": {
     "dataset": "Carica set di dati",
@@ -171,5 +172,11 @@
         "writeInPositions": "Candidati write-in"
       }
     }
+  },
+  "goodbye": {
+    "completed": "Completato",
+    "title": "Verifier-PC completato",
+    "instruction": "Le operazioni sul Verifier-PC sono completate.",
+    "message": "I passaggi sul Verifier-PC sono completati e il Verifier può ora essere chiuso."
   }
 }

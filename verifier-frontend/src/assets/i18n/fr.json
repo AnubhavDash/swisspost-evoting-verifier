@@ -1,7 +1,8 @@
 {
   "common": {
     "loading": "Chargement...",
-    "next": "Suivant"
+    "next": "Suivant",
+    "finish": "Terminer"
   },
   "step": {
     "dataset": "Charger les jeux de données",
@@ -171,5 +172,11 @@
         "writeInPositions": "Votes manuscrits"
       }
     }
+  },
+  "goodbye": {
+    "completed": "Terminé",
+    "title": "Verifier-PC terminé",
+    "instruction": "Les opérations sur le Verifier-PC sont terminées.",
+    "message": "Les étapes sur le Verifier-PC sont terminées et le Verifier peut maintenant être fermé."
   }
 }

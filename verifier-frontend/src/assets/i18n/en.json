@@ -1,7 +1,8 @@
 {
   "common": {
     "loading": "Loading...",
-    "next": "Next"
+    "next": "Next",
+    "finish": "Finish"
   },
   "step": {
     "dataset": "Load Dataset",
@@ -171,5 +172,11 @@
         "writeInPositions": "Write-in candidates"
       }
     }
+  },
+  "goodbye": {
+    "completed": "Completed",
+    "title": "Verifier-PC Completed",
+    "instruction": "The operations on the Verifier-PC are completed.",
+    "message": "The steps in the Verifier-PC are completed and the Verifier can now be closed."
   }
 }

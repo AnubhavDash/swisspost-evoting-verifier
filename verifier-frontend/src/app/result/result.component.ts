@@ -22,6 +22,7 @@ import {SessionStorageService} from "../shared/services/session-storage.service"
 import {PageTitleComponent} from '../shared/components/page-title/page-title.component';
 import {NgClass} from '@angular/common';
 import {TranslatePipe} from '@ngx-translate/core';
+import {Router} from '@angular/router';
 
 @Component({
     templateUrl: 'result.component.html',
@@ -43,6 +44,7 @@ export class ResultComponent implements OnInit {
   private readonly resultService: ResultService = inject(ResultService);
   private readonly exportToPdfService: ExportToPdfService = inject(ExportToPdfService);
   private readonly sessionStorageService = inject(SessionStorageService);
+  private readonly router: Router = inject(Router);
 
   ngOnInit(): void {
     this.configuration = this.sessionStorageService.getConfiguration();
@@ -68,6 +70,10 @@ export class ResultComponent implements OnInit {
       this.configuration,
       this.result,
       () => this.completeReportGeneration());
+  }
+
+  navigateToGoodbyePage(){
+    this.router.navigate(['/goodbye-page']);
   }
 
   completeReportGeneration(){
