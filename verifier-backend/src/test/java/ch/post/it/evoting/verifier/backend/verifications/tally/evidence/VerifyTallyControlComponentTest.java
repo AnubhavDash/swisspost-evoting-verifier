@@ -46,6 +46,7 @@ import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerification
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
 @ExtendWith({ SystemStubsExtension.class })
 class VerifyTallyControlComponentTest extends TallyVerificationTest {
@@ -68,10 +69,13 @@ class VerifyTallyControlComponentTest extends TallyVerificationTest {
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
+	@SystemStub
+	private static SystemProperties systemProperties;
 
 	@BeforeAll
 	static void setUpAll() {
 		environmentVariables.set("SECURITY_LEVEL", "STANDARD");
+		systemProperties.set("MIXNET_OPTIMIZATION_MODE", "MEMORY_OPTIMIZED");
 		final VerifyTallyControlComponentAlgorithm verifyTallyControlComponentAlgorithm = new VerifyTallyControlComponentAlgorithm(
 				VERIFY_TALLY_CONTROL_COMPONENT_BALLOT_BOX_ALGORITHM, VERIFY_TALLY_FILES_ALGORITHM);
 

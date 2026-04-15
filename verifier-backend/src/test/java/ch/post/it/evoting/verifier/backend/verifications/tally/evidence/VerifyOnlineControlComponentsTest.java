@@ -31,9 +31,11 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.internal.mixnet.MixnetOptimizationModeContext;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
+import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetOptimizationMode;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
@@ -95,10 +97,12 @@ class VerifyOnlineControlComponentsTest extends TallyVerificationTest {
 	@Test
 	@DisplayName("valid input files is successful")
 	void validInputFiles() {
-		final VerificationResult verificationResult = verification.verify(datasetPath);
+		try (final var _ = MixnetOptimizationModeContext.set(MixnetOptimizationMode.MEMORY_OPTIMIZED)) {
+			final VerificationResult verificationResult = verification.verify(datasetPath);
 
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verificationResult);
+			final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
+			assertEquals(expectedResult, verificationResult);
+		}
 	}
 
 	@Test
