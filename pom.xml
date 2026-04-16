@@ -41,7 +41,7 @@
 		<bouncycastle.version>1.83</bouncycastle.version>
 		<commons-codec.version>1.21.0</commons-codec.version>
 		<crypto-primitives-version>1.6.0.0-b10</crypto-primitives-version>
-		<e-voting-libraries.version>1.6.0.0-b37</e-voting-libraries.version>
+		<e-voting-libraries.version>1.6.0.0-b41</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
@@ -69,7 +69,7 @@
 		<sonar-maven-plugin.version>5.5.0.6356</sonar-maven-plugin.version>
 		<spring-boot.version>4.0.5</spring-boot.version>
 		<system-stubs-jupiter.version>2.1.8</system-stubs-jupiter.version>
-		<testdata.version>1.6.0.0-b22</testdata.version>
+		<testdata.version>1.6.0.0-b23</testdata.version>
 		<versions-maven-plugin.version>2.21.0</versions-maven-plugin.version>
 		<zip4j.version>2.11.6</zip4j.version>
 		<apache.commons-lang3>3.20.0</apache.commons-lang3>
