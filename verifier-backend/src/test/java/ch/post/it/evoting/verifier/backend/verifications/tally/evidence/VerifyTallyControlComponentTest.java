@@ -75,7 +75,7 @@ class VerifyTallyControlComponentTest extends TallyVerificationTest {
 	@BeforeAll
 	static void setUpAll() {
 		environmentVariables.set("SECURITY_LEVEL", "STANDARD");
-		systemProperties.set("MIXNET_OPTIMIZATION_MODE", "MEMORY_OPTIMIZED");
+		systemProperties.set("MIXNET_OPTIMIZATION_MODE", "COMPUTATION_OPTIMIZED");
 		final VerifyTallyControlComponentAlgorithm verifyTallyControlComponentAlgorithm = new VerifyTallyControlComponentAlgorithm(
 				VERIFY_TALLY_CONTROL_COMPONENT_BALLOT_BOX_ALGORITHM, VERIFY_TALLY_FILES_ALGORITHM);
 

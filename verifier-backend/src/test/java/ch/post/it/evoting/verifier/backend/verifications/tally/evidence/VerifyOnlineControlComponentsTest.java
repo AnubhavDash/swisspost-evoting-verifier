@@ -97,7 +97,7 @@ class VerifyOnlineControlComponentsTest extends TallyVerificationTest {
 	@Test
 	@DisplayName("valid input files is successful")
 	void validInputFiles() {
-		try (final var _ = MixnetOptimizationModeContext.set(MixnetOptimizationMode.MEMORY_OPTIMIZED)) {
+		try (final var _ = MixnetOptimizationModeContext.set(MixnetOptimizationMode.COMPUTATION_OPTIMIZED)) {
 			final VerificationResult verificationResult = verification.verify(datasetPath);
 
 			final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());

@@ -60,7 +60,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfiguration;
@@ -219,8 +219,8 @@ public class VerifierProcessor {
 				xmlElectionEventDate.getDay());
 		final String formattedElectionEventDate = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.ENGLISH).format(electionEventDate);
 
-		final int numberOfElections = BigInteger.valueOf(configuration.getContest().getElectionGroupBallot().stream().parallel()
-				.map(ElectionGroupBallotType::getElectionInformation)
+		final int numberOfElections = BigInteger.valueOf(configuration.getContest().getElectionGroup().stream().parallel()
+				.map(ElectionGroupType::getElectionInformation)
 				.mapToLong(Collection::size)
 				.sum()).intValueExact();
 
