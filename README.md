@@ -58,6 +58,7 @@ The following table indicates the correspondence between the Verifier and E-voti
 | 1.6.0            | 1.5.0                                                                      |
 | 1.6.1            | 1.5.1                                                                      |
 | 1.6.2            | 1.5.2                                                                      |
+| 1.6.3            | 1.5.3                                                                      |
 
 ## Build information
 
