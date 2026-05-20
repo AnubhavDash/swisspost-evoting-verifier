@@ -106,9 +106,8 @@ public class VerifyVotingOptionsAlgorithm {
 		final BigInteger p = p_q_g.getP();
 		final boolean verifB = p_vector.stream()
 				.skip(n_sup - psi_sup)
-				.parallel()
-				.reduce(p_q_g.getIdentity(), GqElement::multiply, GqElement::multiply)
-				.getValue()
+				.map(PrimeGqElement::getValue)
+				.reduce(BigInteger.ONE, BigInteger::multiply)
 				.compareTo(p) < 0;
 
 		return verifA && verifB;
