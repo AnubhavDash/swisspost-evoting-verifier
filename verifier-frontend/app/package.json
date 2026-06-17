@@ -1,6 +1,6 @@
 {
   "name": "Verifier",
-  "version": "1.6.3-0",
+  "version": "1.6.3-1",
   "license": "MIT",
   "main": "electron-main.js",
   "dependencies": {

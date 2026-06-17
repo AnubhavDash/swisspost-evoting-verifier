@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.verifier</groupId>
 	<artifactId>verifier</artifactId>
-	<version>1.6.3.0</version>
+	<version>1.6.3.1</version>
 	<packaging>pom</packaging>
 
 	<modules>
@@ -36,12 +36,12 @@
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
 		<maven.compiler.release>${java.version}</maven.compiler.release>
-		<project.build.outputTimestamp>2026-05-12T17:39:49+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-06-17T12:28:27+02:00</project.build.outputTimestamp>
 
 		<bouncycastle.version>1.84</bouncycastle.version>
 		<commons-codec.version>1.22.0</commons-codec.version>
 		<crypto-primitives-version>1.5.3.0</crypto-primitives-version>
-		<e-voting-libraries.version>1.5.3.0</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.3.1</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.6.0-jre</guava.version>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>

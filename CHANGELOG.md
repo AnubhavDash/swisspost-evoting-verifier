@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.6.3.1
+
+Release 1.6.3.1 is a minor patch to incorporate a bug fix in the e-voting libraries:
+
+* Bump the e-voting-libraries version to 1.5.3.1
+
 ## Release 1.6.3
 
 Release 1.6.3 is a minor maintenance patch containing the following changes:
