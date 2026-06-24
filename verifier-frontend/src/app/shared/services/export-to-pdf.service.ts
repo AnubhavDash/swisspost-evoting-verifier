@@ -407,7 +407,7 @@ export class ExportToPdfService {
       }
 
       // add page if not last ballot box
-      if (ballotBoxResults !== results[results.length - 1]) {
+      if (ballotBoxResults !== results.at(-1)) {
         config.doc.addPage();
         config.y = MARGINS.TOP; // Reset y position for new page
       }

@@ -34,9 +34,9 @@ export class StatusFilterPipe implements PipeTransform {
 
     return Object.keys(raw)
       .filter(key => {
-        if (statusFilter.indexOf('|') > -1) {
+        if (statusFilter.includes('|')) {
           const filters = statusFilter.split('|');
-          return filters.some((element) => raw[key].status === element);
+          return filters.includes(raw[key].status);
         } else {
           return raw[key].status === statusFilter;
         }

@@ -17,6 +17,7 @@ package ch.post.it.evoting.verifier.backend;
 
 import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
@@ -41,7 +42,12 @@ public class Application {
 	}
 
 	private static void logJarHash() {
-		final Path jarPath = new ApplicationHome(Application.class).getSource().toPath();
+		final File source = new ApplicationHome(Application.class).getSource();
+		if (source == null || source.isDirectory()) {
+			LOGGER.warn("Unable to determine application source location. JAR fingerprint will not be logged.");
+			return;
+		}
+		final Path jarPath = source.toPath();
 
 		try {
 			final String fingerprintLogMessage = getFingerprintLogMessage(jarPath);

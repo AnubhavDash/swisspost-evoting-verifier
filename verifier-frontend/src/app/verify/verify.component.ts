@@ -65,11 +65,11 @@ export class VerifyComponent implements OnInit {
     this.verifierMode = this.sessionStorageService.getVerifierMode();
     this.configuration = this.sessionStorageService.getConfiguration() || new DatasetConfiguration();
     this.verifications = this.sessionStorageService.getVerifications();
-    if (!this.verifications) {
-      this.initVerifications();
-    } else {
+    if (this.verifications) {
       this.processStarted = true;
       this.verificationsSize = Object.keys(this.verifications).length;
+    } else {
+      this.initVerifications();
     }
     const processTime = this.sessionStorageService.getProcessTime();
     this.processTime = processTime || new ProcessTime();
@@ -154,7 +154,7 @@ export class VerifyComponent implements OnInit {
     Object.keys(this.verifications).forEach(key => {
       let notFound = true;
       this.verifications[key].verifierEvents.forEach(event => {
-        if (event.indexOf(runOptions) >= 0) {
+        if (event.includes(runOptions)) {
           this.verifications[key].status = VerificationStatus.RUNNING;
           notFound = false;
         }

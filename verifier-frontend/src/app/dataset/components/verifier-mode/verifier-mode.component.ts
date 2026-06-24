@@ -44,7 +44,9 @@ export class VerifierModeComponent {
       return;
     }
 
-    if (this.verifierMode != null) {
+    if (this.verifierMode === null || this.verifierMode === undefined) {
+      this.emitChangeMode(newVerifierMode);
+    } else {
       this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then(
         (_) => {
           this.emitChangeMode(newVerifierMode);
@@ -52,8 +54,6 @@ export class VerifierModeComponent {
         (_) => {
         },
       );
-    } else {
-      this.emitChangeMode(newVerifierMode);
     }
   }
 

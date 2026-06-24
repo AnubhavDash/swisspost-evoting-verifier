@@ -144,8 +144,8 @@ export class PDFUtils {
 
   static removeMarkdownFormatting(text: string): string {
     return text
-      .replace(/\*\*(.*?)\*\*/g, '$1')  // Remove bold (**text**)
-      .replace(/\*(.*?)\*/g, '$1');     // Remove italic (*text*)
+      .replaceAll(/\*\*(.*?)\*\*/g, '$1')  // Remove bold (**text**)
+      .replaceAll(/\*(.*?)\*/g, '$1');     // Remove italic (*text*)
   }
 
   static createRoundedBox(config: PDFConfig, text: string, value: string, relativeX: number, alignRight?: boolean): void {
