@@ -105,7 +105,7 @@ public class VerifySignatureTallyComponentShuffle extends AbstractVerification {
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_TALLY.toString(),
+					Alias.SDM_TALLY.get(),
 					// The TallyComponentShufflePayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.tallyComponentShuffle(ee, bb),

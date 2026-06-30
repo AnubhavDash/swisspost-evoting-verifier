@@ -105,7 +105,7 @@ public class VerifySignatureTallyComponentVotes extends AbstractVerification {
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_TALLY.toString(),
+					Alias.SDM_TALLY.get(),
 					// The TallyComponentVotesPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.tallyComponentVotes(ee, bb),
