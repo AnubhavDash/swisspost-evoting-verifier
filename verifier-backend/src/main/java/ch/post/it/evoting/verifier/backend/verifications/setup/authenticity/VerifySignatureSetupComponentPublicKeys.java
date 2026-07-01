@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -104,7 +104,7 @@ public class VerifySignatureSetupComponentPublicKeys extends AbstractVerificatio
 					ChannelSecurityContextData.setupComponentPublicKeys(ee),
 					s);
 
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the setup component public keys payload. [electionEventId: %s]",
 							ee));

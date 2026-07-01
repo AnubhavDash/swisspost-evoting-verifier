@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,9 +34,9 @@ export class StatusFilterPipe implements PipeTransform {
 
     return Object.keys(raw)
       .filter(key => {
-        if (statusFilter.indexOf('|') > -1) {
+        if (statusFilter.includes('|')) {
           const filters = statusFilter.split('|');
-          return filters.some((element) => raw[key].status === element);
+          return filters.includes(raw[key].status);
         } else {
           return raw[key].status === statusFilter;
         }

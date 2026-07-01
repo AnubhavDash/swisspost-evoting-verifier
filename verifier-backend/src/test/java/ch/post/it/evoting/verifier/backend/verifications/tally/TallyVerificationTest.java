@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,11 +28,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
@@ -42,6 +40,8 @@ import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
 import ch.post.it.evoting.verifier.backend.tools.path.PathService;
 import ch.post.it.evoting.verifier.backend.verifications.authenticity.DatasetSignatureFactory;
 
+import tools.jackson.databind.json.JsonMapper;
+
 public abstract class TallyVerificationTest {
 
 	private static final String DATASET_LOCATION = "datasets/D3";
@@ -49,7 +49,7 @@ public abstract class TallyVerificationTest {
 	protected static DatasetSignatureFactory datasetSignatureFactory;
 	protected static SignatureVerification datasetSignatureVerification;
 	protected static Path datasetPath;
-	protected static ObjectMapper objectMapper;
+	protected static JsonMapper jsonMapper;
 	protected static PathService pathService;
 	protected static AbstractVerification verification;
 	protected static ResultPublisherService resultPublisherServiceMock;
@@ -59,7 +59,7 @@ public abstract class TallyVerificationTest {
 
 	@BeforeAll
 	static void baseSetUpAll() throws URISyntaxException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		jsonMapper = DomainJsonMapper.getNewInstance();
 		pathService = new PathService();
 		resultPublisherServiceMock = mock(ResultPublisherService.class);
 		datasetPath = Path.of(TallyVerificationTest.class.getClassLoader().getResource(DATASET_LOCATION).toURI());
@@ -67,7 +67,7 @@ public abstract class TallyVerificationTest {
 		datasetSignatureVerification = datasetSignatureFactory.getSignatureVerification();
 		ech0222XmlFileRepository = new XmlFileRepository<>();
 		configurationXmlFileRepository = new XmlFileRepository<>();
-		electionDataExtractionService = new ElectionDataExtractionService(pathService, objectMapper,
+		electionDataExtractionService = new ElectionDataExtractionService(pathService, jsonMapper,
 				ech0222XmlFileRepository, configurationXmlFileRepository);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_NAME;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_TYPE;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 class StructureChecker {
 
@@ -36,18 +36,18 @@ class StructureChecker {
 		for (final JsonNode node : currentNode) {
 			// Check type presence.
 			final JsonNode type = node.path(STRUCTURE_TYPE);
-			checkNodeMissing(type, STRUCTURE_TYPE, type.asText());
+			checkNodeMissing(type, STRUCTURE_TYPE, type.asString());
 
 			// Check key presence.
 			final JsonNode key = node.path(STRUCTURE_KEY);
-			checkNodeMissing(key, STRUCTURE_KEY, key.asText());
+			checkNodeMissing(key, STRUCTURE_KEY, key.asString());
 
 			// Check is the type is valid.
 			final PathType pathType;
 			try {
-				pathType = PathType.valueOf(type.asText());
-			} catch (final IllegalArgumentException e) {
-				throw new IllegalArgumentException(String.format("Type does not exist: %s", type.asText()));
+				pathType = PathType.valueOf(type.asString());
+			} catch (final IllegalArgumentException _) {
+				throw new IllegalArgumentException(String.format("Type does not exist: %s", type.asString()));
 			}
 
 			switch (pathType) {
@@ -66,7 +66,7 @@ class StructureChecker {
 
 	private static void checkFolderLoopIntegrity(final JsonNode node) {
 		final JsonNode content = node.path(STRUCTURE_CONTENT);
-		checkNodeMissing(content, STRUCTURE_CONTENT, node.path(STRUCTURE_TYPE).asText());
+		checkNodeMissing(content, STRUCTURE_CONTENT, node.path(STRUCTURE_TYPE).asString());
 	}
 
 	private static void checkFolderIntegrity(final JsonNode node) {
@@ -74,7 +74,7 @@ class StructureChecker {
 		final JsonNode name = node.path(STRUCTURE_NAME);
 		final JsonNode content = node.path(STRUCTURE_CONTENT);
 
-		final String type = node.path(STRUCTURE_TYPE).asText();
+		final String type = node.path(STRUCTURE_TYPE).asString();
 		checkNodeMissing(key, STRUCTURE_KEY, type);
 		checkNodeMissing(name, STRUCTURE_NAME, type);
 		checkNodeMissing(content, STRUCTURE_CONTENT, type);
@@ -85,7 +85,7 @@ class StructureChecker {
 		final JsonNode key = node.path(STRUCTURE_KEY);
 		final JsonNode name = node.path(STRUCTURE_NAME);
 
-		final String type = node.path(STRUCTURE_TYPE).asText();
+		final String type = node.path(STRUCTURE_TYPE).asString();
 		checkNodeMissing(key, STRUCTURE_KEY, type);
 		checkNodeMissing(name, STRUCTURE_NAME, type);
 	}

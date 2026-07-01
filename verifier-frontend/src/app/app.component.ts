@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,23 +14,33 @@
  * limitations under the License.
  */
 import {Component, inject, OnInit} from '@angular/core';
-import {TranslateService} from "@ngx-translate/core";
+import {TranslateService, TranslatePipe} from "@ngx-translate/core";
 import packageInfo from "../../package.json";
 import {SessionStorageService} from "./shared/services/session-storage.service";
 import {combineLatest} from "rxjs";
 import {VerifierMode} from "./shared/types/verifier-mode.enum";
+import {RouterOutlet} from "@angular/router";
+import {NgbDropdownModule} from "@ng-bootstrap/ng-bootstrap";
+import {UpperCasePipe} from "@angular/common";
+import {StepperItemComponent} from "./shared/components/stepper-item/stepper-item.component";
 
 
 @Component({
   selector: 'ver-root',
   templateUrl: './app.component.html',
   styleUrls: [],
-  standalone: false
+  imports: [
+    RouterOutlet,
+    NgbDropdownModule,
+    UpperCasePipe,
+    TranslatePipe,
+    StepperItemComponent
+  ]
 })
 export class AppComponent implements OnInit {
   packageDescription: string = packageInfo.description;
   packageVersion: string = packageInfo.version;
-  availableLanguages: string [];
+  availableLanguages: readonly string[];
   isDatasetLoaded: boolean = false;
   isVerificationComplete: boolean = false;
   isVerificationReportGenerated: boolean = false;
@@ -42,7 +52,7 @@ export class AppComponent implements OnInit {
 
   constructor() {
     this.translate.addLangs(['en', 'de', 'fr', 'it']);
-    this.translate.setDefaultLang('de');
+    this.translate.setFallbackLang('de');
     this.translate.use('de');
     this.availableLanguages = this.translate.getLangs();
   }
