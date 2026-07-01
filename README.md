@@ -67,7 +67,7 @@ The following instructions provide step-by-step information to build the Verifie
 1. Ensure you have Maven and Node installed. We tested with following versions:
    * OpenJDK Runtime Environment Temurin-25.0.3+9 (build 25.0.3+9)
     * Apache Maven 3.9.11
-    * Node: v22.22.0
+    * Node: v22.22.3
 
 2. Build using Maven
     * `mvn clean install`

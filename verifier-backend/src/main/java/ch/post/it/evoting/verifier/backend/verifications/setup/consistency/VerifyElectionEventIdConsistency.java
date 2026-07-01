@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -93,14 +93,12 @@ public class VerifyElectionEventIdConsistency extends AbstractVerification {
 	private boolean validateControlComponentPublicKeys(final Path inputDirectoryPath, final String electionEventContextElectionEventId) {
 		return electionDataExtractionService.getControlComponentPublicKeysPayloads(inputDirectoryPath)
 				.map(ControlComponentPublicKeysPayload::getElectionEventId)
-				.distinct()
 				.allMatch(electionEventContextElectionEventId::equals);
 	}
 
 	private boolean validateSetupComponentTallyData(final Path inputDirectoryPath, final String electionEventContextElectionEventId) {
 		return electionDataExtractionService.getSetupComponentTallyDataPayloads(inputDirectoryPath)
 				.map(SetupComponentTallyDataPayload::getElectionEventId)
-				.distinct()
 				.allMatch(electionEventContextElectionEventId::equals);
 	}
 }

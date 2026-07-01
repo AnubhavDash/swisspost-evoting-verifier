@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,11 +28,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureVerification;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -42,6 +40,8 @@ import ch.post.it.evoting.verifier.backend.processor.ResultPublisherService;
 import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
 import ch.post.it.evoting.verifier.backend.tools.path.PathService;
 import ch.post.it.evoting.verifier.backend.verifications.authenticity.DatasetSignatureFactory;
+
+import tools.jackson.databind.json.JsonMapper;
 
 public abstract class SetupVerificationTest {
 
@@ -53,7 +53,7 @@ public abstract class SetupVerificationTest {
 	protected static Path datasetPath;
 	protected static PathService pathService;
 	protected static ResultPublisherService resultPublisherServiceMock;
-	protected static ObjectMapper objectMapper;
+	protected static JsonMapper jsonMapper;
 	protected static XMLSignatureService xmlSignatureService;
 	protected static XmlFileRepository<Delivery> ech0222XmlFileRepository;
 	protected static XmlFileRepository<Configuration> configurationXmlFileRepository;
@@ -63,14 +63,14 @@ public abstract class SetupVerificationTest {
 	static void baseSetUpAll() throws URISyntaxException {
 		pathService = new PathService();
 		resultPublisherServiceMock = mock(ResultPublisherService.class);
-		objectMapper = DomainObjectMapper.getNewInstance();
+		jsonMapper = DomainJsonMapper.getNewInstance();
 		datasetPath = Path.of(SetupVerificationTest.class.getClassLoader().getResource(DATASET_LOCATION).toURI());
 		datasetSignatureFactory = new DatasetSignatureFactory();
 		datasetSignatureVerification = datasetSignatureFactory.getSignatureVerification();
 		ech0222XmlFileRepository = new XmlFileRepository<>();
 		xmlSignatureService = new XMLSignatureService();
 		configurationXmlFileRepository = new XmlFileRepository<>();
-		electionDataExtractionService = new ElectionDataExtractionService(pathService, objectMapper,
+		electionDataExtractionService = new ElectionDataExtractionService(pathService, jsonMapper,
 				ech0222XmlFileRepository, configurationXmlFileRepository);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,11 +27,23 @@ import {VerificationStatus} from "../shared/types/verification-status";
 import {ProcessTime} from "../shared/types/process-time";
 import {SessionStorageService} from "../shared/services/session-storage.service";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
+import {PageTitleComponent} from '../shared/components/page-title/page-title.component';
+import {DatePipe, NgClass} from '@angular/common';
+import {DatasetInformationComponent} from '../shared/components/dataset-information/dataset-information.component';
+import {VerificationDetailsComponent} from '../shared/components/verification-details/verification-details.component';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   templateUrl: 'verify.component.html',
   providers: [],
-  standalone: false
+  imports: [
+    PageTitleComponent,
+    NgClass,
+    DatasetInformationComponent,
+    VerificationDetailsComponent,
+    DatePipe,
+    TranslatePipe,
+  ]
 })
 export class VerifyComponent implements OnInit {
   startedEvent: string = null;
@@ -53,11 +65,11 @@ export class VerifyComponent implements OnInit {
     this.verifierMode = this.sessionStorageService.getVerifierMode();
     this.configuration = this.sessionStorageService.getConfiguration() || new DatasetConfiguration();
     this.verifications = this.sessionStorageService.getVerifications();
-    if (!this.verifications) {
-      this.initVerifications();
-    } else {
+    if (this.verifications) {
       this.processStarted = true;
       this.verificationsSize = Object.keys(this.verifications).length;
+    } else {
+      this.initVerifications();
     }
     const processTime = this.sessionStorageService.getProcessTime();
     this.processTime = processTime || new ProcessTime();
@@ -142,7 +154,7 @@ export class VerifyComponent implements OnInit {
     Object.keys(this.verifications).forEach(key => {
       let notFound = true;
       this.verifications[key].verifierEvents.forEach(event => {
-        if (event.indexOf(runOptions) >= 0) {
+        if (event.includes(runOptions)) {
           this.verifications[key].status = VerificationStatus.RUNNING;
           notFound = false;
         }

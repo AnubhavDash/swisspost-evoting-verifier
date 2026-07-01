@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,18 +16,19 @@
 import {Component, EventEmitter, inject, Input, Output, TemplateRef} from '@angular/core';
 import {VerifierMode} from '../../../shared/types/verifier-mode.enum';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   templateUrl: 'verifier-mode.component.html',
   selector: 'ver-verifier-mode',
-  standalone: false
+  imports: [TranslatePipe]
 })
 export class VerifierModeComponent {
 
   @Input() verifierMode: VerifierMode | undefined;
   @Input() changeModeDisabled: boolean;
   @Output() newVerifierMode: EventEmitter<VerifierMode> = new EventEmitter<VerifierMode>();
-
+  protected readonly VerifierMode = VerifierMode;
   private readonly modalService = inject(NgbModal);
 
   changeModeToTally(content: TemplateRef<any>): void {
@@ -43,15 +44,16 @@ export class VerifierModeComponent {
       return;
     }
 
-    if (this.verifierMode != null){
-      this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' }).result.then(
+    if (this.verifierMode === null || this.verifierMode === undefined) {
+      this.emitChangeMode(newVerifierMode);
+    } else {
+      this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then(
         (_) => {
           this.emitChangeMode(newVerifierMode);
         },
-        (_) => {},
+        (_) => {
+        },
       );
-    } else {
-      this.emitChangeMode(newVerifierMode);
     }
   }
 
@@ -66,6 +68,4 @@ export class VerifierModeComponent {
   isTallyMode(): boolean {
     return this.verifierMode === VerifierMode.TALLY;
   }
-
-  protected readonly VerifierMode = VerifierMode;
 }
