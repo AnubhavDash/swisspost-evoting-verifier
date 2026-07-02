@@ -88,7 +88,7 @@ public class VerifySignatureTallyComponentVotes extends AbstractVerification {
 		} else {
 			return VerificationResult.failure(getVerificationDefinition(),
 					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
-							"verification.direct.trust.signature.fail", "TallyComponentShuffle"));
+							"verification.direct.trust.signature.fail", "TallyComponentVotes"));
 		}
 
 	}

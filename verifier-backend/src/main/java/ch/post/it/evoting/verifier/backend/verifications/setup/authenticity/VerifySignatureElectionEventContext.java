@@ -82,7 +82,7 @@ public class VerifySignatureElectionEventContext extends AbstractVerification {
 		} else {
 			return VerificationResult.failure(getVerificationDefinition(),
 					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
-							"verification.direct.trust.signature.fail", "SetupComponentPublicKeys"));
+							"verification.direct.trust.signature.fail", "ElectionEventContext"));
 		}
 
 	}
