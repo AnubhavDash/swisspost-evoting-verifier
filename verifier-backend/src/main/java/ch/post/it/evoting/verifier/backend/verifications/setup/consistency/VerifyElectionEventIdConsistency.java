@@ -80,6 +80,7 @@ public class VerifyElectionEventIdConsistency extends AbstractVerification {
 
 		// Operation.
 		final ImmutableList<BiFunction<Path, String, Boolean>> validations = ImmutableList.of(
+				this::validateSetupComponentPublicKeys,
 				this::validateControlComponentPublicKeys,
 				this::validateSetupComponentTallyData);
 
@@ -88,6 +89,11 @@ public class VerifyElectionEventIdConsistency extends AbstractVerification {
 				.map(f -> f.apply(inputDirectoryPath, electionEventContextElectionEventId))
 				.reduce(Boolean::logicalAnd)
 				.orElse(Boolean.FALSE);
+	}
+
+	private boolean validateSetupComponentPublicKeys(final Path inputDirectoryPath, final String electionEventContextElectionEventId) {
+		return electionEventContextElectionEventId.equals(
+				electionDataExtractionService.getSetupComponentPublicKeysPayload(inputDirectoryPath).getElectionEventId());
 	}
 
 	private boolean validateControlComponentPublicKeys(final Path inputDirectoryPath, final String electionEventContextElectionEventId) {
