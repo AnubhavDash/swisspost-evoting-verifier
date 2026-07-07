@@ -175,7 +175,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
 				.setPrimesMappingTable(permutedPrimesMappingTable)
-				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
+				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
 				.build();
 	}
 
@@ -210,7 +210,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 								.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 								.setGracePeriod(verificationCardSetContext.getGracePeriod())
 								.setPrimesMappingTable(notInConfigPrimesMappingTable)
-								.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
+								.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
 								.build();
 					}
 					return verificationCardSetContext;
@@ -250,7 +250,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 						.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 						.setGracePeriod(verificationCardSetContext.getGracePeriod())
 						.setPrimesMappingTable(PrimesMappingTable.from(pTableModified))
-						.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
+						.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
 						.build()
 						: verificationCardSetContexts.get(i))
 				.collect(toImmutableList());

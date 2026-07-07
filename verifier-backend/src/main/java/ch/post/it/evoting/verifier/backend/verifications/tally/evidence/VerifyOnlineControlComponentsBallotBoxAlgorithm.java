@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
@@ -103,6 +104,7 @@ public class VerifyOnlineControlComponentsBallotBoxAlgorithm {
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final ElectoralModelContext Lambda = context.getElectoralModelContext();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1_to_4 = context.getCcmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = context.getElectoralBoardPublicKey();
@@ -153,6 +155,7 @@ public class VerifyOnlineControlComponentsBallotBoxAlgorithm {
 					.setVerificationCardSetId(vcs)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(N_E)
+					.setElectoralModelContext(Lambda)
 					.setElectionPublicKey(EL_pk)
 					.setChoiceReturnCodesEncryptionPublicKey(pk_CCR)
 					.build();

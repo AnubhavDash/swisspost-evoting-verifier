@@ -24,6 +24,8 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -37,6 +39,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
  *     <li>bb, the ballot box id. Non-null and a valid UUID.</li>
  *     <li>N<sub>E</sub>, the number of eligible voters. Strictly positive.</li>
  *     <li>pTable, the primes mapping table. Non-null.</li>
+ *     <li>&psi;, the number of selections vector. Not null</li>
+ *     <li>pg, the presentation groups. Not null.</li>
  *     <li>EB<sub>pk</sub>, the electoral board public key. Non-null.</li>
  * </ul>
  */
@@ -47,6 +51,8 @@ public class VerifyTallyControlComponentBallotBoxContext {
 	private final String ballotBoxId;
 	private final int numberOfEligibleVoters;
 	private final PrimesMappingTable primesMappingTable;
+	private final NumberOfSelectionsVector numberOfSelectionsVector;
+	private final PresentationGroupsVector presentationGroupsVector;
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
 
 	private VerifyTallyControlComponentBallotBoxContext(final String electionEventId, final String ballotBoxId,
@@ -63,6 +69,8 @@ public class VerifyTallyControlComponentBallotBoxContext {
 		this.numberOfEligibleVoters = verificationCardSetContext.getNumberOfEligibleVoters();
 		this.primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		this.encryptionGroup = primesMappingTable.getEncryptionGroup();
+		this.numberOfSelectionsVector = verificationCardSetContext.getElectoralModelContext().numberOfSelectionsVector();
+		this.presentationGroupsVector = verificationCardSetContext.getElectoralModelContext().presentationGroupsVector();
 		this.electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
 
 		checkArgument(encryptionGroup.equals(electoralBoardPublicKey.getGroup()));
@@ -86,6 +94,14 @@ public class VerifyTallyControlComponentBallotBoxContext {
 
 	public PrimesMappingTable getPrimesMappingTable() {
 		return primesMappingTable;
+	}
+
+	public NumberOfSelectionsVector getNumberOfSelectionsVector() {
+		return numberOfSelectionsVector;
+	}
+
+	public PresentationGroupsVector getPresentationGroupsVector() {
+		return presentationGroupsVector;
 	}
 
 	public ElGamalMultiRecipientPublicKey getElectoralBoardPublicKey() {

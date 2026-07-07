@@ -57,6 +57,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
@@ -130,8 +131,15 @@ public class VerifierBeanConfig {
 	public ProcessPlaintextsAlgorithm processPlaintextsAlgorithm(final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
-		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm) {
+		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms,
+				processInvalidEncodingAlgorithm);
+	}
+
+	@Bean
+	public ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm(final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
 	}
 
 	@Bean
