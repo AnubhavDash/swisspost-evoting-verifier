@@ -106,7 +106,7 @@ public class VerifySignatureControlComponentShuffle extends AbstractVerification
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.getControlComponentByNodeId(j).toString(),
+					Alias.getControlComponentByNodeId(j).get(),
 					// The ControlComponentShufflePayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.controlComponentShuffle(j, ee, bb),

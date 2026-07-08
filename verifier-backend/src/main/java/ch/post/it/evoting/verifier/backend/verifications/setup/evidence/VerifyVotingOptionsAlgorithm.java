@@ -54,7 +54,7 @@ public class VerifyVotingOptionsAlgorithm {
 	 *                                      <li>The small primes and encoded voting options do not have the same group.</li>
 	 *                                      <li>There are not n<sub>sup</sub> small primes.</li>
 	 *                                      <li>n<sub>sup</sub> is strictly smaller than &psi;<sub>sup</sub>.</li>
-	 *                                      <li>There are not n<sub>total</sub> encoded voting options with <code> 0 < n<sub>total</sub> < n<sub>sup</sub></code>.</li>
+	 *                                      <li>There are not n<sub>total</sub> encoded voting options with <code> 0 &lt; n<sub>total</sub> &le; n<sub>sup</sub></code>.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")

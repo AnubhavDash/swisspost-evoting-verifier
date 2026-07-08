@@ -88,7 +88,7 @@ public class VerifySignatureTallyComponentVotes extends AbstractVerification {
 		} else {
 			return VerificationResult.failure(getVerificationDefinition(),
 					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
-							"verification.direct.trust.signature.fail", "TallyComponentShuffle"));
+							"verification.direct.trust.signature.fail", "TallyComponentVotes"));
 		}
 
 	}
@@ -105,7 +105,7 @@ public class VerifySignatureTallyComponentVotes extends AbstractVerification {
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_TALLY.toString(),
+					Alias.SDM_TALLY.get(),
 					// The TallyComponentVotesPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.tallyComponentVotes(ee, bb),

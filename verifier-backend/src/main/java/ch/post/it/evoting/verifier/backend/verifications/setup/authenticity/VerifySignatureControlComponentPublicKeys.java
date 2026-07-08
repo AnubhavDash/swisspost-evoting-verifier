@@ -109,7 +109,7 @@ public class VerifySignatureControlComponentPublicKeys extends AbstractVerificat
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.getControlComponentByNodeId(j).toString(),
+					Alias.getControlComponentByNodeId(j).get(),
 					// The ControlComponentPublicKeysPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.controlComponentPublicKeys(j, ee),
