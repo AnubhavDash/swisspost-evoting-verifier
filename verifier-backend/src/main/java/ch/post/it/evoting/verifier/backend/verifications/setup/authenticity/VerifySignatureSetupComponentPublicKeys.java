@@ -98,7 +98,7 @@ public class VerifySignatureSetupComponentPublicKeys extends AbstractVerificatio
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_CONFIG.toString(),
+					Alias.SDM_CONFIG.get(),
 					// The SetupComponentPublicKeysPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.setupComponentPublicKeys(ee),

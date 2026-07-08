@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -84,7 +85,8 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 		// Create the actual voting option, semantic information and correctness information mapping using the configuration XML.
 		final ImmutableSet<PartialPrimesMappingTableEntry> configurationPartialPrimesMappingTableEntries = electionEventContext.verificationCardSetContexts()
 				.stream()
-				.map(VerificationCardSetContext::getDomainsOfInfluence)
+				.map(VerificationCardSetContext::getElectoralModelContext)
+				.map(ElectoralModelContext::domainsOfInfluence)
 				.map(domainOfInfluence -> PartialPrimesMappingTableEntryBuilder.create(configuration, domainOfInfluence))
 				.flatMap(ImmutableList::stream)
 				.collect(toImmutableSet());

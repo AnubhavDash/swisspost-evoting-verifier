@@ -37,6 +37,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
@@ -58,8 +59,9 @@ class VerifyTallyControlComponentTest extends TallyVerificationTest {
 			INTEGER_TO_WRITE_IN_ALGORITHM);
 	private static final DecodeWriteInsAlgorithm DECODE_WRITE_INS_ALGORITHM = new DecodeWriteInsAlgorithm(IS_WRITE_IN_OPTION_ALGORITHM,
 			QUADRATIC_RESIDUE_TO_WRITE_IN_ALGORITHM);
+	private static final ProcessInvalidEncodingAlgorithm PROCESS_INVALID_ENCODING_ALGORITHM = new ProcessInvalidEncodingAlgorithm(PRIMES_MAPPING_TABLE_ALGORITHMS);
 	private static final ProcessPlaintextsAlgorithm PROCESS_PLAINTEXTS_ALGORITHM = new ProcessPlaintextsAlgorithm(ElGamalFactory.createElGamal(),
-			new FactorizeAlgorithm(), DECODE_WRITE_INS_ALGORITHM, PRIMES_MAPPING_TABLE_ALGORITHMS);
+			new FactorizeAlgorithm(), DECODE_WRITE_INS_ALGORITHM, PRIMES_MAPPING_TABLE_ALGORITHMS, PROCESS_INVALID_ENCODING_ALGORITHM);
 	private static final VerifyProcessPlaintextsAlgorithm VERIFY_PROCESS_PLAINTEXTS_ALGORITHM = new VerifyProcessPlaintextsAlgorithm(
 			PROCESS_PLAINTEXTS_ALGORITHM);
 	private static final VerifyTallyControlComponentBallotBoxAlgorithm VERIFY_TALLY_CONTROL_COMPONENT_BALLOT_BOX_ALGORITHM = new VerifyTallyControlComponentBallotBoxAlgorithm(

@@ -99,7 +99,7 @@ public class VerifySignatureSetupComponentTallyData extends AbstractVerification
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_CONFIG.toString(),
+					Alias.SDM_CONFIG.get(),
 					// The SetupComponentTallyDataPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.setupComponentTallyData(ee, vcs),
