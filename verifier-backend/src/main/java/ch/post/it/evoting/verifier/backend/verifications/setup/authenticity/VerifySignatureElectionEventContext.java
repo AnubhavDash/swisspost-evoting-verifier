@@ -82,7 +82,7 @@ public class VerifySignatureElectionEventContext extends AbstractVerification {
 		} else {
 			return VerificationResult.failure(getVerificationDefinition(),
 					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
-							"verification.direct.trust.signature.fail", "SetupComponentPublicKeys"));
+							"verification.direct.trust.signature.fail", "ElectionEventContext"));
 		}
 
 	}
@@ -97,7 +97,7 @@ public class VerifySignatureElectionEventContext extends AbstractVerification {
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_CONFIG.toString(),
+					Alias.SDM_CONFIG.get(),
 					// The ElectionEventContextPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.electionEventContext(ee),

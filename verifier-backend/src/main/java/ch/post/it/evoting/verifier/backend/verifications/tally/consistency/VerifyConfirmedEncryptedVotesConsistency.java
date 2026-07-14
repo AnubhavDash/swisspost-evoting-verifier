@@ -15,9 +15,11 @@
  */
 package ch.post.it.evoting.verifier.backend.verifications.tally.consistency;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.verifier.backend.tools.TranslationHelper.getFromResourceBundle;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
@@ -82,7 +84,10 @@ public class VerifyConfirmedEncryptedVotesConsistency extends AbstractVerificati
 		// Operation.
 		return controlComponentBallotBoxes
 				.parallel()
-				.map(controlComponentBallotBox -> Validations.allEqual(controlComponentBallotBox, ControlComponentBallotBoxPayload::getConfirmedEncryptedVotes))
+				.map(controlComponentBallotBox -> Validations.allEqual(controlComponentBallotBox,
+						payload -> payload.getConfirmedEncryptedVotes().stream()
+								.sorted(Comparator.comparing(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId()))
+								.collect(toImmutableList())))
 				.reduce(Boolean::logicalAnd)
 				.orElse(Boolean.FALSE);
 	}
