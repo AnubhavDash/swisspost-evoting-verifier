@@ -110,7 +110,7 @@ public class DatasetSignatureFactory {
 		final SignatureFactory factory = SignatureFactory.getInstance();
 		final GenKeysAndCert digitalSignatures = factory.createGenKeysAndCert(
 				AuthorityInformation.builder()
-						.setCountry("dummy-C")
+						.setCountry("CH")
 						.setCommonName("dummy-Cn")
 						.setOrganisation("dummy-O")
 						.setLocality("dummy-L")
