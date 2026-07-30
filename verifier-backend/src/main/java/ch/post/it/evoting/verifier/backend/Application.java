@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,6 @@ package ch.post.it.evoting.verifier.backend;
 
 import static ch.post.it.evoting.evotinglibraries.domain.JarHashLogger.getFingerprintLogMessage;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
@@ -26,28 +25,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.cache.annotation.EnableCaching;
 
 @EnableCaching
-@SpringBootApplication
+@SpringBootApplication(exclude = { UserDetailsServiceAutoConfiguration.class })
 public class Application {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
 
 
-	static void main(final String[] args) {
+	public static void main(final String[] args) {
 		SpringApplication.run(Application.class, args);
 		logJarHash();
 	}
 
 	private static void logJarHash() {
-		final File source = new ApplicationHome(Application.class).getSource();
-		if (source == null || source.isDirectory()) {
-			LOGGER.warn("Unable to determine application source location. JAR fingerprint will not be logged.");
-			return;
-		}
-		final Path jarPath = source.toPath();
+		final Path jarPath = new ApplicationHome(Application.class).getSource().toPath();
 
 		try {
 			final String fingerprintLogMessage = getFingerprintLogMessage(jarPath);

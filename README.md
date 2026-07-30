@@ -49,11 +49,16 @@ The following table indicates the correspondence between the Verifier and E-voti
 
 | Verifier version | [E-voting](https://gitlab.com/swisspost-evoting/e-voting/e-voting) version |
 |------------------|----------------------------------------------------------------------------|
+| 1.5.0            | 1.4.0                                                                      |
+| 1.5.1            | 1.4.1                                                                      |
+| 1.5.2            | 1.4.2                                                                      |
+| 1.5.3            | 1.4.3                                                                      |
+| 1.5.4            | 1.4.4                                                                      |
+| 1.5.5            | 1.4.5                                                                      |
 | 1.6.0            | 1.5.0                                                                      |
 | 1.6.1            | 1.5.1                                                                      |
 | 1.6.2            | 1.5.2                                                                      |
 | 1.6.3            | 1.5.3                                                                      |
-| 1.7.0            | 1.6.0                                                                      |
 
 ## Build information
 
@@ -62,7 +67,7 @@ The following instructions provide step-by-step information to build the Verifie
 1. Ensure you have Maven and Node installed. We tested with following versions:
    * OpenJDK Runtime Environment Temurin-25.0.3+9 (build 25.0.3+9)
     * Apache Maven 3.9.11
-    * Node: v22.22.3
+    * Node: v22.22.0
 
 2. Build using Maven
     * `mvn clean install`
@@ -102,7 +107,7 @@ The following table shows the contents of the context dataset and the schemas th
 | Description                          | Path                                                                      | Schema                                                                   |
 |--------------------------------------|---------------------------------------------------------------------------|--------------------------------------------------------------------------|
 | Election Event Context               | `context/electionEventContextPayload.json`                                | e-voting-libraries-domain: ElectionEventContextPayload.schema.json       |
-| Election Event Configuration         | `context/configuration-anonymized.xml`                                    | e-voting-libraries-xml: evoting-config-9-0.xsd                           |
+| Election Event Configuration         | `context/configuration-anonymized.xml`                                    | e-voting-libraries-xml: evoting-config-7-0.xsd                           |
 | Online Control Component Public Keys | `context/controlComponentPublicKeysPayload.${j}.json`                     | e-voting-libraries-domain: ControlComponentPublicKeysPayload.schema.json |
 | Setup Component Public Keys          | `context/setupComponentPublicKeysPayload.json`                            | e-voting-libraries-domain: SetupComponentPublicKeysPayload.schema.json   |
 | Setup Component Tally Data           | `context/verificationCardSets/${vcs}/setupComponentTallyDataPayload.json` | e-voting-libraries-domain: SetupComponentTallyDataPayload.schema.json    |
@@ -113,13 +118,13 @@ The context dataset is used both in the Verify Setup phase and Verify Tally phas
 
 The following table shows the contents of the tally dataset.
 
-| Description                              | Path                                                                 | Schema                                                                 |
-|------------------------------------------|----------------------------------------------------------------------|------------------------------------------------------------------------|
+| Description                              | Path                                                                 | Schema                                                                  |
+|------------------------------------------|----------------------------------------------------------------------|-------------------------------------------------------------------------|
 | Control Component Ballot Box             | `tally/ballotBoxes/${bb}/controlComponentBallotBoxPayload_${j}.json` | e-voting-libraries-domain: ControlComponentBallotBoxPayload.schema.json |
-| Online Control Component Shuffle         | `tally/ballotBoxes/${bb}/controlComponentShufflePayload_${j}.json`   | e-voting-libraries-domain: ControlComponentShufflePayload.schema.json  |
-| Tally Control Component Shuffle          | `tally/ballotBoxes/${bb}/tallyComponentShufflePayload.json`          | e-voting-libraries-domain: TallyComponentShufflePayload.schema.json    |
-| Tally Control Component Votes            | `tally/ballotBoxes/${bb}/tallyComponentVotesPayload.json`            | e-voting-libraries-domain: TallyComponentVotesPayload.schema.json      |
-| Tally Control Component Detailed Results | `tally/eCH-0222_.*.xml`                                                 | e-voting-libraries-xml: eCH-0222-3-1.xsd                               |
+| Online Control Component Shuffle         | `tally/ballotBoxes/${bb}/controlComponentShufflePayload_${j}.json`   | e-voting-libraries-domain: ControlComponentShufflePayload.schema.json   |
+| Tally Control Component Shuffle          | `tally/ballotBoxes/${bb}/tallyComponentShufflePayload.json`          | e-voting-libraries-domain: TallyComponentShufflePayload.schema.json     |
+| Tally Control Component Votes            | `tally/ballotBoxes/${bb}/tallyComponentVotesPayload.json`            | e-voting-libraries-domain: TallyComponentVotesPayload.schema.json       |
+| Tally Control Component Detailed Results | `tally/eCH-0222.xml`                                                 | e-voting-libraries-xml: eCH-0222-3-0.xsd                                |
 
 The tally dataset is only used in the Verify Tally phase.
 

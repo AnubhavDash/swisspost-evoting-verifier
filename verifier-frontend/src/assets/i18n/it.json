@@ -1,8 +1,7 @@
 {
   "common": {
     "loading": "Caricamento...",
-    "next": "Avanti",
-    "finish": "Terminare"
+    "next": "Avanti"
   },
   "step": {
     "dataset": "Carica set di dati",
@@ -150,8 +149,7 @@
     "action": {
       "export": "Esporta",
       "exportGenerating": "Generazione esportazione...",
-      "exportCompleted": "Esportazione completata.",
-      "resultLoading": "Caricamento del risultato dello scrutinio..."
+      "exportCompleted": "Esportazione completata."
     },
     "resultConfirmation": {
       "title": "Conferma del risultato",
@@ -172,11 +170,5 @@
         "writeInPositions": "Candidati write-in"
       }
     }
-  },
-  "goodbye": {
-    "completed": "Completato",
-    "title": "Verifier-PC completato",
-    "instruction": "Le operazioni sul Verifier-PC sono completate.",
-    "message": "I passaggi sul Verifier-PC sono completati e il Verifier può ora essere chiuso."
   }
 }

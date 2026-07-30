@@ -1,28 +1,5 @@
 # Changelog
 
-## Release 1.7.0
-
-Release 1.7.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
-
-The following functionalities and improvements are included in release 1.7.0:
-
-* Aligned VerifyConfirmedEncryptedVotesConsistency to specification by making confirmed encrypted votes comparison order-insensitive.
-* Fixed an alias mismatch in authenticity verifications.
-* Improved eCH-0222 file name validation.
-* Adapted context and input arguments to the new electoral model context objects, notably in VerifySignatureElectionEventContext and VerifyProcessPlaintexts.
-* Fixed an incorrect prime factors check in VerifyVotingOptions.
-* Added a missing validation to VerifyElectionEventIdConsistency.
-* Aligned voting options identifier domains.
-* Fixed naming inconsistencies.
-* Smaller UI improvements.
-* Minor code improvements.
-* Updated dependencies and third-party libraries.
-
 ## Release 1.6.3.1
 
 Release 1.6.3.1 is a minor patch to incorporate a bug fix in the e-voting libraries:
@@ -66,7 +43,12 @@ Release 1.6.1 is a minor maintenance patch containing the following changes:
 
 ## Release 1.6.0
 
-Release 1.6.0 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
+Release 1.6.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 
 The following functionalities and improvements are included in release 1.6.0:
 

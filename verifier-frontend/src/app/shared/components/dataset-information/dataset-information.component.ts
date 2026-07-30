@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,8 @@ import {DatasetDisplayMode} from "../../types/dataset-display-mode.enum";
   imports: [
     DatasetInformationItemComponent,
     TranslatePipe
-  ]
+  ],
+  standalone: true
 })
 export class DatasetInformationComponent {
   @Input({required: true}) displayMode: DatasetDisplayMode;

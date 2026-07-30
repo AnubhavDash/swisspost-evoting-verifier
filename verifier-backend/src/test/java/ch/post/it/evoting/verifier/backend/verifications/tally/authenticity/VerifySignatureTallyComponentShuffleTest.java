@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.stream.Stream;
@@ -54,8 +56,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecr
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerificationTest;
-
-import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 
@@ -149,10 +149,10 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() {
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final InputStream inputStream = VerifySignatureTallyComponentShuffleTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verify-signature-tally-component-shuffle.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
+				"/protocol-algorithms/json/verifySignatureTallyComponentShuffle/verify-signature-tally-component-shuffle.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -160,16 +160,15 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
+				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
 				final String electionEventId = input.get("electionEventId", String.class);
 				final String ballotBoxId = input.get("ballotBoxId", String.class);
-				final VerifiableShuffle verifiableShuffle = deserializationContext
-						.setAttribute("group", encryptionGroup)
-						.readTreeAsValue(input.getJsonData("verifiableShuffle").jsonNode(), VerifiableShuffle.class);
-				final VerifiablePlaintextDecryption verifiablePlaintextDecryption = deserializationContext
-						.setAttribute("group", encryptionGroup)
-						.readTreeAsValue(input.getJsonData("verifiablePlaintextDecryption").jsonNode(), VerifiablePlaintextDecryption.class);
+				final VerifiableShuffle verifiableShuffle = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(input.getJsonData("verifiableShuffle").jsonNode().toString(), VerifiableShuffle.class);
+				final VerifiablePlaintextDecryption verifiablePlaintextDecryption = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(input.getJsonData("verifiablePlaintextDecryption").jsonNode(), VerifiablePlaintextDecryption.class);
 				final TallyComponentShufflePayload tallyComponentShufflePayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId,
 						ballotBoxId, verifiableShuffle, verifiablePlaintextDecryption);
 
@@ -178,6 +177,8 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(tallyComponentShufflePayload, hash, testParameters.getDescription());
+			} catch (final IOException e) {
+				throw new UncheckedIOException(e);
 			}
 		});
 	}

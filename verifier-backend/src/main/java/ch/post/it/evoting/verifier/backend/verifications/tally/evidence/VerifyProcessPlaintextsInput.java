@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 
 /**
  * Regroups the input values needed by the VerifyProcessPlaintexts algorithm.
@@ -40,12 +39,12 @@ public class VerifyProcessPlaintextsInput {
 
 	private final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> listOfDecryptedVotes;
-	private final ImmutableList<ImmutableList<ActualVotingOption>> listOfDecodedVotes;
+	private final ImmutableList<ImmutableList<String>> listOfDecodedVotes;
 	private final ImmutableList<ImmutableList<String>> listOfDecodedWriteIns;
 
 	private VerifyProcessPlaintextsInput(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> listOfDecryptedVotes,
-			final ImmutableList<ImmutableList<ActualVotingOption>> listOfDecodedVotes,
+			final ImmutableList<ImmutableList<String>> listOfDecodedVotes,
 			final ImmutableList<ImmutableList<String>> listOfDecodedWriteIns) {
 		this.plaintextVotes = plaintextVotes;
 		this.listOfDecryptedVotes = listOfDecryptedVotes;
@@ -61,7 +60,7 @@ public class VerifyProcessPlaintextsInput {
 		return listOfDecryptedVotes;
 	}
 
-	public ImmutableList<ImmutableList<ActualVotingOption>> getListOfDecodedVotes() {
+	public ImmutableList<ImmutableList<String>> getListOfDecodedVotes() {
 		return listOfDecodedVotes;
 	}
 
@@ -73,7 +72,7 @@ public class VerifyProcessPlaintextsInput {
 
 		private GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes;
 		private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> listOfDecryptedVotes;
-		private ImmutableList<ImmutableList<ActualVotingOption>> listOfDecodedVotes;
+		private ImmutableList<ImmutableList<String>> listOfDecodedVotes;
 		private ImmutableList<ImmutableList<String>> listOfDecodedWriteIns;
 
 		public Builder setPlaintextVotes(
@@ -88,7 +87,7 @@ public class VerifyProcessPlaintextsInput {
 			return this;
 		}
 
-		public Builder setListOfDecodedVotes(final ImmutableList<ImmutableList<ActualVotingOption>> listOfDecodedVotes) {
+		public Builder setListOfDecodedVotes(final ImmutableList<ImmutableList<String>> listOfDecodedVotes) {
 			this.listOfDecodedVotes = checkNotNull(listOfDecodedVotes);
 			return this;
 		}
