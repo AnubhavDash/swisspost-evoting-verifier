@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -106,13 +106,13 @@ public class VerifySignatureControlComponentShuffle extends AbstractVerification
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.getControlComponentByNodeId(j).get(),
+					Alias.getControlComponentByNodeId(j).toString(),
 					// The ControlComponentShufflePayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.controlComponentShuffle(j, ee, bb),
 					s);
 
-		} catch (final SignatureException _) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
 					"Could not verify the signature of the control component shuffle payload. [nodeId: %s, electionEventId: %s, ballotBoxId: %s]",
 					j, ee, bb));

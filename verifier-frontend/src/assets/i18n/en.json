@@ -1,8 +1,7 @@
 {
   "common": {
     "loading": "Loading...",
-    "next": "Next",
-    "finish": "Finish"
+    "next": "Next"
   },
   "step": {
     "dataset": "Load Dataset",
@@ -150,8 +149,7 @@
     "action": {
       "export": "Export",
       "exportGenerating": "Export generating...",
-      "exportCompleted": "Export done.",
-      "resultLoading": "Loading election result..."
+      "exportCompleted": "Export done."
     },
     "resultConfirmation": {
       "title": "Result confirmation",
@@ -172,11 +170,5 @@
         "writeInPositions": "Write-in candidates"
       }
     }
-  },
-  "goodbye": {
-    "completed": "Completed",
-    "title": "Verifier-PC Completed",
-    "instruction": "The operations on the Verifier-PC are completed.",
-    "message": "The steps in the Verifier-PC are completed and the Verifier can now be closed."
   }
 }

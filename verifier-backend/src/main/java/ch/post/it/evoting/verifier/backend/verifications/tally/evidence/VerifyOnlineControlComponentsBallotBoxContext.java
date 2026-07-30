@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -41,7 +40,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
  *     <li>bb, the ballot box id. Non-null and a valid UUID.</li>
  *     <li>N_E, the number of eligible voters. Strictly positive.</li>
  *     <li>pTable, the primes mapping table. Non-null.</li>
- *     <li>&Lambda;=(&psi;, DoI, pg, ag), the electoral model context. Non-null.</li>
  *     <li>EL<sub>pk</sub>, the election public key. Non-null.</li>
  *     <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys. Non-null.</li>
  *     <li>EB<sub>pk</sub>, the electoral board public key. Non-null.</li>
@@ -56,7 +54,6 @@ public class VerifyOnlineControlComponentsBallotBoxContext {
 	private final String ballotBoxId;
 	private final int numberOfEligibleVoters;
 	private final PrimesMappingTable primesMappingTable;
-	private final ElectoralModelContext electoralModelContext;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
@@ -77,7 +74,6 @@ public class VerifyOnlineControlComponentsBallotBoxContext {
 		this.numberOfEligibleVoters = verificationCardSetContext.getNumberOfEligibleVoters();
 		this.primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 		this.encryptionGroup = primesMappingTable.getEncryptionGroup();
-		this.electoralModelContext = verificationCardSetContext.getElectoralModelContext();
 		// The constructor of SetupComponentPublicKeys ensures all keys have the same encryption group.
 		this.electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		this.ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys().stream()
@@ -112,10 +108,6 @@ public class VerifyOnlineControlComponentsBallotBoxContext {
 
 	public PrimesMappingTable getPrimesMappingTable() {
 		return primesMappingTable;
-	}
-
-	public ElectoralModelContext getElectoralModelContext() {
-		return electoralModelContext;
 	}
 
 	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {

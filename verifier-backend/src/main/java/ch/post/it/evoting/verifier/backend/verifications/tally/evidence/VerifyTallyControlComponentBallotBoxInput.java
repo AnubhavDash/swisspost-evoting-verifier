@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
@@ -62,7 +61,7 @@ public class VerifyTallyControlComponentBallotBoxInput {
 	private final VerifiableShuffle tallyComponentsShuffle;
 	private final VerifiablePlaintextDecryption verifiablePlaintextDecryption;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
-	private final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedVotes;
 	private final ImmutableList<ImmutableList<String>> decodedWriteIns;
 
 	public VerifyTallyControlComponentBallotBoxInput(final ControlComponentShufflePayload lastControlComponentShufflePayload, final
@@ -146,7 +145,7 @@ public class VerifyTallyControlComponentBallotBoxInput {
 		return decryptedVotes;
 	}
 
-	public ImmutableList<ImmutableList<ActualVotingOption>> getDecodedVotes() {
+	public ImmutableList<ImmutableList<String>> getDecodedVotes() {
 		return decodedVotes;
 	}
 

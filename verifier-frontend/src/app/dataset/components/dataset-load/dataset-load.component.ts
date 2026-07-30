@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,13 +18,12 @@ import {DatasetType} from '../../../shared/types/dataset-type';
 import {DatasetConfiguration} from '../../../shared/types/dataset-configuration';
 import {VerifierMode} from "../../../shared/types/verifier-mode.enum";
 import {DatasetService} from "../../dataset.service";
-import {LangChangeEvent, TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {NgClass} from '@angular/common';
+import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
 
 @Component({
   templateUrl: 'dataset-load.component.html',
   selector: 'ver-dataset-load',
-  imports: [NgClass, TranslatePipe]
+  standalone: false
 })
 export class DatasetLoadComponent implements OnChanges, OnInit {
 

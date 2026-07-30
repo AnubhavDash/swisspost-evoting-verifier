@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,7 +60,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfiguration;
@@ -176,7 +176,7 @@ public class VerifierProcessor {
 		final Path directory;
 		try {
 			directory = directoryService.createSecuredDirectory();
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not create secured directory for dataset extraction.");
 		}
 
@@ -184,7 +184,7 @@ public class VerifierProcessor {
 
 		try (final InputStream datasetInputStream = Files.newInputStream(filePath)) {
 			this.contextDataset = downloadDataset(datasetInputStream, directory, DatasetType.CONTEXT);
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not download context dataset.");
 		}
 
@@ -219,8 +219,8 @@ public class VerifierProcessor {
 				xmlElectionEventDate.getDay());
 		final String formattedElectionEventDate = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.ENGLISH).format(electionEventDate);
 
-		final int numberOfElections = BigInteger.valueOf(configuration.getContest().getElectionGroup().stream().parallel()
-				.map(ElectionGroupType::getElectionInformation)
+		final int numberOfElections = BigInteger.valueOf(configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.map(ElectionGroupBallotType::getElectionInformation)
 				.mapToLong(Collection::size)
 				.sum()).intValueExact();
 
@@ -243,7 +243,7 @@ public class VerifierProcessor {
 		final String datasetHash;
 		try {
 			datasetHash = DigestUtils.sha256Hex(Files.newInputStream(filePath)).toLowerCase(Locale.ENGLISH);
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not digest given context dataset.");
 		}
 
@@ -276,7 +276,7 @@ public class VerifierProcessor {
 
 		try (final InputStream datasetInputStream = Files.newInputStream(filePath)) {
 			tallyDataset = downloadDataset(datasetInputStream, contextDataset.getUnpackFolder(), DatasetType.TALLY);
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not download tally dataset.");
 		}
 
@@ -285,7 +285,7 @@ public class VerifierProcessor {
 		final String datasetHash;
 		try {
 			datasetHash = DigestUtils.sha256Hex(Files.newInputStream(filePath)).toLowerCase(Locale.ENGLISH);
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not digest given tally dataset.");
 		}
 
@@ -293,7 +293,7 @@ public class VerifierProcessor {
 		final String eCH222Hash;
 		try {
 			eCH222Hash = DigestUtils.sha256Hex(Files.newInputStream(tallyComponentEch0222Path)).toLowerCase(Locale.ENGLISH);
-		} catch (final IOException _) {
+		} catch (final IOException e) {
 			throw new DatasetExtractionException("Could not digest given eCH222 file.");
 		}
 

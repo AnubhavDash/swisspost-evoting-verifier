@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -17,16 +17,7 @@
 <ver-page-title
 		[instructions]="'result.instructions' | translate"
 		[title]="'result.title' | translate">
-  @if (!isResultLoaded()) {
-    <div class="alert alert-primary page-actions">
-      <div class="spinner">
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
-      </div>
-      <p>{{ 'result.action.resultLoading' | translate }}</p>
-    </div>
-  }
-  @if (isResultLoaded() && isReportGenerating()) {
+  @if (isReportGenerating()) {
     <div class="alert alert-primary page-actions">
       <div class="spinner">
         <span aria-hidden="true" class="spinner-border"></span>
@@ -37,7 +28,7 @@
       </p>
     </div>
   }
-  @if (isResultLoaded() && !isReportGenerating() && !isReportGenerated()) {
+  @if (!isReportGenerating() && !isReportGenerated()) {
     <div class="alert alert-info page-actions">
       <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
       <p>
@@ -49,7 +40,7 @@
       </button>
     </div>
   }
-  @if (isResultLoaded() && !isReportGenerating() && isReportGenerated()) {
+  @if (!isReportGenerating() && isReportGenerated()) {
     <div class="alert alert-success page-actions">
       <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
       <p>
@@ -59,25 +50,12 @@
         <i aria-hidden="true" class="bi-arrow-counterclockwise"></i>
         {{ 'result.action.export' | translate }}
       </button>
-      <button (click)="navigateToGoodbyePage()" class="btn btn-primary" type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.finish' | translate }}
-      </button>
     </div>
   }
 </ver-page-title>
 
-@if (!result) {
-  <div class="d-flex justify-content-center">
-    <output class="spinner-border mt-5" style="width: 3rem; height: 3rem;">
-      <span class="visually-hidden">
-        {{ 'common.loading' | translate }}
-      </span>
-    </output>
-  </div>
-}
-
 <div class="table-responsive" style="box-sizing: border-box; max-height: calc(100vh - 400px); overflow-y: auto;">
+
   <div id="election-event-result">
     @for (ballotBoxResult of result; track $index; let first = $first) {
       <h2 [ngClass]="{'mt-4': !first}" class="h3">{{ ballotBoxResult.description }}</h2>

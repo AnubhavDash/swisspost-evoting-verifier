@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -407,7 +407,7 @@ export class ExportToPdfService {
       }
 
       // add page if not last ballot box
-      if (ballotBoxResults !== results.at(-1)) {
+      if (ballotBoxResults !== results[results.length - 1]) {
         config.doc.addPage();
         config.y = MARGINS.TOP; // Reset y position for new page
       }

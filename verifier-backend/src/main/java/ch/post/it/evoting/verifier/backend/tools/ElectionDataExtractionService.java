@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -26,6 +27,8 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -46,23 +49,21 @@ import ch.post.it.evoting.verifier.backend.tools.path.PathNode;
 import ch.post.it.evoting.verifier.backend.tools.path.PathService;
 import ch.post.it.evoting.verifier.backend.tools.path.StructureKey;
 
-import tools.jackson.databind.json.JsonMapper;
-
 @Service
 public class ElectionDataExtractionService {
 
 	private final PathService pathService;
-	private final JsonMapper jsonMapper;
+	private final ObjectMapper objectMapper;
 	private final XmlFileRepository<Delivery> ech0222XmlFileRepository;
 	private final XmlFileRepository<Configuration> configurationXmlFileRepository;
 
 	public ElectionDataExtractionService(
 			final PathService pathService,
-			final JsonMapper jsonMapper,
+			final ObjectMapper objectMapper,
 			final XmlFileRepository<Delivery> ech0222XmlFileRepository,
 			final XmlFileRepository<Configuration> configurationXmlFileRepository) {
 		this.pathService = pathService;
-		this.jsonMapper = jsonMapper;
+		this.objectMapper = objectMapper;
 		this.ech0222XmlFileRepository = ech0222XmlFileRepository;
 		this.configurationXmlFileRepository = configurationXmlFileRepository;
 	}
@@ -129,7 +130,11 @@ public class ElectionDataExtractionService {
 		checkNotNull(inputDirectoryPath);
 
 		final PathNode electionEventContextPathNode = pathService.buildFromRootPath(StructureKey.ELECTION_EVENT_CONTEXT, inputDirectoryPath);
-		return jsonMapper.readValue(electionEventContextPathNode.getPath().toFile(), ElectionEventContextPayload.class);
+		try {
+			return objectMapper.readValue(electionEventContextPathNode.getPath().toFile(), ElectionEventContextPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize election event.", e);
+		}
 	}
 
 	/**
@@ -144,7 +149,11 @@ public class ElectionDataExtractionService {
 		checkNotNull(inputDirectoryPath);
 
 		final PathNode setupComponentPublicKeysPathNode = pathService.buildFromRootPath(StructureKey.SETUP_COMPONENT_PUBLIC_KEYS, inputDirectoryPath);
-		return jsonMapper.readValue(setupComponentPublicKeysPathNode.getPath().toFile(), SetupComponentPublicKeysPayload.class);
+		try {
+			return objectMapper.readValue(setupComponentPublicKeysPathNode.getPath().toFile(), SetupComponentPublicKeysPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize election event.", e);
+		}
 	}
 
 	/**
@@ -253,7 +262,13 @@ public class ElectionDataExtractionService {
 	public ControlComponentBallotBoxPayload getControlComponentBallotBoxPayload(final Path controlComponentBallotBoxPayloadPath) {
 		checkNotNull(controlComponentBallotBoxPayloadPath);
 
-		return jsonMapper.readValue(controlComponentBallotBoxPayloadPath.toFile(), ControlComponentBallotBoxPayload.class);
+		try {
+			return objectMapper.readValue(controlComponentBallotBoxPayloadPath.toFile(), ControlComponentBallotBoxPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize control component ballot box payload. [path: %s]", controlComponentBallotBoxPayloadPath),
+					e);
+		}
 	}
 
 	/**
@@ -332,7 +347,12 @@ public class ElectionDataExtractionService {
 	public ControlComponentShufflePayload getControlComponentShufflePayload(final Path controlComponentShufflePayloadPath) {
 		checkNotNull(controlComponentShufflePayloadPath);
 
-		return jsonMapper.readValue(controlComponentShufflePayloadPath.toFile(), ControlComponentShufflePayload.class);
+		try {
+			return objectMapper.readValue(controlComponentShufflePayloadPath.toFile(), ControlComponentShufflePayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize control component shuffle payload. [path: %s]", controlComponentShufflePayloadPath), e);
+		}
 	}
 
 	/**
@@ -355,7 +375,11 @@ public class ElectionDataExtractionService {
 		final Path tallyDataPath = pathService.buildFromDynamicAncestorPath(StructureKey.SETUP_COMPONENT_TALLY_DATA, verificationCardSetIdPath)
 				.getPath();
 
-		return jsonMapper.readValue(tallyDataPath.toFile(), SetupComponentTallyDataPayload.class);
+		try {
+			return objectMapper.readValue(tallyDataPath.toFile(), SetupComponentTallyDataPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize setup component tally data payload. [path: %s]", tallyDataPath), e);
+		}
 	}
 
 	/**
@@ -374,7 +398,14 @@ public class ElectionDataExtractionService {
 		return verificationCardSets.getRegexPaths().stream()
 				.parallel()
 				.map(verificationCardSet -> pathService.buildFromDynamicAncestorPath(StructureKey.SETUP_COMPONENT_TALLY_DATA, verificationCardSet))
-				.map(tallyData -> jsonMapper.readValue(tallyData.getPath().toFile(), SetupComponentTallyDataPayload.class));
+				.map(tallyData -> {
+					try {
+						return objectMapper.readValue(tallyData.getPath().toFile(), SetupComponentTallyDataPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(
+								String.format("Failed to deserialize setup component tally data payload. [path: %s]", tallyData.getPath()), e);
+					}
+				});
 	}
 
 	/**
@@ -426,7 +457,11 @@ public class ElectionDataExtractionService {
 		final PathNode tallyComponentShufflePayload = pathService.buildFromDynamicAncestorPath(StructureKey.TALLY_COMPONENT_SHUFFLE,
 				ballotBoxDirectoryPath);
 
-		return jsonMapper.readValue(tallyComponentShufflePayload.getPath().toFile(), TallyComponentShufflePayload.class);
+		try {
+			return objectMapper.readValue(tallyComponentShufflePayload.getPath().toFile(), TallyComponentShufflePayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	/**
@@ -461,7 +496,11 @@ public class ElectionDataExtractionService {
 		final PathNode tallyComponentVotesPayload = pathService.buildFromDynamicAncestorPath(StructureKey.TALLY_COMPONENT_VOTES,
 				ballotBoxDirectoryPath);
 
-		return jsonMapper.readValue(tallyComponentVotesPayload.getPath().toFile(), TallyComponentVotesPayload.class);
+		try {
+			return objectMapper.readValue(tallyComponentVotesPayload.getPath().toFile(), TallyComponentVotesPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	/**
@@ -484,7 +523,12 @@ public class ElectionDataExtractionService {
 		final Path tallyComponentVotesPath = pathService.buildFromDynamicAncestorPath(StructureKey.TALLY_COMPONENT_VOTES, ballotBoxIdPath)
 				.getPath();
 
-		return jsonMapper.readValue(tallyComponentVotesPath.toFile(), TallyComponentVotesPayload.class);
+		try {
+			return objectMapper.readValue(tallyComponentVotesPath.toFile(), TallyComponentVotesPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to deserialize tally component votes payload. [path: %s]", tallyComponentVotesPath), e);
+		}
 	}
 
 	/**
@@ -515,7 +559,11 @@ public class ElectionDataExtractionService {
 	public ControlComponentPublicKeysPayload getControlComponentPublicKeysPayload(final Path controlComponentPublicKeysPayloadPath) {
 		checkNotNull(controlComponentPublicKeysPayloadPath);
 
-		return jsonMapper.readValue(controlComponentPublicKeysPayloadPath.toFile(), ControlComponentPublicKeysPayload.class);
+		try {
+			return objectMapper.readValue(controlComponentPublicKeysPayloadPath.toFile(), ControlComponentPublicKeysPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize control component public keys payload.", e);
+		}
 	}
 
 	/**

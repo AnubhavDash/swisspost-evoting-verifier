@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -41,6 +42,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -54,15 +57,10 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerificationTest;
-
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 
@@ -146,6 +144,7 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 
 		final HashableList hDecodedVotes = tallyComponentVotesPayload.getDecodedVotes().stream()
 				.map(decodedVotes -> decodedVotes.stream()
+						.map(HashableString::from)
 						.collect(toHashableList()))
 				.collect(toHashableList());
 
@@ -160,13 +159,10 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() {
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final InputStream inputStream = VerifySignatureTallyComponentVotesTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verify-signature-tally-component-votes.json");
-		final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
-		final JsonParser parser = jsonMapper.createParser(inputStream);
-		final ImmutableList<TestParameters> parametersList = deserializationContext.readValue(
-				parser.readValueAsTree().traverse(parser.objectReadContext()), new TypeReference<>() {});
+				"/protocol-algorithms/json/verifySignatureTallyComponentVotes/verify-signature-tally-component-votes.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -174,19 +170,19 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
-				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(deserializationContext
-								.setAttribute("group", encryptionGroup)
-								.readTreeAsValue(input.getJsonData("decryptedVotes").jsonNode(), PrimeGqElement[][].class))
+				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
+				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(objectMapper.reader()
+								.withAttribute("group", encryptionGroup)
+								.readValue(input.getJsonData("decryptedVotes").jsonNode(), PrimeGqElement[][].class))
 						.map(GroupVector::of)
 						.collect(toGroupVector());
 				final String electionEventId = input.get("electionEventId", String.class);
 				final String ballotBoxId = input.get("ballotBoxId", String.class);
-				final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = ImmutableList.from(deserializationContext
-						.readValue(input.getJsonData("decodedVotes").jsonNode().traverse(parser.objectReadContext()), new TypeReference<>() {
+				final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = ImmutableList.from(objectMapper.reader()
+						.readValue(input.getJsonData("decodedVotes").jsonNode().traverse(), new TypeReference<>() {
 						}));
-				final ImmutableList<ImmutableList<String>> decodedWriteInVotes = ImmutableList.from(deserializationContext
-						.readValue(input.getJsonData("decodedWriteIns").jsonNode().traverse(parser.objectReadContext()), new TypeReference<>() {
+				final ImmutableList<ImmutableList<String>> decodedWriteInVotes = ImmutableList.from(objectMapper.reader()
+						.readValue(input.getJsonData("decodedWriteIns").jsonNode().traverse(), new TypeReference<>() {
 						}));
 				final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(encryptionGroup, electionEventId,
 						ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes);
@@ -196,6 +192,8 @@ class VerifySignatureTallyComponentVotesTest extends TallyVerificationTest {
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(tallyComponentVotesPayload, hash, testParameters.getDescription());
+			} catch (final IOException e) {
+				throw new RuntimeException(e);
 			}
 		});
 	}

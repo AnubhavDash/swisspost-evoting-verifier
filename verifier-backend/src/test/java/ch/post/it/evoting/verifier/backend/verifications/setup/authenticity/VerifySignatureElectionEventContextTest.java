@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,14 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,7 +54,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
@@ -64,8 +64,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.verifier.backend.verifications.setup.SetupVerificationTest;
-
-import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 
@@ -105,7 +103,6 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 		assertFalse(((VerifySignatureElectionEventContext) verification).verifySignatureElectionEventContext(electionEventContextPayload));
 	}
 
-	@Disabled("Disabled due to ElectionEventContext deserialization NPE after presentationGroups refactoring - test data needs update")
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("specific values returns expected output")
@@ -132,27 +129,12 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
 					final ImmutableList<HashableList> v_p_tau_sigma = p.pTable().stream()
 							.map(pTable -> HashableList.of(
-									HashableString.from(pTable.actualVotingOption().value()),
+									HashableString.from(pTable.actualVotingOption()),
 									HashableBigInteger.from(pTable.encodedVotingOption().getValue()),
-									HashableString.from(pTable.semanticInformation().value()),
-									HashableString.from(pTable.correctnessInformation().value())))
+									HashableString.from(pTable.semanticInformation()),
+									HashableString.from(pTable.correctnessInformation())))
 							.collect(toImmutableList());
 					final HashableList h_pTable_j = HashableList.of(HashableList.from(v_p_tau_sigma));
-
-					final HashableList h_Lambda_j = HashableList.of(
-							v.getElectoralModelContext().numberOfSelectionsVector().values().stream()
-									.map(HashableBigInteger::from)
-									.collect(toHashableList()),
-							v.getElectoralModelContext().domainsOfInfluence().stream()
-									.map(HashableString::from)
-									.collect(toHashableList()),
-							v.getElectoralModelContext().presentationGroupsVector().values().stream()
-									.map(HashableBigInteger::from)
-									.collect(toHashableList()),
-							v.getElectoralModelContext().abstentionGroupsVector().values().stream()
-									.map(ZqElement::getValue)
-									.map(HashableBigInteger::from).collect(toHashableList())
-					);
 
 					// h_vcs_j
 					return HashableList.of(
@@ -166,7 +148,7 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 							HashableBigInteger.from(v.getNumberOfEligibleVoters()),
 							HashableBigInteger.from(v.getGracePeriod()),
 							h_pTable_j,
-							h_Lambda_j
+							v.getDomainsOfInfluence().stream().map(HashableString::from).collect(toHashableList())
 					);
 				}).collect(toImmutableList());
 
@@ -205,10 +187,10 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() {
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final InputStream inputStream = VerifySignatureElectionEventContextTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verify-signature-election-event-context.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
+				"/protocol-algorithms/json/verifySignatureElectionEventContext/verify-signature-election-event-context.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -216,17 +198,16 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
-				final String seed = input.getJsonData("seed").jsonNode().asString();
-				final GroupVector<PrimeGqElement, GqGroup> smallPrimes = Arrays.stream(deserializationContext
-								.setAttribute("group", encryptionGroup)
-								.readTreeAsValue(input.getJsonData("smallPrimes").jsonNode(), PrimeGqElement[].class))
+				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
+				final String seed = objectMapper.reader().readValue(input.getJsonData("seed").jsonNode(), String.class);
+				final GroupVector<PrimeGqElement, GqGroup> smallPrimes = Arrays.stream(objectMapper.reader()
+								.withAttribute("group", encryptionGroup)
+								.readValue(input.getJsonData("smallPrimes").jsonNode(), PrimeGqElement[].class))
 						.collect(toGroupVector());
-				final ElectionEventContext electionEventContext = deserializationContext
-						.setAttribute("group", encryptionGroup)
-						.readTreeAsValue(input.getJsonData("electionEventContext").jsonNode(), ElectionEventContext.class);
-				final String tenantId = input.getJsonData("tenantId").jsonNode().asString();
+				final ElectionEventContext electionEventContext = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(input.getJsonData("electionEventContext").jsonNode(), ElectionEventContext.class);
+				final String tenantId = objectMapper.reader().readValue(input.getJsonData("tenantId").jsonNode(), String.class);
 				final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
 						electionEventContext, tenantId);
 
@@ -235,6 +216,8 @@ class VerifySignatureElectionEventContextTest extends SetupVerificationTest {
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(electionEventContextPayload, hash, testParameters.getDescription());
+			} catch (final IOException e) {
+				throw new UncheckedIOException(e);
 			}
 		});
 	}

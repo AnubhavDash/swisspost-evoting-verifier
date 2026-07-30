@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,8 @@ import {Component, Input} from '@angular/core';
 
 @Component({
   templateUrl: 'dataset-information-item.component.html',
-  selector: 'ver-dataset-information-item'
+  selector: 'ver-dataset-information-item',
+  standalone: true
 })
 export class DatasetInformationItemComponent {
   @Input() info: string;

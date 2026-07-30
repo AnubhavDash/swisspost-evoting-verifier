@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,9 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -85,8 +83,7 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 		// Create the actual voting option, semantic information and correctness information mapping using the configuration XML.
 		final ImmutableSet<PartialPrimesMappingTableEntry> configurationPartialPrimesMappingTableEntries = electionEventContext.verificationCardSetContexts()
 				.stream()
-				.map(VerificationCardSetContext::getElectoralModelContext)
-				.map(ElectoralModelContext::domainsOfInfluence)
+				.map(VerificationCardSetContext::getDomainsOfInfluence)
 				.map(domainOfInfluence -> PartialPrimesMappingTableEntryBuilder.create(configuration, domainOfInfluence))
 				.flatMap(ImmutableList::stream)
 				.collect(toImmutableSet());
@@ -117,7 +114,7 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(toImmutableSet());
 
-		final ImmutableSet<ActualVotingOption> actualVotingOptions = primesMappingTableEntries.stream()
+		final ImmutableSet<String> actualVotingOptions = primesMappingTableEntries.stream()
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(toImmutableSet());
 

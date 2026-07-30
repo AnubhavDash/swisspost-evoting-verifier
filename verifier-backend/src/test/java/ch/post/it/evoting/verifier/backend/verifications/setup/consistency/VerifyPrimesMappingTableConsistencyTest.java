@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,7 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -175,7 +174,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 				.setGracePeriod(verificationCardSetContext.getGracePeriod())
 				.setPrimesMappingTable(permutedPrimesMappingTable)
-				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+				.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 				.build();
 	}
 
@@ -191,8 +190,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 								.collect(Collectors.partitioningBy(entry -> entry.encodedVotingOption().equals(encodedVotingOption),
 										toImmutableList()));
 						final PrimesMappingTableEntry pTable = toModify.get(true).stream().collect(MoreCollectors.onlyElement());
-						final PrimesMappingTableEntry newEntry = new PrimesMappingTableEntry(
-								new ActualVotingOption("newActualVotingOption|NotInConfig"),
+						final PrimesMappingTableEntry newEntry = new PrimesMappingTableEntry("newActualVotingOption|NotInConfig",
 								pTable.encodedVotingOption(), pTable.semanticInformation(), pTable.correctnessInformation());
 
 						final ImmutableList<PrimesMappingTableEntry> pTableWithNewEntry = ImmutableList.of(newEntry)
@@ -210,7 +208,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 								.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 								.setGracePeriod(verificationCardSetContext.getGracePeriod())
 								.setPrimesMappingTable(notInConfigPrimesMappingTable)
-								.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+								.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 								.build();
 					}
 					return verificationCardSetContext;
@@ -250,7 +248,7 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 						.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
 						.setGracePeriod(verificationCardSetContext.getGracePeriod())
 						.setPrimesMappingTable(PrimesMappingTable.from(pTableModified))
-						.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+						.setDomainsOfInfluence(verificationCardSetContext.getDomainsOfInfluence())
 						.build()
 						: verificationCardSetContexts.get(i))
 				.collect(toImmutableList());

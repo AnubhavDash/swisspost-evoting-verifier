@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,11 +15,9 @@
  */
 package ch.post.it.evoting.verifier.backend.verifications.tally.consistency;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.verifier.backend.tools.TranslationHelper.getFromResourceBundle;
 
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Component;
@@ -84,10 +82,7 @@ public class VerifyConfirmedEncryptedVotesConsistency extends AbstractVerificati
 		// Operation.
 		return controlComponentBallotBoxes
 				.parallel()
-				.map(controlComponentBallotBox -> Validations.allEqual(controlComponentBallotBox,
-						payload -> payload.getConfirmedEncryptedVotes().stream()
-								.sorted(Comparator.comparing(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId()))
-								.collect(toImmutableList())))
+				.map(controlComponentBallotBox -> Validations.allEqual(controlComponentBallotBox, ControlComponentBallotBoxPayload::getConfirmedEncryptedVotes))
 				.reduce(Boolean::logicalAnd)
 				.orElse(Boolean.FALSE);
 	}

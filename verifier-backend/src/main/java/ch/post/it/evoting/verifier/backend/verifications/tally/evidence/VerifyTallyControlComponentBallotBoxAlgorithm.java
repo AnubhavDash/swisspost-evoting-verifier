@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,12 +38,8 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessContext;
 
 @Service
 public class VerifyTallyControlComponentBallotBoxAlgorithm {
@@ -98,8 +94,6 @@ public class VerifyTallyControlComponentBallotBoxAlgorithm {
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 		final int N_E = context.getNumberOfEligibleVoters();
-		final NumberOfSelectionsVector psi_vector = context.getNumberOfSelectionsVector();
-		final PresentationGroupsVector pg = context.getPresentationGroupsVector();
 		final ElGamalMultiRecipientPublicKey EB_pk = context.getElectoralBoardPublicKey();
 
 		// Input.
@@ -109,7 +103,7 @@ public class VerifyTallyControlComponentBallotBoxAlgorithm {
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = input.getVerifiablePlaintextDecryption().getDecryptedVotes();
 		final GroupVector<DecryptionProof, ZqGroup> pi_dec_5 = input.getVerifiablePlaintextDecryption().getDecryptionProofs();
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = input.getDecryptedVotes();
-		final ImmutableList<ImmutableList<ActualVotingOption>> L_decodedVotes = input.getDecodedVotes();
+		final ImmutableList<ImmutableList<String>> L_decodedVotes = input.getDecodedVotes();
 		final ImmutableList<ImmutableList<String>> L_writeIns = input.getDecodedWriteIns();
 
 		// Cross-checks.
@@ -160,8 +154,8 @@ public class VerifyTallyControlComponentBallotBoxAlgorithm {
 			LOGGER.info("The decryption proofs are valid. [ee: {}, bb: {}]", ee, bb);
 		}
 
-		final ProcessContext processContext = new ProcessContext(p_q_g, pTable, psi_vector, pg);
-		final boolean processVerif = verifyProcessPlaintextsAlgorithm.verifyProcessPlaintexts(processContext,
+		final VerifyProcessPlaintextsContext verifyProcessPlaintextsContext = new VerifyProcessPlaintextsContext(p_q_g, pTable);
+		final boolean processVerif = verifyProcessPlaintextsAlgorithm.verifyProcessPlaintexts(verifyProcessPlaintextsContext,
 				new VerifyProcessPlaintextsInput.Builder()
 						.setPlaintextVotes(m)
 						.setListOfDecryptedVotes(L_votes)
