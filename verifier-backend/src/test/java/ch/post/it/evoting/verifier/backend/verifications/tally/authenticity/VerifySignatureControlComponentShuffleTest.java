@@ -17,7 +17,6 @@ package ch.post.it.evoting.verifier.backend.verifications.tally.authenticity;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,6 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -166,7 +166,7 @@ class VerifySignatureControlComponentShuffleTest extends TallyVerificationTest {
 				// Input.
 				final JsonData input = testParameters.getInput();
 				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
+				final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
 				final String electionEventId = input.get("electionEventId", String.class);
 				final String ballotBoxId = input.get("ballotBoxId", String.class);
 				final int nodeId = input.get("nodeId", Integer.class);

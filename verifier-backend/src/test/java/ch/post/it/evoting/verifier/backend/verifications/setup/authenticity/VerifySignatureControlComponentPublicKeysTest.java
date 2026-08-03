@@ -18,7 +18,6 @@ package ch.post.it.evoting.verifier.backend.verifications.setup.authenticity;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
@@ -175,7 +175,7 @@ class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTes
 				// Input.
 				final JsonData input = testParameters.getInput();
 				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
+				final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
 				final String electionEventId = input.getJsonData("electionEventId").jsonNode().asString();
 				final ControlComponentPublicKeys controlComponentPublicKeys = deserializationContext
 						.setAttribute("group", encryptionGroup)
