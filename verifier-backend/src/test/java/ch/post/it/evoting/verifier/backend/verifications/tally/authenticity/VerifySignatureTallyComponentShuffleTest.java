@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,15 +17,12 @@ package ch.post.it.evoting.verifier.backend.verifications.tally.authenticity;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.stream.Stream;
@@ -50,12 +47,15 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerificationTest;
+
+import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 
@@ -149,10 +149,10 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureTallyComponentShuffleTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureTallyComponentShuffle/verify-signature-tally-component-shuffle.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
+				"/protocol-algorithms/json/verify-signature-tally-component-shuffle.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -160,15 +160,16 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
+				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
+				final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
 				final String electionEventId = input.get("electionEventId", String.class);
 				final String ballotBoxId = input.get("ballotBoxId", String.class);
-				final VerifiableShuffle verifiableShuffle = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("verifiableShuffle").jsonNode().toString(), VerifiableShuffle.class);
-				final VerifiablePlaintextDecryption verifiablePlaintextDecryption = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("verifiablePlaintextDecryption").jsonNode(), VerifiablePlaintextDecryption.class);
+				final VerifiableShuffle verifiableShuffle = deserializationContext
+						.setAttribute("group", encryptionGroup)
+						.readTreeAsValue(input.getJsonData("verifiableShuffle").jsonNode(), VerifiableShuffle.class);
+				final VerifiablePlaintextDecryption verifiablePlaintextDecryption = deserializationContext
+						.setAttribute("group", encryptionGroup)
+						.readTreeAsValue(input.getJsonData("verifiablePlaintextDecryption").jsonNode(), VerifiablePlaintextDecryption.class);
 				final TallyComponentShufflePayload tallyComponentShufflePayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId,
 						ballotBoxId, verifiableShuffle, verifiablePlaintextDecryption);
 
@@ -177,8 +178,6 @@ class VerifySignatureTallyComponentShuffleTest extends TallyVerificationTest {
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(tallyComponentShufflePayload, hash, testParameters.getDescription());
-			} catch (final IOException e) {
-				throw new UncheckedIOException(e);
 			}
 		});
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -82,7 +82,7 @@ public class VerifySignatureElectionEventContext extends AbstractVerification {
 		} else {
 			return VerificationResult.failure(getVerificationDefinition(),
 					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
-							"verification.direct.trust.signature.fail", "SetupComponentPublicKeys"));
+							"verification.direct.trust.signature.fail", "ElectionEventContext"));
 		}
 
 	}
@@ -97,13 +97,13 @@ public class VerifySignatureElectionEventContext extends AbstractVerification {
 		// Operation.
 		try {
 			return signatureVerification.verifySignature(
-					Alias.SDM_CONFIG.toString(),
+					Alias.SDM_CONFIG.get(),
 					// The ElectionEventContextPayload method toHashableForm recursively hashes payload as specified.
 					message,
 					ChannelSecurityContextData.electionEventContext(ee),
 					s
 			);
-		} catch (final SignatureException e) {
+		} catch (final SignatureException _) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s]", ee));
 		}

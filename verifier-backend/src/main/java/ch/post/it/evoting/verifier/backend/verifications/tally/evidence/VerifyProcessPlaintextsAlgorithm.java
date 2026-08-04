@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,9 +25,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
 
 @Service
@@ -43,7 +43,7 @@ public final class VerifyProcessPlaintextsAlgorithm {
 	/**
 	 * Verifies that all plaintext votes have been processed correctly.
 	 *
-	 * @param context the context as a {@link VerifyProcessPlaintextsContext}. Must be non-null.
+	 * @param context the context as a {@link ProcessContext}. Must be non-null.
 	 * @param input   the input as a {@link VerifyProcessPlaintextsInput}. Must be non-null.
 	 * @return true if L_votes, L_decodedVotes and L_writeIns were generated correctly, false otherwise.
 	 * @throws NullPointerException     if any parameter is null.
@@ -54,21 +54,17 @@ public final class VerifyProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public boolean verifyProcessPlaintexts(final VerifyProcessPlaintextsContext context, final VerifyProcessPlaintextsInput input) {
+	public boolean verifyProcessPlaintexts(final ProcessContext context, final VerifyProcessPlaintextsInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
 		// Cross-group check.
 		checkArgument(input.getPlaintextVotes().getGroup().equals(context.encryptionGroup()), "The context and input must have the same group.");
 
-		// Context.
-		final GqGroup p_q_g = context.encryptionGroup();
-		final PrimesMappingTable pTable = context.primesMappingTable();
-
 		// Input.
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = input.getPlaintextVotes();
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = input.getListOfDecryptedVotes();
-		final ImmutableList<ImmutableList<String>> L_decodedVotes = input.getListOfDecodedVotes();
+		final ImmutableList<ImmutableList<ActualVotingOption>> L_decodedVotes = input.getListOfDecodedVotes();
 		final ImmutableList<ImmutableList<String>> L_writeIns = input.getListOfDecodedWriteIns();
 
 		// Require.
@@ -78,12 +74,10 @@ public final class VerifyProcessPlaintextsAlgorithm {
 		checkArgument(N_C >= 2 ? N_C_hat == N_C : N_C_hat == N_C + 2);
 
 		// Operation.
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(p_q_g, pTable);
-		final ProcessPlaintextsOutput L_votes_prime_L_decodedVotes_prime_L_writeIns_prime = processPlaintextsAlgorithm.processPlaintexts(
-				processPlaintextsContext, m);
+		final ProcessPlaintextsOutput L_votes_prime_L_decodedVotes_prime_L_writeIns_prime = processPlaintextsAlgorithm.processPlaintexts(context, m);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes_prime = L_votes_prime_L_decodedVotes_prime_L_writeIns_prime.getListOfDecryptedVotes();
-		final ImmutableList<ImmutableList<String>> L_decodedVotes_prime = L_votes_prime_L_decodedVotes_prime_L_writeIns_prime.getListOfDecodedVotes();
+		final ImmutableList<ImmutableList<ActualVotingOption>> L_decodedVotes_prime = L_votes_prime_L_decodedVotes_prime_L_writeIns_prime.getListOfDecodedVotes();
 		final ImmutableList<ImmutableList<String>> L_writeIns_prime = L_votes_prime_L_decodedVotes_prime_L_writeIns_prime.getListOfDecodedWriteIns();
 
 		return L_votes_prime.equals(L_votes) && L_decodedVotes_prime.equals(L_decodedVotes) && L_writeIns_prime.equals(L_writeIns);

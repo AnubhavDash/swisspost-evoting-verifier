@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,11 +21,24 @@ import {Router} from "@angular/router";
 import {DatasetService} from "./dataset.service";
 import {SessionStorageService} from "../shared/services/session-storage.service";
 import {DatasetDisplayMode} from "../shared/types/dataset-display-mode.enum";
+import {PageTitleComponent} from '../shared/components/page-title/page-title.component';
+import {NgClass} from '@angular/common';
+import {VerifierModeComponent} from './components/verifier-mode/verifier-mode.component';
+import {DatasetLoadComponent} from './components/dataset-load/dataset-load.component';
+import {DatasetInformationComponent} from '../shared/components/dataset-information/dataset-information.component';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   templateUrl: 'dataset.component.html',
   providers: [],
-  standalone: false
+  imports: [
+    PageTitleComponent,
+    NgClass,
+    VerifierModeComponent,
+    DatasetLoadComponent,
+    DatasetInformationComponent,
+    TranslatePipe
+  ]
 })
 export class DatasetComponent implements OnInit {
 
@@ -38,6 +51,28 @@ export class DatasetComponent implements OnInit {
   private readonly datasetService: DatasetService = inject(DatasetService);
   private readonly router: Router = inject(Router);
   private readonly sessionStorageService = inject(SessionStorageService);
+
+  get isShownLoadContext(): boolean {
+    return !!this.verifierMode;
+  }
+
+  get isShownLoadTally(): boolean {
+    return !!this.configuration.context?.filename && this.verifierMode && this.verifierMode === VerifierMode.TALLY;
+  }
+
+  get isShownDatasetInformation(): boolean {
+    return !!this.configuration.context?.filename;
+  }
+
+  get isEnabledNextButton(): boolean {
+    if (this.verifierMode === VerifierMode.SETUP) {
+      return !!this.configuration.context?.filename;
+    }
+    if (this.verifierMode === VerifierMode.TALLY) {
+      return !!this.configuration.context?.filename && !!this.configuration.tally?.filename;
+    }
+    return false;
+  }
 
   ngOnInit(): void {
     this.verifierMode = this.sessionStorageService.getVerifierMode();
@@ -63,30 +98,7 @@ export class DatasetComponent implements OnInit {
     });
   }
 
-  get isShownLoadContext(): boolean {
-    return this.verifierMode !== null;
-  }
-
-  get isShownLoadTally(): boolean {
-    return this.configuration.context && this.configuration.context.filename && this.verifierMode && this.verifierMode === VerifierMode.TALLY;
-  }
-
-  get isShownDatasetInformation(): boolean {
-    return this.configuration.context && this.configuration.context.filename !== null;
-  }
-
-  get isEnabledNextButton(): boolean {
-    if (this.verifierMode === VerifierMode.SETUP) {
-      return this.configuration.context && this.configuration.context.filename !== null;
-    }
-    if (this.verifierMode === VerifierMode.TALLY) {
-      return this.configuration.context && this.configuration.context.filename !== null
-        && this.configuration.tally && this.configuration.tally.filename !== null;
-    }
-    return false;
-  }
-
-  next(){
+  next() {
     this.router.navigate(['/verify']);
   }
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -144,8 +144,8 @@ export class PDFUtils {
 
   static removeMarkdownFormatting(text: string): string {
     return text
-      .replace(/\*\*(.*?)\*\*/g, '$1')  // Remove bold (**text**)
-      .replace(/\*(.*?)\*/g, '$1');     // Remove italic (*text*)
+      .replaceAll(/\*\*(.*?)\*\*/g, '$1')  // Remove bold (**text**)
+      .replaceAll(/\*(.*?)\*/g, '$1');     // Remove italic (*text*)
   }
 
   static createRoundedBox(config: PDFConfig, text: string, value: string, relativeX: number, alignRight?: boolean): void {

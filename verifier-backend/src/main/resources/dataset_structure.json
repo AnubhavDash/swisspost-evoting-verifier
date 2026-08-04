@@ -63,7 +63,7 @@
 			{
 				"key": "TALLY_COMPONENT_ECH0222",
 				"type": "FILE",
-				"name": "eCH-0222_.+\\.xml"
+				"name": "eCH-0222_v[0-9]+-[0-9]+_[^\\x2F\\\\]+\\.xml"
 			},
 			{
 				"key": "BALLOT_BOXES_DIR",
