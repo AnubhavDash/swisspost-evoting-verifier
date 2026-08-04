@@ -42,7 +42,9 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
 import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
@@ -135,6 +137,72 @@ class VerifyPrimesMappingTableConsistencyTest extends SetupVerificationTest {
 		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
 				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
 		assertEquals(expectedResult, verifyPrimesMappingTableConsistency.verify(datasetPath));
+	}
+
+	@Test
+	@DisplayName("differing abstention presentation group position across verification card sets is still consistent")
+	void verifyOkAbstentionPresentationGroupPositionDiffers() {
+		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = shiftAbstentionPresentationGroupPositions(
+				verificationCardSetContexts);
+
+		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
+		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+
+		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
+		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
+
+		final VerifyPrimesMappingTableConsistency verifyPrimesMappingTableConsistency = new VerifyPrimesMappingTableConsistency(extractionServiceSpy,
+				consistencyAlgorithm, resultPublisherServiceMock);
+		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
+		assertEquals(expectedResult, verifyPrimesMappingTableConsistency.verify(datasetPath));
+	}
+
+	/**
+	 * Shifts, in every PrimesMappingTable, the presentation group position embedded in the semantic information of every abstention position
+	 * entry by a fixed offset, simulating the fact that the presentation group position is relative to the domains of influence of the
+	 * verification card set and can therefore legitimately differ from the position the configuration would compute in another scope.
+	 */
+	private ImmutableList<VerificationCardSetContext> shiftAbstentionPresentationGroupPositions(
+			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
+		return verificationCardSetContexts.stream()
+				.map(verificationCardSetContext -> {
+					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = verificationCardSetContext.getPrimesMappingTable().pTable();
+
+					final ImmutableList<PrimesMappingTableEntry> pTableModified = pTable.stream()
+							.map(entry -> {
+								final SemanticInformation semanticInformation = entry.semanticInformation();
+								if (!semanticInformation.startsWith(VotingOptionType.ABSTENTION)) {
+									return entry;
+								}
+
+								final String[] information = semanticInformation.value().split("\\|", -1);
+								final int abstentionPosition = Integer.parseInt(information[2].split("-")[1]);
+								final int shiftedPresentationGroupPosition = semanticInformation.getPresentationGroupPositionNumber() + 100;
+								final SemanticInformation shiftedSemanticInformation = SemanticInformation.getAbstentionPositionSemanticInformation(
+										shiftedPresentationGroupPosition, abstentionPosition);
+
+								return new PrimesMappingTableEntry(entry.actualVotingOption(), entry.encodedVotingOption(),
+										shiftedSemanticInformation, entry.correctnessInformation());
+							})
+							.collect(toImmutableList());
+
+					return new VerificationCardSetContext.Builder()
+							.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
+							.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
+							.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+							.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
+							.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+							.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
+							.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+							.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
+							.setGracePeriod(verificationCardSetContext.getGracePeriod())
+							.setPrimesMappingTable(PrimesMappingTable.from(pTableModified))
+							.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+							.build();
+				})
+				.collect(toImmutableList());
 	}
 
 	private VerificationCardSetContext permuteActualVotingOptions(final VerificationCardSetContext verificationCardSetContext) {

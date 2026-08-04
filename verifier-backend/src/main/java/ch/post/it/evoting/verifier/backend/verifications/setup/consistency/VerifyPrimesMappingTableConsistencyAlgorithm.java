@@ -32,12 +32,15 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 
@@ -51,7 +54,7 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 	 * <ul>
 	 *     <li>A PrimesMappingTable must not contain duplicate encoded voting options.</li>
 	 *     <li>The same actual voting option must have the same encoded voting option in each table.</li>
-	 *     <li>The same actual voting option must have the same semantic information in each table.</li>
+	 *     <li>The same actual voting option must have the same normalized semantic information in each table.</li>
 	 *     <li>The same actual voting option must have the same correctness information in each table.</li>
 	 *     <li>The actual voting options, semantic information and correctness information in the pTable correspond to the configuration XML.</li>
 	 *     <li>The number of tuples in the pTable correspond to the configuration XML taking into account possible accumulation of candidates.</li>
@@ -98,15 +101,14 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 
 		return consistencyVerifications
 				.stream()
-				.parallel()
 				.map(f -> f.apply(primesMappingTableEntries, configurationPartialPrimesMappingTableEntries))
 				.reduce(Boolean::logicalAnd)
 				.orElse(Boolean.FALSE);
 	}
 
 	/**
-	 * Verifies that the same actual voting option has the same encoded voting option, that the same actual voting option has the same semantic
-	 * information and that the same actual voting option has the same correctness information in all PrimesMappingTables.
+	 * Verifies that the same actual voting option has the same encoded voting option, that the same actual voting option has the same
+	 * normalized semantic information and that the same actual voting option has the same correctness information in all PrimesMappingTables.
 	 *
 	 * @param configurationPartialPrimesMappingTableEntries ignored, needed for consistency in the signature of the verification methods.
 	 */
@@ -121,8 +123,12 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(toImmutableSet());
 
-		final boolean correctMapping = primesMappingTableEntries.size() == encodedVotingOptions.size() &&
-				primesMappingTableEntries.size() == actualVotingOptions.size();
+		final ImmutableSet<NormalizedMappingEntry> normalizedMappingEntries = primesMappingTableEntries.stream()
+				.map(NormalizedMappingEntry::from)
+				.collect(toImmutableSet());
+
+		final boolean correctMapping = normalizedMappingEntries.size() == encodedVotingOptions.size() &&
+				normalizedMappingEntries.size() == actualVotingOptions.size();
 		if (!correctMapping) {
 			LOGGER.error(
 					"The encoded voting options, actual voting options, semantic information and correctness information mapping is not the same in all verification card sets.");
@@ -131,18 +137,20 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 	}
 
 	/**
-	 * Verifies that the actual voting options, semantic information and correctness information in the PrimesMappingTable correspond to the
-	 * configuration XML.
+	 * Verifies that the actual voting options, normalized semantic information and correctness information in the PrimesMappingTable correspond to
+	 * the configuration XML.
 	 */
 	private boolean verifyInformationCorrespondsToConfiguration(final ImmutableSet<PrimesMappingTableEntry> primesMappingTableEntries,
 			final ImmutableSet<PartialPrimesMappingTableEntry> configurationPartialPrimesMappingTableEntries) {
-		final ImmutableSet<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries = primesMappingTableEntries.stream()
-				.parallel()
-				.map(entry -> new PartialPrimesMappingTableEntry(entry.actualVotingOption(), entry.semanticInformation(),
-						entry.correctnessInformation()))
+		final ImmutableSet<NormalizedEntry> normalizedActualEntries = primesMappingTableEntries.stream()
+				.map(NormalizedEntry::from)
 				.collect(toImmutableSet());
 
-		final boolean informationCorrespondsToConfiguration = partialPrimesMappingTableEntries.equals(configurationPartialPrimesMappingTableEntries);
+		final ImmutableSet<NormalizedEntry> normalizedConfigurationEntries = configurationPartialPrimesMappingTableEntries.stream()
+				.map(NormalizedEntry::from)
+				.collect(toImmutableSet());
+
+		final boolean informationCorrespondsToConfiguration = normalizedActualEntries.equals(normalizedConfigurationEntries);
 		if (!informationCorrespondsToConfiguration) {
 			LOGGER.error("The actual voting options, semantic information and correctness information do not correspond to the configuration XML.");
 		}
@@ -150,13 +158,59 @@ public class VerifyPrimesMappingTableConsistencyAlgorithm {
 	}
 
 	/**
+	 * Normalizes the semantic information of abstention positions by discarding the presentation group position,
+	 * since it is relative to the verification card set.
+	 *
+	 * @param semanticInformation the semantic information to normalize. Must be non-null.
+	 * @return the value of the semantic information, with the presentation group position removed if it is an abstention position.
+	 */
+	private static String normalizeSemanticInformation(final SemanticInformation semanticInformation) {
+		if (!semanticInformation.startsWith(VotingOptionType.ABSTENTION)) {
+			return semanticInformation.value();
+		}
+
+		final String[] information = semanticInformation.value().split("\\|", -1);
+		// information[0] is the ABSTENTION prefix, information[1] the presentation group position (ignored) and information[2] the abstention
+		// position.
+		return information[0] + "|" + information[2];
+	}
+
+	private record NormalizedEntry(ActualVotingOption actualVotingOption, String normalizedSemanticInformation,
+									CorrectnessInformation correctnessInformation) {
+
+		private static NormalizedEntry from(final PrimesMappingTableEntry entry) {
+			return new NormalizedEntry(entry.actualVotingOption(), normalizeSemanticInformation(entry.semanticInformation()),
+					entry.correctnessInformation());
+		}
+
+		private static NormalizedEntry from(final PartialPrimesMappingTableEntry entry) {
+			return new NormalizedEntry(entry.actualVotingOption(), normalizeSemanticInformation(entry.semanticInformation()),
+					entry.correctnessInformation());
+		}
+	}
+
+	private record NormalizedMappingEntry(ActualVotingOption actualVotingOption, PrimeGqElement encodedVotingOption,
+										  String normalizedSemanticInformation, CorrectnessInformation correctnessInformation) {
+
+		private static NormalizedMappingEntry from(final PrimesMappingTableEntry entry) {
+			return new NormalizedMappingEntry(entry.actualVotingOption(), entry.encodedVotingOption(),
+					normalizeSemanticInformation(entry.semanticInformation()), entry.correctnessInformation());
+		}
+	}
+
+	/**
 	 * Verifies that the number of tuples in the pTable corresponds to the configuration XML.
 	 */
 	private boolean verifyNumberOfTuplesCorrespondsToConfiguration(final ImmutableSet<PrimesMappingTableEntry> primesMappingTableEntries,
 			final ImmutableSet<PartialPrimesMappingTableEntry> configurationPartialPrimesMappingTableEntries) {
-		final int expectedPrimesMappingTableEntriesSize = configurationPartialPrimesMappingTableEntries.size();
+		final ImmutableSet<NormalizedEntry> normalizedActualEntries = primesMappingTableEntries.stream()
+				.map(NormalizedEntry::from)
+				.collect(toImmutableSet());
+		final ImmutableSet<NormalizedEntry> normalizedConfigurationEntries = configurationPartialPrimesMappingTableEntries.stream()
+				.map(NormalizedEntry::from)
+				.collect(toImmutableSet());
 
-		final boolean numberOfTuplesCorrespondsToConfiguration = primesMappingTableEntries.size() == expectedPrimesMappingTableEntriesSize;
+		final boolean numberOfTuplesCorrespondsToConfiguration = normalizedActualEntries.size() == normalizedConfigurationEntries.size();
 		if (!numberOfTuplesCorrespondsToConfiguration) {
 			LOGGER.error(
 					"The number of tuples in the pTable does not correspond to the configuration XML.");
