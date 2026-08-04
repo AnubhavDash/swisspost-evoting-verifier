@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,6 +37,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessInvalidEncodingAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
@@ -46,6 +47,7 @@ import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerification
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
 @ExtendWith({ SystemStubsExtension.class })
 class VerifyTallyControlComponentTest extends TallyVerificationTest {
@@ -57,8 +59,9 @@ class VerifyTallyControlComponentTest extends TallyVerificationTest {
 			INTEGER_TO_WRITE_IN_ALGORITHM);
 	private static final DecodeWriteInsAlgorithm DECODE_WRITE_INS_ALGORITHM = new DecodeWriteInsAlgorithm(IS_WRITE_IN_OPTION_ALGORITHM,
 			QUADRATIC_RESIDUE_TO_WRITE_IN_ALGORITHM);
+	private static final ProcessInvalidEncodingAlgorithm PROCESS_INVALID_ENCODING_ALGORITHM = new ProcessInvalidEncodingAlgorithm(PRIMES_MAPPING_TABLE_ALGORITHMS);
 	private static final ProcessPlaintextsAlgorithm PROCESS_PLAINTEXTS_ALGORITHM = new ProcessPlaintextsAlgorithm(ElGamalFactory.createElGamal(),
-			new FactorizeAlgorithm(), DECODE_WRITE_INS_ALGORITHM, PRIMES_MAPPING_TABLE_ALGORITHMS);
+			new FactorizeAlgorithm(), DECODE_WRITE_INS_ALGORITHM, PRIMES_MAPPING_TABLE_ALGORITHMS, PROCESS_INVALID_ENCODING_ALGORITHM);
 	private static final VerifyProcessPlaintextsAlgorithm VERIFY_PROCESS_PLAINTEXTS_ALGORITHM = new VerifyProcessPlaintextsAlgorithm(
 			PROCESS_PLAINTEXTS_ALGORITHM);
 	private static final VerifyTallyControlComponentBallotBoxAlgorithm VERIFY_TALLY_CONTROL_COMPONENT_BALLOT_BOX_ALGORITHM = new VerifyTallyControlComponentBallotBoxAlgorithm(
@@ -68,10 +71,13 @@ class VerifyTallyControlComponentTest extends TallyVerificationTest {
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
+	@SystemStub
+	private static SystemProperties systemProperties;
 
 	@BeforeAll
 	static void setUpAll() {
 		environmentVariables.set("SECURITY_LEVEL", "STANDARD");
+		systemProperties.set("MIXNET_OPTIMIZATION_MODE", "COMPUTATION_OPTIMIZED");
 		final VerifyTallyControlComponentAlgorithm verifyTallyControlComponentAlgorithm = new VerifyTallyControlComponentAlgorithm(
 				VERIFY_TALLY_CONTROL_COMPONENT_BALLOT_BOX_ALGORITHM, VERIFY_TALLY_FILES_ALGORITHM);
 

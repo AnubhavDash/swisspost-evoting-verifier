@@ -1,7 +1,8 @@
 {
   "common": {
     "loading": "Wird geladen...",
-    "next": "Weiter"
+    "next": "Weiter",
+    "finish": "Beenden"
   },
   "step": {
     "dataset": "Datensatz laden",
@@ -149,7 +150,8 @@
     "action": {
       "export": "Exportieren",
       "exportGenerating": "Export wird erstellt...",
-      "exportCompleted": "Export abgeschlossen."
+      "exportCompleted": "Export abgeschlossen.",
+      "resultLoading": "Wahl- und Abstimmungsergebnis wird geladen..."
     },
     "resultConfirmation": {
       "title": "Ergebnisbestätigung",
@@ -170,5 +172,11 @@
         "writeInPositions": "Nicht genannte Personen"
       }
     }
+  },
+  "goodbye": {
+    "completed": "Abgeschlossen",
+    "title": "Verifier-PC abgeschlossen",
+    "instruction": "Die Vorgänge auf dem Verifier-PC sind abgeschlossen.",
+    "message": "Die Schritte auf dem Verifier-PC sind abgeschlossen und der Verifier kann nun geschlossen werden."
   }
 }

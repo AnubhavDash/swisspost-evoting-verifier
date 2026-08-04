@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,7 +37,6 @@ import org.xml.sax.SAXException;
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.evotinglibraries.toolbox.OutputToInputStreamConverter;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
@@ -51,7 +50,9 @@ public class VerifyECH0222Algorithm {
 	private final XMLSignatureService xmlSignatureService;
 	private final XmlFileRepository<Delivery> ech0222XmlFileRepository;
 
-	public VerifyECH0222Algorithm(final XMLSignatureService xmlSignatureService, final XmlFileRepository<Delivery> ech0222XmlFileRepository) {
+	public VerifyECH0222Algorithm(
+			final XMLSignatureService xmlSignatureService,
+			final XmlFileRepository<Delivery> ech0222XmlFileRepository) {
 		this.xmlSignatureService = xmlSignatureService;
 		this.ech0222XmlFileRepository = ech0222XmlFileRepository;
 	}
@@ -61,8 +62,7 @@ public class VerifyECH0222Algorithm {
 	 *
 	 * @param input the {@link VerifyECH0222Input} containing the configuration and eCH-0222 files and the decoded votes and write-ins.
 	 * @return {@code true} if the eCH-0222 is correct, {@code false} otherwise.
-	 * @throws NullPointerException      if any input parameter is null.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @throws NullPointerException if any input parameter is {@code null}.
 	 */
 	@SuppressWarnings({ "java:S117", "java:S4087" })
 	public boolean verifyECH0222(final VerifyECH0222Input input) {

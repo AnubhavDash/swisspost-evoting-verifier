@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,15 +18,12 @@ package ch.post.it.evoting.verifier.backend.verifications.setup.authenticity;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -51,12 +48,15 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.verifier.backend.verifications.setup.SetupVerificationTest;
+
+import tools.jackson.databind.deser.DeserializationContextExt;
 
 class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTest {
 
@@ -163,10 +163,10 @@ class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTes
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = VerifySignatureControlComponentPublicKeysTest.class.getResourceAsStream(
-				"/protocol-algorithms/json/verifySignatureControlComponentPublicKeys/verify-signature-control-component-public-keys.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(objectMapper.readValue(inputStream, TestParameters[].class));
+				"/protocol-algorithms/json/verify-signature-control-component-public-keys.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(jsonMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -174,11 +174,12 @@ class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTes
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final GqGroup encryptionGroup = getEncryptionGroup(objectMapper, input.getJsonData("encryptionGroup").jsonNode());
-				final String electionEventId = objectMapper.reader().readValue(input.getJsonData("electionEventId").jsonNode(), String.class);
-				final ControlComponentPublicKeys controlComponentPublicKeys = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("controlComponentPublicKeys").jsonNode(), ControlComponentPublicKeys.class);
+				final DeserializationContextExt deserializationContext = jsonMapper._deserializationContext();
+				final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(deserializationContext, input.getJsonData("encryptionGroup").jsonNode());
+				final String electionEventId = input.getJsonData("electionEventId").jsonNode().asString();
+				final ControlComponentPublicKeys controlComponentPublicKeys = deserializationContext
+						.setAttribute("group", encryptionGroup)
+						.readTreeAsValue(input.getJsonData("controlComponentPublicKeys").jsonNode(), ControlComponentPublicKeys.class);
 				final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionGroup,
 						electionEventId, controlComponentPublicKeys);
 
@@ -187,8 +188,6 @@ class VerifySignatureControlComponentPublicKeysTest extends SetupVerificationTes
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(controlComponentPublicKeysPayload, hash, testParameters.getDescription());
-			} catch (final IOException e) {
-				throw new UncheckedIOException(e);
 			}
 		});
 	}

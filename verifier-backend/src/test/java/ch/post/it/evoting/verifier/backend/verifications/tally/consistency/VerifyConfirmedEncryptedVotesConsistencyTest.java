@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.spy;
 
+import java.util.Comparator;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -79,6 +80,35 @@ class VerifyConfirmedEncryptedVotesConsistencyTest extends TallyVerificationTest
 
 		final VerificationResult expectedResult = VerificationResult.failure(verificationWithMock.getVerificationDefinition(), getFromResourceBundle(
 				TallyVerificationSuite.RESOURCE_BUNDLE_NAME, "tally.verification808.nok.message"));
+		assertEquals(expectedResult, verificationResult);
+	}
+
+	@Test
+	void testVerifyOkWithDifferentOrder() {
+		final Stream<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = electionDataExtractionService.getAllControlComponentBallotBoxPayloadsOrderedByNodeId(
+				datasetPath);
+		final ControlComponentBallotBoxPayload payloadWithVotes = controlComponentBallotBoxPayloads
+				.filter(payload -> payload.getConfirmedEncryptedVotes().size() > 1 && payload.getNodeId() == 1)
+				.findFirst().orElseThrow(() -> new IllegalStateException("Could not find a ballot box payload with enough votes"));
+		final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes = payloadWithVotes.getConfirmedEncryptedVotes();
+		final ImmutableList<EncryptedVerifiableVote> reversedVotes = confirmedEncryptedVotes.stream()
+				.sorted(Comparator.comparing(vote -> vote.contextIds().verificationCardId(), Comparator.reverseOrder()))
+				.collect(toImmutableList());
+		final ControlComponentBallotBoxPayload spiedPayload = spy(payloadWithVotes);
+		doAnswer(invocationOnMock -> reversedVotes).when(spiedPayload).getConfirmedEncryptedVotes();
+		final ImmutableList<ControlComponentBallotBoxPayload> newControlComponentBallotBoxPayloads = Streams.concat(Stream.of(spiedPayload),
+				electionDataExtractionService.getControlComponentBallotBoxPayloadsOrderedByNodeId(datasetPath, payloadWithVotes.getBallotBoxId())
+						.filter(payload -> payload.getNodeId() != 1)).collect(toImmutableList());
+
+		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
+		doAnswer(invocationOnMock -> newControlComponentBallotBoxPayloads.stream()).when(extractionServiceSpy)
+				.getControlComponentBallotBoxPayloadsOrderedByNodeId(datasetPath, payloadWithVotes.getBallotBoxId());
+		final VerifyConfirmedEncryptedVotesConsistency verificationWithMock = new VerifyConfirmedEncryptedVotesConsistency(
+				resultPublisherServiceMock, extractionServiceSpy);
+
+		final VerificationResult verificationResult = verificationWithMock.verify(datasetPath);
+
+		final VerificationResult expectedResult = VerificationResult.success(verificationWithMock.getVerificationDefinition());
 		assertEquals(expectedResult, verificationResult);
 	}
 }

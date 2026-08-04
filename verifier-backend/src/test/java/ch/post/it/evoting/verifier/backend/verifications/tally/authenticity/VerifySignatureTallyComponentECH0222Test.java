@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.X
 import ch.post.it.evoting.verifier.backend.verifications.authenticity.DatasetSignatureFactory;
 import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerificationTest;
 
-class VerifySignatureTallyComponentEch0222Test extends TallyVerificationTest {
+class VerifySignatureTallyComponentECH0222Test extends TallyVerificationTest {
 
 	private KeyStore keyStoreMock;
 	private XMLSignatureService xmlSignatureServiceMock;
@@ -46,7 +46,7 @@ class VerifySignatureTallyComponentEch0222Test extends TallyVerificationTest {
 	void setUpAll() {
 		keyStoreMock = spy(new DatasetSignatureFactory().getKeystore());
 		xmlSignatureServiceMock = spy(new XMLSignatureService());
-		verification = new VerifySignatureTallyComponentEch0222(resultPublisherServiceMock, electionDataExtractionService, xmlSignatureServiceMock,
+		verification = new VerifySignatureTallyComponentECH0222(resultPublisherServiceMock, electionDataExtractionService, xmlSignatureServiceMock,
 				keyStoreMock);
 	}
 
@@ -54,7 +54,7 @@ class VerifySignatureTallyComponentEch0222Test extends TallyVerificationTest {
 	void testOK() {
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
 
-		assertTrue(((VerifySignatureTallyComponentEch0222) verification).verifySignatureTallyComponentEch0222(deliveryPath), "the signature is not valid");
+		assertTrue(((VerifySignatureTallyComponentECH0222) verification).verifySignatureTallyComponentECH0222(deliveryPath), "the signature is not valid");
 	}
 
 	@Test
@@ -62,7 +62,7 @@ class VerifySignatureTallyComponentEch0222Test extends TallyVerificationTest {
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
 		doReturn(false).when(xmlSignatureServiceMock).verifyXMLSignature(any(), any());
 
-		assertFalse(((VerifySignatureTallyComponentEch0222) verification).verifySignatureTallyComponentEch0222(deliveryPath), "the signature is not valid");
+		assertFalse(((VerifySignatureTallyComponentECH0222) verification).verifySignatureTallyComponentECH0222(deliveryPath), "the signature is not valid");
 	}
 
 	@Test
@@ -75,6 +75,6 @@ class VerifySignatureTallyComponentEch0222Test extends TallyVerificationTest {
 		doReturn(keyPair.getPublic()).when(certificateMock).getPublicKey();
 		doReturn(certificateMock).when(keyStoreMock).getCertificate(any());
 
-		assertFalse(((VerifySignatureTallyComponentEch0222) verification).verifySignatureTallyComponentEch0222(deliveryPath), "the signature is not valid");
+		assertFalse(((VerifySignatureTallyComponentECH0222) verification).verifySignatureTallyComponentECH0222(deliveryPath), "the signature is not valid");
 	}
 }

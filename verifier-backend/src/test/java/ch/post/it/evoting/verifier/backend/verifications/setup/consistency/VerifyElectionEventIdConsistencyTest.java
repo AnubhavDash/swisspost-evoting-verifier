@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
 import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
 import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
@@ -71,6 +72,31 @@ class VerifyElectionEventIdConsistencyTest extends SetupVerificationTest {
 
 		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
 		doReturn(stream).when(extractionServiceSpy).getSetupComponentTallyDataPayloads(datasetPath);
+
+		final VerifyElectionEventIdConsistency verifyElectionEventIdConsistency = new VerifyElectionEventIdConsistency(resultPublisherServiceMock,
+				extractionServiceSpy);
+
+		final VerificationResult result = verifyElectionEventIdConsistency.verify(datasetPath);
+
+		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
+				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification304.nok.message"));
+		assertEquals(expectedResult, result);
+	}
+
+	@Test
+	@DisplayName("inconsistent setup component public keys payload failed")
+	void inconsistentSetupComponentPublicKeysPayload() {
+		final String inconsistentElectionEventId = uuidGenerator.generate();
+
+		final SetupComponentPublicKeysPayload originalPayload = electionDataExtractionService.getSetupComponentPublicKeysPayload(datasetPath);
+		final SetupComponentPublicKeysPayload inconsistentPayload = new SetupComponentPublicKeysPayload(
+				originalPayload.getEncryptionGroup(),
+				inconsistentElectionEventId,
+				originalPayload.getSetupComponentPublicKeys(),
+				originalPayload.getSignature());
+
+		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
+		doReturn(inconsistentPayload).when(extractionServiceSpy).getSetupComponentPublicKeysPayload(datasetPath);
 
 		final VerifyElectionEventIdConsistency verifyElectionEventIdConsistency = new VerifyElectionEventIdConsistency(resultPublisherServiceMock,
 				extractionServiceSpy);

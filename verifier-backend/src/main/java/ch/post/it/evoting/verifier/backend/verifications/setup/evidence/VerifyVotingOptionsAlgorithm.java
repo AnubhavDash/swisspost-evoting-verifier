@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.verifier.backend.verifications.setup.evidence;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -25,7 +25,6 @@ import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -55,7 +54,7 @@ public class VerifyVotingOptionsAlgorithm {
 	 *                                      <li>The small primes and encoded voting options do not have the same group.</li>
 	 *                                      <li>There are not n<sub>sup</sub> small primes.</li>
 	 *                                      <li>n<sub>sup</sub> is strictly smaller than &psi;<sub>sup</sub>.</li>
-	 *                                      <li>There are not n<sub>total</sub> encoded voting options with <code> 0 < n<sub>total</sub> < n<sub>sup</sub></code>.</li>
+	 *                                      <li>There are not n<sub>total</sub> encoded voting options with <code> 0 &lt; n<sub>total</sub> &le; n<sub>sup</sub></code>.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -106,9 +105,8 @@ public class VerifyVotingOptionsAlgorithm {
 		final BigInteger p = p_q_g.getP();
 		final boolean verifB = p_vector.stream()
 				.skip(n_sup - psi_sup)
-				.parallel()
-				.reduce(p_q_g.getIdentity(), GqElement::multiply, GqElement::multiply)
-				.getValue()
+				.map(PrimeGqElement::getValue)
+				.reduce(BigInteger.ONE, BigInteger::multiply)
 				.compareTo(p) < 0;
 
 		return verifA && verifB;

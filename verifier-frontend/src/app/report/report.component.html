@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -54,6 +54,11 @@
         <button (click)="next()" class="btn btn-primary" type="button">
           <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
           {{ 'common.next' | translate }}
+        </button>
+      } @else {
+        <button (click)="navigateToGoodbyePage()" class="btn btn-primary" type="button">
+          <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+          {{ 'common.finish' | translate }}
         </button>
       }
     </div>

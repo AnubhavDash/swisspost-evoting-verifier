@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,13 +42,13 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.backend.verifications.tally.TallyVerificationSuite;
 
 @Component
-public class VerifySignatureTallyComponentEch0222 extends AbstractVerification {
+public class VerifySignatureTallyComponentECH0222 extends AbstractVerification {
 
 	private final ElectionDataExtractionService electionDataExtractionService;
 	private final XMLSignatureService xmlSignatureService;
 	private final KeyStore keyStore;
 
-	protected VerifySignatureTallyComponentEch0222(
+	protected VerifySignatureTallyComponentECH0222(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final XMLSignatureService xmlSignatureService,
@@ -78,7 +78,7 @@ public class VerifySignatureTallyComponentEch0222 extends AbstractVerification {
 
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(inputDirectoryPath);
 
-		final boolean verified = verifySignatureTallyComponentEch0222(deliveryPath);
+		final boolean verified = verifySignatureTallyComponentECH0222(deliveryPath);
 
 		if (verified) {
 			return VerificationResult.success(getVerificationDefinition());
@@ -90,7 +90,7 @@ public class VerifySignatureTallyComponentEch0222 extends AbstractVerification {
 	}
 
 	@VisibleForTesting
-	boolean verifySignatureTallyComponentEch0222(final Path deliveryPath) {
+	boolean verifySignatureTallyComponentECH0222(final Path deliveryPath) {
 
 		// Operation.
 		try (final InputStream deliveryIn = Files.newInputStream(checkNotNull(deliveryPath))) {
