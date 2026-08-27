@@ -50,6 +50,8 @@ import org.springframework.stereotype.Component;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCacheWarmer;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -63,6 +65,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
+import ch.post.it.evoting.verifier.backend.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfiguration;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfigurationContext;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfigurationTally;
@@ -81,12 +84,14 @@ import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
 
 @Component
 public class VerifierProcessor {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierProcessor.class);
 	private static final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 	private static final String SETUP = SetupEvent.TYPE;
 	private static final String TALLY = TallyEvent.TYPE;
 	private static final String PRE_SETUP = PreSetupEvent.TYPE;
 	private static final String PRE_TALLY = PreTallyEvent.TYPE;
+
 	private final ApplicationContext applicationContext;
 	private final ApplicationEventPublisher applicationEventPublisher;
 	private final DatasetService datasetService;
@@ -94,26 +99,31 @@ public class VerifierProcessor {
 	private final DirectoryService directoryService;
 	private final StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService;
 	private final char[] importDecryptionPassword;
+	private final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties;
+
 	private Dataset contextDataset;
 	private Dataset tallyDataset;
 	private DatasetConfigurationContext datasetConfigurationContext;
 	private DatasetConfigurationTally datasetConfigurationTally;
 	private ImmutableList<Verification> verifications;
 
-	public VerifierProcessor(final ApplicationContext applicationContext,
+	public VerifierProcessor(
+			final ApplicationContext applicationContext,
 			final ApplicationEventPublisher applicationEventPublisher,
 			final DatasetService datasetService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final DirectoryService directoryService,
 			final StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService,
 			@Value("${import.zip.decryption.password}")
-			final char[] importDecryptionPassword) {
+			final char[] importDecryptionPassword,
+			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
 		this.applicationContext = applicationContext;
 		this.applicationEventPublisher = applicationEventPublisher;
 		this.datasetService = datasetService;
 		this.electionDataExtractionService = electionDataExtractionService;
 		this.directoryService = directoryService;
 		this.streamableSymmetricEncryptionDecryptionService = streamableSymmetricEncryptionDecryptionService;
+		this.gqGroupCacheWarmUpProperties = gqGroupCacheWarmUpProperties;
 		PasswordValidation.validate(importDecryptionPassword, "import decryption");
 		this.importDecryptionPassword = importDecryptionPassword;
 
@@ -206,6 +216,14 @@ public class VerifierProcessor {
 		// Get election event seed.
 		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(inputDirectory);
 		final String electionEventSeed = electionEventContextPayload.getSeed();
+
+		// Put Gq group in the caches.
+		final boolean deserializationCacheEnabled = gqGroupCacheWarmUpProperties.deserializationCacheEnabled();
+		final boolean vmgjCacheEnabled = gqGroupCacheWarmUpProperties.vmgjCacheEnabled();
+
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		GqGroupCacheWarmer.warmUpCaches(encryptionGroup, deserializationCacheEnabled, vmgjCacheEnabled);
+		LOGGER.info("Warmed up Gq group caches.");
 
 		// Get the direct trust certificate fingerprints.
 		final ImmutableMap<String, String> aliasesToFingerprints = datasetService.extractFingerprints();
