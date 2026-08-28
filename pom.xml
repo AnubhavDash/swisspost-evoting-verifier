@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.verifier</groupId>
 	<artifactId>verifier</artifactId>
-	<version>1.7.1.1-SNAPSHOT</version>
+	<version>1.7.1.2-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<modules>
@@ -36,7 +36,7 @@
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
 		<maven.compiler.release>${java.version}</maven.compiler.release>
-		<project.build.outputTimestamp>2026-08-06T16:22:04+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-08-28T11:44:40+02:00</project.build.outputTimestamp>
 
 		<bouncycastle.version>1.85</bouncycastle.version>
 		<commons-codec.version>1.22.1</commons-codec.version>
