@@ -44,6 +44,15 @@ logging:
       max-history: 0
       file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i.log
 
+verifier:
+  big-integer-exponentiation-optimizer:
+    block-width:
+      indefinite:
+        gqgroup: STANDARD
+  warmup:
+    deserialization-cache-enabled: true
+    vmgj-cache-enabled: true
+
 # Defines the password used for the decryption of the verifiable dataset. Default is empty. Must be set and respect the following:
 # - the size of the password is equal to or greater than 24.
 # - the size of the password is equal to or smaller than 64.
