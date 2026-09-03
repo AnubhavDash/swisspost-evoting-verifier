@@ -17,6 +17,7 @@ import {jsPDF} from "jspdf";
 import autoTable from "jspdf-autotable";
 import {formatDate} from "@angular/common";
 import {PDFConfig} from "../types/pdf-config";
+import {PDF_FONT_NAME, applyUnicodeFont} from "./fonts/pdf-fonts";
 
 export const FONT_SIZES = {
   TITLE: 20,
@@ -73,6 +74,7 @@ export class PDFUtils {
 
   static initializePDF(title: string): PDFConfig {
     const doc = new jsPDF();
+    applyUnicodeFont(doc);
     const pageWidth = doc.internal.pageSize.getWidth();
 
     doc.setFontSize(FONT_SIZES.TITLE);
@@ -200,11 +202,15 @@ export class PDFUtils {
       alternateRowStyles: {
         fillColor: COLORS.ALTERNATE_ROW
       },
+      ...options,
+      // Declared after the caller options so that the Unicode font always applies, as jspdf-autotable
+      // otherwise renders the cells with its own default font instead of the document font.
       styles: {
         fontSize: 10,
         cellPadding: 2,
-      },
-      ...options
+        ...options.styles,
+        font: PDF_FONT_NAME
+      }
     };
 
     autoTable(config.doc, defaultOptions);
