@@ -159,6 +159,7 @@ public class VerifyOnlineControlComponentsBallotBoxAlgorithm {
 					.setElectionPublicKey(EL_pk)
 					.setChoiceReturnCodesEncryptionPublicKey(pk_CCR)
 					.build();
+
 			vcProofsVerif = verifyVotingClientProofsAlgorithm.verifyVotingClientProofs(verifyVotingClientProofsContext,
 					new VerifyVotingClientProofsInput(controlComponentsLists, KMap));
 

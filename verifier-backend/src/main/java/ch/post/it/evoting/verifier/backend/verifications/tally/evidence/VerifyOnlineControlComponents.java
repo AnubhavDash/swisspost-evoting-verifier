@@ -16,15 +16,25 @@
 package ch.post.it.evoting.verifier.backend.verifications.tally.evidence;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptimizer;
 import ch.post.it.evoting.verifier.backend.AbstractVerification;
 import ch.post.it.evoting.verifier.backend.Category;
 import ch.post.it.evoting.verifier.backend.VerificationDefinition;
@@ -40,14 +50,24 @@ public class VerifyOnlineControlComponents extends AbstractVerification {
 
 	private final ElectionDataExtractionService electionDataExtractionService;
 	private final VerifyOnlineControlComponentsAlgorithm verifyOnlineControlComponentsAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer;
+	private final BigIntegersOptimizations.BlockWidth blockWidth;
 
 	public VerifyOnlineControlComponents(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
-			final VerifyOnlineControlComponentsAlgorithm verifyOnlineControlComponentsAlgorithm) {
+			final VerifyOnlineControlComponentsAlgorithm verifyOnlineControlComponentsAlgorithm,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final BigIntegerExponentiationOptimizer bigIntegerExponentiationOptimizer,
+			@Value("${verifier.big-integer-exponentiation-optimizer.block-width.step-wise.verify-online-control-components}")
+			final BigIntegersOptimizations.BlockWidth blockWidth) {
 		super(resultPublisherService);
 		this.electionDataExtractionService = electionDataExtractionService;
 		this.verifyOnlineControlComponentsAlgorithm = verifyOnlineControlComponentsAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.bigIntegerExponentiationOptimizer = bigIntegerExponentiationOptimizer;
+		this.blockWidth = blockWidth;
 	}
 
 	@Override
@@ -81,12 +101,30 @@ public class VerifyOnlineControlComponents extends AbstractVerification {
 		final VerifyOnlineControlComponentsInput input = new VerifyOnlineControlComponentsInput(controlComponentBallotBoxPayloads,
 				controlComponentShufflePayloads, setupComponentTallyDataPayloads);
 
+		final GqGroup encryptionGroup = context.getEncryptionGroup();
+		final SetupComponentPublicKeys setupComponentPublicKeys = context.getSetupComponentPublicKeys();
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey();
+
+		final List<GqElement> basesToOptimize = new ArrayList<>();
+		basesToOptimize.add(setupComponentPublicKeys.electionPublicKey().get(0));
+		context.getElectionEventContext().verificationCardSetContexts().stream()
+				.map(verificationCardSetContext -> primesMappingTableAlgorithms.getPsi(verificationCardSetContext.getPrimesMappingTable()))
+				.map(psi -> choiceReturnCodesEncryptionPublicKey.stream()
+						.limit(psi)
+						.reduce(encryptionGroup.getIdentity(), GqElement::multiply))
+				.forEach(basesToOptimize::add);
+
 		final VerificationResult verificationResult;
-		if (verifyOnlineControlComponentsAlgorithm.verifyOnlineControlComponents(context, input)) {
-			verificationResult = VerificationResult.success(getVerificationDefinition());
-		} else {
-			verificationResult = VerificationResult.failure(getVerificationDefinition(),
-					TranslationHelper.getFromResourceBundle(TallyVerificationSuite.RESOURCE_BUNDLE_NAME, "tally.verification1001.nok.message"));
+		bigIntegerExponentiationOptimizer.addOptimization(basesToOptimize, encryptionGroup, blockWidth);
+		try {
+			if (verifyOnlineControlComponentsAlgorithm.verifyOnlineControlComponents(context, input)) {
+				verificationResult = VerificationResult.success(getVerificationDefinition());
+			} else {
+				verificationResult = VerificationResult.failure(getVerificationDefinition(),
+						TranslationHelper.getFromResourceBundle(TallyVerificationSuite.RESOURCE_BUNDLE_NAME, "tally.verification1001.nok.message"));
+			}
+		} finally {
+			bigIntegerExponentiationOptimizer.removeOptimization(basesToOptimize, encryptionGroup);
 		}
 
 		return verificationResult;
