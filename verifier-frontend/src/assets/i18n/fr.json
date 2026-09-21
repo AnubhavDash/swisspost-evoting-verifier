@@ -125,7 +125,7 @@
         "verificationResults": "Résultats de la vérification",
         "verificationConfirmation": {
           "title": "Confirmation de la vérification",
-          "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessous.",
+          "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
           "name": "Nom",
           "signature": "Signature"
         }
@@ -155,7 +155,7 @@
     },
     "resultConfirmation": {
       "title": "Confirmation du résultat",
-      "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessous.",
+      "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
       "name": "Nom",
       "signature": "Signature"
     },
