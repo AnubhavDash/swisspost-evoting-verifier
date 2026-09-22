@@ -50,6 +50,7 @@ public abstract class AbstractVerification {
 	 */
 	@Async
 	@EventListener({ VerifierEvent.class })
+	@SuppressWarnings("java:S1181") // catch Throwable so an Error (e.g. OutOfMemoryError) still publishes a result instead of silently hanging the run.
 	public void executeVerify(final VerifierEvent verifierEvent) {
 		// Retrieve events to which this verification is listening to.
 		final VerificationDefinition definition = getVerificationDefinition();
@@ -65,12 +66,12 @@ public abstract class AbstractVerification {
 
 				// Publish result event, OK or NOK.
 				resultPublisherService.publish(result, stopWatch.getTotalTimeSeconds());
-			} catch (final Exception e) {
+			} catch (final Throwable t) {
 				stopWatch.stop();
-				LOGGER.error("Verification error. [block: {}, id: {}]", definition.getBlock(), definition.getId(), e);
+				LOGGER.error("Verification error. [block: {}, id: {}]", definition.getBlock(), definition.getId(), t);
 
-				// Build and publish error result event.
-				final VerificationResult errorResult = VerificationResult.error(definition, e);
+				// Build and publish an error result event so the run does not hang silently, even on an Error.
+				final VerificationResult errorResult = VerificationResult.error(definition, t);
 				resultPublisherService.publish(errorResult, stopWatch.getTotalTimeSeconds());
 			}
 

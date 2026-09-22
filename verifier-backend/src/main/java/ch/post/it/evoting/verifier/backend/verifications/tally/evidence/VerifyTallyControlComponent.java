@@ -79,15 +79,15 @@ public class VerifyTallyControlComponent extends AbstractVerification {
 		final VerifyTallyControlComponentContext context = new VerifyTallyControlComponentContext(electionEventContextPayload,
 				setupComponentPublicKeysPayload);
 
-		final Stream<ControlComponentShufflePayload> controlComponentShufflePayloads = extractionService.getAllControlComponentShufflePayloadsOrderedByNodeId(
+		final Stream<ControlComponentShufflePayload> lastControlComponentShufflePayloads = extractionService.getLastControlComponentShufflePayloads(
 				inputDirectoryPath);
 		final Stream<TallyComponentShufflePayload> tallyComponentShufflePayloads = extractionService.getTallyComponentShufflePayloads(
 				inputDirectoryPath);
 		final Configuration electionEventConfiguration = extractionService.getCantonConfig(inputDirectoryPath);
 		final Delivery tallyControlComponentDetailedResults = extractionService.getTallyComponentEch0222(inputDirectoryPath);
 		final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> tallyControlComponentVotesPerAuthorization = getAuthorizationNameToTallyComponentVotesPayloadMap(
-				inputDirectoryPath, electionEventContextPayload);
-		final VerifyTallyControlComponentInput input = new VerifyTallyControlComponentInput(controlComponentShufflePayloads,
+				inputDirectoryPath, electionEventContextPayload, electionEventConfiguration);
+		final VerifyTallyControlComponentInput input = new VerifyTallyControlComponentInput(lastControlComponentShufflePayloads,
 				tallyComponentShufflePayloads, electionEventConfiguration, tallyControlComponentDetailedResults,
 				tallyControlComponentVotesPerAuthorization
 		);
@@ -106,7 +106,7 @@ public class VerifyTallyControlComponent extends AbstractVerification {
 	 * title and the {@link TallyComponentVotesPayload}.
 	 */
 	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final Path inputDirectoryPath,
-			final ElectionEventContextPayload electionEventContextPayload) {
+			final ElectionEventContextPayload electionEventContextPayload, final Configuration electionEventConfiguration) {
 
 		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload payload) {
 		}
@@ -120,7 +120,7 @@ public class VerifyTallyControlComponent extends AbstractVerification {
 							inputDirectoryPath, verificationCardSetId);
 					final String ballotBoxDefaultTitle = setupComponentTallyDataPayload.getBallotBoxDefaultTitle();
 
-					final AuthorizationType authorization = extractionService.getCantonConfig(inputDirectoryPath).getAuthorizations()
+					final AuthorizationType authorization = electionEventConfiguration.getAuthorizations()
 							.getAuthorization().stream()
 							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDefaultTitle))
 							.collect(MoreCollectors.onlyElement());

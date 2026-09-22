@@ -150,6 +150,7 @@ public class VerifyTallyControlComponentBallotBoxAlgorithm {
 		}
 
 		final boolean decryptVerif = IntStream.range(0, N_C_hat)
+				.parallel()
 				.mapToObj(i -> zeroKnowledgeProof.verifyDecryption(c_mix_5.get(i), EB_pk_cut, m.get(i), pi_dec_5.get(i), i_aux))
 				.reduce(Boolean::logicalAnd)
 				.orElse(false);

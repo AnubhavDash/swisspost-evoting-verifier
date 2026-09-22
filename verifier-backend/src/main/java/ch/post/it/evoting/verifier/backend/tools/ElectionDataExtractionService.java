@@ -27,8 +27,11 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
+import com.google.common.collect.MoreCollectors;
+
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -278,6 +281,30 @@ public class ElectionDataExtractionService {
 								.sorted(Comparator.comparingInt(ControlComponentShufflePayload::getNodeId))
 								.collect(toImmutableList()))
 				.flatMap(ImmutableList::stream);
+	}
+
+	/**
+	 * Gets the last control component shuffle payload (i.e. the one of the last control component node) of each ballot box as a {@link Stream}.
+	 *
+	 * @param inputDirectoryPath the dataset root directory. Must be non-null.
+	 * @return the last control component shuffle payload of each ballot box.
+	 * @throws NullPointerException if {@code inputDirectoryPath} is null.
+	 * @throws UncheckedIOException if the deserialization of a control component shuffle payload fails.
+	 */
+	public Stream<ControlComponentShufflePayload> getLastControlComponentShufflePayloads(final Path inputDirectoryPath) {
+		checkNotNull(inputDirectoryPath);
+
+		final PathNode ballotBoxes = pathService.buildFromRootPath(StructureKey.BALLOT_BOX_ID_DIR, inputDirectoryPath);
+
+		return ballotBoxes.getRegexPaths().stream()
+				.parallel()
+				.map(ballotBox -> pathService.buildFromDynamicAncestorPath(StructureKey.CONTROL_COMPONENT_SHUFFLE, ballotBox))
+				.map(controlComponentShuffles -> controlComponentShuffles.getRegexPaths().stream()
+						.filter(path -> Integer.parseInt(
+								pathService.getRegexGroup(StructureKey.CONTROL_COMPONENT_SHUFFLE, path.getFileName().toString(), 1))
+								== ControlComponentNode.last().id())
+						.collect(MoreCollectors.onlyElement()))
+				.map(this::getControlComponentShufflePayload);
 	}
 
 	/**
