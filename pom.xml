@@ -38,11 +38,11 @@
 		<maven.compiler.release>${java.version}</maven.compiler.release>
 		<project.build.outputTimestamp>2026-08-28T11:44:40+02:00</project.build.outputTimestamp>
 
-		<bouncycastle.version>1.85</bouncycastle.version>
+		<bouncycastle.version>1.86</bouncycastle.version>
 		<commons-codec.version>1.22.1</commons-codec.version>
 		<crypto-primitives-version>1.6.1.1-b0</crypto-primitives-version>
 		<e-voting-libraries.version>1.6.1.2-b0</e-voting-libraries.version>
-		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
+		<exec-maven-plugin.version>3.6.4</exec-maven-plugin.version>
 		<guava.version>33.7.1-jre</guava.version>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
 		<jackson.version>3.2.1</jackson.version>
@@ -54,23 +54,23 @@
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-dependency-check.version>13.0.0</maven-dependency-check.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
-		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
+		<maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
 		<maven-release-plugin.version>3.3.1</maven-release-plugin.version>
 		<maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
 		<maven-source-plugin.version>3.4.0</maven-source-plugin.version>
 		<maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
-		<mockito.version>5.23.0</mockito.version>
+		<mockito.version>5.24.0</mockito.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 		<rootProject>verifier</rootProject>
-		<slf4j.version>2.0.18</slf4j.version>
-		<sonar-maven-plugin.version>5.7.0.6970</sonar-maven-plugin.version>
+		<slf4j.version>2.0.20</slf4j.version>
+		<sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
 		<spring-boot.version>4.1.1</spring-boot.version>
 		<system-stubs-jupiter.version>2.1.8</system-stubs-jupiter.version>
 		<testdata.version>1.6.1.1-b0</testdata.version>
-		<versions-maven-plugin.version>2.21.0</versions-maven-plugin.version>
+		<versions-maven-plugin.version>2.22.0</versions-maven-plugin.version>
 		<zip4j.version>2.11.6</zip4j.version>
 		<apache.commons-lang3>3.20.0</apache.commons-lang3>
 
