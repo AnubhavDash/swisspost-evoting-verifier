@@ -14,69 +14,105 @@
   ~ limitations under the License.
   -->
 <table aria-label="Verification definitions list" class="table mt-3 mb-0" role="table">
-  <thead>
-  <tr>
-    <th class="text-center" scope="col"></th>
-    <th class="text-center" scope="col">{{ 'verificationDetails.header.phase' | translate }}</th>
-    <th class="text-center" scope="col">{{ 'verificationDetails.header.id' | translate }}</th>
-    <th scope="col">{{ 'verificationDetails.header.name' | translate }}</th>
-    <th scope="col">{{ 'verificationDetails.header.category' | translate }}</th>
-    <th scope="col">{{ 'verificationDetails.header.description' | translate }}</th>
-  </tr>
-  </thead>
-  <tbody>
-    @for (verification of verifications | keyvalue; track $index; let last = $last) {
-      <tr [ngClass]="{'table-warning': isNotOK(verification.key, verifications), 'table-danger': isError(verification.key, verifications)}">
-        <td class="text-center fs-5">
-          @if (isDefault(verification.key, verifications)) {
-            <i aria-hidden="true" class="text-primary bi bi-arrow-right-circle"></i>
-          }
-          @if (isRunning(verification.key, verifications)) {
-            <div class="spinner">
-              <span aria-hidden="true" class="spinner-border spinner-border-sm"></span>
-            </div>
-          }
-          @if (isOK(verification.key, verifications)) {
-            <i aria-hidden="true" class="text-success bi bi-check-circle"></i>
-          }
-          @if (isNotOK(verification.key, verifications)) {
-            <i aria-hidden="true" class="text-warning bi bi-x-circle"></i>
-          }
-          @if (isError(verification.key, verifications)) {
-            <i aria-hidden="true" class="text-danger bi bi-exclamation-circle"></i>
-          }
-        </td>
-        <td class="text-center block-name">{{ verification.value.block }}</td>
-        <td class="text-center">{{ verification.value.verificationId }}</td>
-        <td>{{ verification.value.name }}</td>
-        <td>{{ verification.value.category }}</td>
-        <td>{{ verification.value.description | localize }}</td>
-      </tr>
-      @if (isNotOK(verification.key, verifications) || isError(verification.key, verifications)) {
-        <tr [ngClass]="{'table-warning': isNotOK(verification.key, verifications), 'table-danger': isError(verification.key, verifications)}">
-          <td></td>
-          <td colspan="5">
-            {{ verification.value.message | localize }}
-            @if (showErrorStack(verification.key, verifications)) {
-              <a (click)="$event.preventDefault(); toggleCollapse($index)" aria-controls="collapseExample" aria-expanded="false"
-                 class="text-decoration-none" data-html2canvas-ignore data-toggle="collapse"
-                 href="#">
-                [{{ (collapsedStates[$index] ? 'verificationDetails.hideError' : 'verificationDetails.showError') | translate }}]
-              </a>
-            }
-            <div [ngbCollapse]="!collapsedStates[$index]" class="collapse text-monospace text-break"
-                 id="{{'collapseExample' + verification.value.id}}">
-              <hr>
-              {{ errorStack(verification.key, verifications)[0] }}
-              <ul style="list-style-type:none;">
-                @for (stack of errorStack(verification.key, verifications) | slice:1; track $index) {
-                  <li>{{ stack }}</li>
-                }
-              </ul>
-            </div>
-          </td>
+    <thead>
+        <tr>
+            <th class="text-center" scope="col"></th>
+            <th class="text-center" scope="col">
+                {{ 'verificationDetails.header.phase' | translate }}
+            </th>
+            <th class="text-center" scope="col">
+                {{ 'verificationDetails.header.id' | translate }}
+            </th>
+            <th scope="col">{{ 'verificationDetails.header.name' | translate }}</th>
+            <th scope="col">{{ 'verificationDetails.header.category' | translate }}</th>
+            <th scope="col">{{ 'verificationDetails.header.description' | translate }}</th>
         </tr>
-      }
-    }
-  </tbody>
+    </thead>
+    <tbody>
+        @for (verification of verifications | keyvalue; track $index; let last = $last) {
+            <tr
+                [ngClass]="{
+                    'table-warning': isNotOK(verification.key, verifications),
+                    'table-danger': isError(verification.key, verifications),
+                }"
+            >
+                <td class="text-center fs-5">
+                    @if (isDefault(verification.key, verifications)) {
+                        <i aria-hidden="true" class="text-primary bi bi-arrow-right-circle"></i>
+                    }
+                    @if (isRunning(verification.key, verifications)) {
+                        <div class="spinner">
+                            <span
+                                aria-hidden="true"
+                                class="spinner-border spinner-border-sm"
+                            ></span>
+                        </div>
+                    }
+                    @if (isOK(verification.key, verifications)) {
+                        <i aria-hidden="true" class="text-success bi bi-check-circle"></i>
+                    }
+                    @if (isNotOK(verification.key, verifications)) {
+                        <i aria-hidden="true" class="text-warning bi bi-x-circle"></i>
+                    }
+                    @if (isError(verification.key, verifications)) {
+                        <i aria-hidden="true" class="text-danger bi bi-exclamation-circle"></i>
+                    }
+                </td>
+                <td class="text-center block-name">{{ verification.value.block }}</td>
+                <td class="text-center">{{ verification.value.verificationId }}</td>
+                <td>{{ verification.value.name }}</td>
+                <td>{{ verification.value.category }}</td>
+                <td>{{ verification.value.description | localize }}</td>
+            </tr>
+            @if (
+                isNotOK(verification.key, verifications) || isError(verification.key, verifications)
+            ) {
+                <tr
+                    [ngClass]="{
+                        'table-warning': isNotOK(verification.key, verifications),
+                        'table-danger': isError(verification.key, verifications),
+                    }"
+                >
+                    <td></td>
+                    <td colspan="5">
+                        {{ verification.value.message | localize }}
+                        @if (showErrorStack(verification.key, verifications)) {
+                            <a
+                                (click)="$event.preventDefault(); toggleCollapse($index)"
+                                aria-controls="collapseExample"
+                                aria-expanded="false"
+                                class="text-decoration-none"
+                                data-html2canvas-ignore
+                                data-toggle="collapse"
+                                href="#"
+                            >
+                                [{{
+                                    (collapsedStates[$index]
+                                        ? 'verificationDetails.hideError'
+                                        : 'verificationDetails.showError'
+                                    ) | translate
+                                }}]
+                            </a>
+                        }
+                        <div
+                            [ngbCollapse]="!collapsedStates[$index]"
+                            class="collapse text-monospace text-break"
+                            id="{{ 'collapseExample' + verification.value.id }}"
+                        >
+                            <hr />
+                            {{ errorStack(verification.key, verifications)[0] }}
+                            <ul style="list-style-type: none">
+                                @for (
+                                    stack of errorStack(verification.key, verifications) | slice: 1;
+                                    track $index
+                                ) {
+                                    <li>{{ stack }}</li>
+                                }
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
 </table>

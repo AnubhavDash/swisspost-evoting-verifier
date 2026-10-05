@@ -14,18 +14,18 @@
  * limitations under the License.
  */
 export class DatasetConfigurationContext {
-  filename: string;
-  hash: string;
-  electionEventId: string;
-  aliasesToFingerprints: Map<string, string>;
-  electionEventName: string;
-  electionEventSeed: string;
-  electionEventDate: string;
-  numberOfElections: number;
-  numberOfVotes: number;
-  numberOfBallots: number;
-  numberOfNonTestBallotBoxes: number;
-  numberOfTestBallotBoxes: number;
-  totalNumberOfAuthorizedNonTestVoters: number;
-  totalNumberOfTestVoters: number;
+    filename: string;
+    hash: string;
+    electionEventId: string;
+    aliasesToFingerprints: Map<string, string>;
+    electionEventName: string;
+    electionEventSeed: string;
+    electionEventDate: string;
+    numberOfElections: number;
+    numberOfVotes: number;
+    numberOfBallots: number;
+    numberOfNonTestBallotBoxes: number;
+    numberOfTestBallotBoxes: number;
+    totalNumberOfAuthorizedNonTestVoters: number;
+    totalNumberOfTestVoters: number;
 }

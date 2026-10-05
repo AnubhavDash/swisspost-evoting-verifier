@@ -1,182 +1,182 @@
 {
-  "common": {
-    "loading": "Chargement...",
-    "next": "Suivant",
-    "finish": "Terminer"
-  },
-  "step": {
-    "dataset": "Charger les jeux de données",
-    "verify": "Vérifier",
-    "report": "Exporter le rapport de vérification",
-    "result": "Exporter le résultat du scrutin"
-  },
-  "dataset": {
-    "instructions": "Veuillez sélectionner un mode puis charger les jeux de données demandés.",
-    "title": "Chargement des jeux de données",
-    "loading": "Chargement...",
-    "action": {
-      "complete": "Jeux de données chargés."
+    "common": {
+        "loading": "Chargement...",
+        "next": "Suivant",
+        "finish": "Terminer"
     },
-    "verifierMode": {
-      "setup": "Setup Mode",
-      "tally": "Tally Mode",
-      "modal": {
-        "title": "Attention !",
-        "message": "Êtes-vous sûr de vouloir changer de mode ? Toutes les informations seront perdues.",
-        "buttonKeep": "Conserver le mode",
-        "buttonChange": "Changer de mode"
-      }
+    "step": {
+        "dataset": "Charger les jeux de données",
+        "verify": "Vérifier",
+        "report": "Exporter le rapport de vérification",
+        "result": "Exporter le résultat du scrutin"
     },
-    "datasetLoad": {
-      "title": "Chargement du jeu de données",
-      "loadButton": "Charger le jeu de données de {{datasetType}}",
-      "notLoadedYet": "Pas encore chargé. Cliquez pour en charger un",
-      "loading": "Chargement du jeu de données...",
-      "error": "Une erreur est survenue lors du chargement du jeu de données. Vous trouverez plus de détails dans le fichier du log."
-    },
-    "datasetType": {
-      "context": "contexte",
-      "tally": "dépouillement"
-    }
-  },
-  "datasetInformation": {
-    "verificationInput": {
-      "title": "Entrée de vérification",
-      "applicationVersion": "Version du verifier",
-      "applicationVersionValue": "Swiss Post Verifier {{appVersion}}",
-      "executionStart": "Date/heure de début d’exécution",
-      "executionEnd": "Date/heure de fin d’exécution",
-      "electionEventId": "ID de l’événement électoral",
-      "contextInputHash": "Hash du jeu de données de contexte (Dataset-context*.zip)",
-      "tallyInputHash": "Hash du jeu de données de dépouillement (Dataset-tally*.zip)",
-      "eCH0222Hash": "Hash du fichier de dépouillement (eCH-0222*.xml)",
-      "executedVerification": "Vérification exécutée"
-    },
-    "certificateAuthenticity": {
-      "title": "Vérification d’authenticité des certificats",
-      "protocolParticipant": "Participant au protocole",
-      "certificateFingerprint": "Empreinte du certificat (SHA-256)",
-      "participantsKey": {
-        "canton": "Canton",
-        "sdm_config": "Setup Component",
-        "sdm_tally": "Tally Control Component",
-        "control_component_1": "Control Component 1",
-        "control_component_2": "Control Component 2",
-        "control_component_3": "Control Component 3",
-        "control_component_4": "Control Component 4"
-      }
-    },
-    "configurationCorrectness": {
-      "title": "Vérification de la configuration",
-      "electionEventName": "Nom du scrutin",
-      "electionEventSeed": "Valeur de graine du scrutin",
-      "electionEventDate": "Date du scrutin",
-      "numberOfElections": "Nombre d’élections",
-      "numberOfVotes": "Nombre de votations",
-      "numberOfBallots": "Nombre d'objets de la votation",
-      "numberOfNonTestBallotBoxes": "Nombre d’urnes (hors tests)",
-      "numberOfTestBallotBoxes": "Nombre d’urnes de test",
-      "totalNumberOfAuthorizedNonTestVoters": "Nombre total d’électeurs autorisés (hors tests)",
-      "totalNumberOfTestVoters": "Nombre total d’électeurs de test"
-    },
-    "verificationOverview": {
-      "title": "Aperçu de la vérification",
-      "totalNumberOfRelevantVerifications": "Nombre total de vérifications pertinentes",
-      "numberOfSuccessfulVerifications": "Nombre de vérifications réussies",
-      "numberOfFailedVerifications": "Nombre de vérifications échouées",
-      "numberOfErrorVerifications": "Nombre de vérifications avec erreurs"
-    },
-    "electionEventInfo": {
-      "title": "Information du scrutin",
-      "applicationVersion": "Version du verifier",
-      "applicationVersionValue": "Swiss Post Verifier {{appVersion}}",
-      "electionEventId": "ID de l’événement électoral",
-      "eCH0222Hash": "Hash du xml eCH-0222 (SHA-256)",
-      "electionEventName": "Nom du scrutin",
-      "electionEventSeed": "Valeur de graine du scrutin",
-      "electionEventDate": "Date du scrutin"
-    }
-  },
-  "verify": {
-    "instructions": "Veuillez lancer la vérification.",
-    "title": "Vérification",
-    "action": {
-      "verify": "Vérifier",
-      "reset": "Réinitialiser"
-    },
-    "verificationRunning": "Vérification en cours...",
-    "verificationProgress": "{{completed}}/{{total}} complétées",
-    "verificationCompleted": "Vérification terminée.",
-    "verificationHasFailed": "Certaines vérifications ont échoué.",
-    "verificationHasErrors": "Certaines vérifications contiennent des erreurs."
-  },
-  "report": {
-    "instructions": "Veuillez exporter le rapport de vérification.",
-    "title": "Rapport",
-    "action": {
-      "export": "Exporter",
-      "exportGenerating": "Génération de l’export...",
-      "exportCompleted": "Export terminé."
-    },
-    "document": {
-      "title": "Rapport de vérification",
-      "sections": {
-        "overallInformation": "Informations générales",
-        "verificationResults": "Résultats de la vérification",
-        "verificationConfirmation": {
-          "title": "Confirmation de la vérification",
-          "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
-          "name": "Nom",
-          "signature": "Signature"
+    "dataset": {
+        "instructions": "Veuillez sélectionner un mode puis charger les jeux de données demandés.",
+        "title": "Chargement des jeux de données",
+        "loading": "Chargement...",
+        "action": {
+            "complete": "Jeux de données chargés."
+        },
+        "verifierMode": {
+            "setup": "Setup Mode",
+            "tally": "Tally Mode",
+            "modal": {
+                "title": "Attention !",
+                "message": "Êtes-vous sûr de vouloir changer de mode ? Toutes les informations seront perdues.",
+                "buttonKeep": "Conserver le mode",
+                "buttonChange": "Changer de mode"
+            }
+        },
+        "datasetLoad": {
+            "title": "Chargement du jeu de données",
+            "loadButton": "Charger le jeu de données de {{datasetType}}",
+            "notLoadedYet": "Pas encore chargé. Cliquez pour en charger un",
+            "loading": "Chargement du jeu de données...",
+            "error": "Une erreur est survenue lors du chargement du jeu de données. Vous trouverez plus de détails dans le fichier du log."
+        },
+        "datasetType": {
+            "context": "contexte",
+            "tally": "dépouillement"
         }
-      }
+    },
+    "datasetInformation": {
+        "verificationInput": {
+            "title": "Entrée de vérification",
+            "applicationVersion": "Version du verifier",
+            "applicationVersionValue": "Swiss Post Verifier {{appVersion}}",
+            "executionStart": "Date/heure de début d’exécution",
+            "executionEnd": "Date/heure de fin d’exécution",
+            "electionEventId": "ID de l’événement électoral",
+            "contextInputHash": "Hash du jeu de données de contexte (Dataset-context*.zip)",
+            "tallyInputHash": "Hash du jeu de données de dépouillement (Dataset-tally*.zip)",
+            "eCH0222Hash": "Hash du fichier de dépouillement (eCH-0222*.xml)",
+            "executedVerification": "Vérification exécutée"
+        },
+        "certificateAuthenticity": {
+            "title": "Vérification d’authenticité des certificats",
+            "protocolParticipant": "Participant au protocole",
+            "certificateFingerprint": "Empreinte du certificat (SHA-256)",
+            "participantsKey": {
+                "canton": "Canton",
+                "sdm_config": "Setup Component",
+                "sdm_tally": "Tally Control Component",
+                "control_component_1": "Control Component 1",
+                "control_component_2": "Control Component 2",
+                "control_component_3": "Control Component 3",
+                "control_component_4": "Control Component 4"
+            }
+        },
+        "configurationCorrectness": {
+            "title": "Vérification de la configuration",
+            "electionEventName": "Nom du scrutin",
+            "electionEventSeed": "Valeur de graine du scrutin",
+            "electionEventDate": "Date du scrutin",
+            "numberOfElections": "Nombre d’élections",
+            "numberOfVotes": "Nombre de votations",
+            "numberOfBallots": "Nombre d'objets de la votation",
+            "numberOfNonTestBallotBoxes": "Nombre d’urnes (hors tests)",
+            "numberOfTestBallotBoxes": "Nombre d’urnes de test",
+            "totalNumberOfAuthorizedNonTestVoters": "Nombre total d’électeurs autorisés (hors tests)",
+            "totalNumberOfTestVoters": "Nombre total d’électeurs de test"
+        },
+        "verificationOverview": {
+            "title": "Aperçu de la vérification",
+            "totalNumberOfRelevantVerifications": "Nombre total de vérifications pertinentes",
+            "numberOfSuccessfulVerifications": "Nombre de vérifications réussies",
+            "numberOfFailedVerifications": "Nombre de vérifications échouées",
+            "numberOfErrorVerifications": "Nombre de vérifications avec erreurs"
+        },
+        "electionEventInfo": {
+            "title": "Information du scrutin",
+            "applicationVersion": "Version du verifier",
+            "applicationVersionValue": "Swiss Post Verifier {{appVersion}}",
+            "electionEventId": "ID de l’événement électoral",
+            "eCH0222Hash": "Hash du xml eCH-0222 (SHA-256)",
+            "electionEventName": "Nom du scrutin",
+            "electionEventSeed": "Valeur de graine du scrutin",
+            "electionEventDate": "Date du scrutin"
+        }
+    },
+    "verify": {
+        "instructions": "Veuillez lancer la vérification.",
+        "title": "Vérification",
+        "action": {
+            "verify": "Vérifier",
+            "reset": "Réinitialiser"
+        },
+        "verificationRunning": "Vérification en cours...",
+        "verificationProgress": "{{completed}}/{{total}} complétées",
+        "verificationCompleted": "Vérification terminée.",
+        "verificationHasFailed": "Certaines vérifications ont échoué.",
+        "verificationHasErrors": "Certaines vérifications contiennent des erreurs."
+    },
+    "report": {
+        "instructions": "Veuillez exporter le rapport de vérification.",
+        "title": "Rapport",
+        "action": {
+            "export": "Exporter",
+            "exportGenerating": "Génération de l’export...",
+            "exportCompleted": "Export terminé."
+        },
+        "document": {
+            "title": "Rapport de vérification",
+            "sections": {
+                "overallInformation": "Informations générales",
+                "verificationResults": "Résultats de la vérification",
+                "verificationConfirmation": {
+                    "title": "Confirmation de la vérification",
+                    "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
+                    "name": "Nom",
+                    "signature": "Signature"
+                }
+            }
+        }
+    },
+    "verificationDetails": {
+        "header": {
+            "status": "Status",
+            "phase": "Phase",
+            "id": "Id",
+            "name": "Nom",
+            "category": "Catégorie",
+            "description": "Description"
+        },
+        "showError": "Voir les détails",
+        "hideError": "Masquer les détails"
+    },
+    "result": {
+        "instructions": "Veuillez exporter le résultat du scrutin.",
+        "title": "Résultat du scrutin",
+        "action": {
+            "export": "Exporter",
+            "exportGenerating": "Génération de l’export...",
+            "exportCompleted": "Export terminé.",
+            "resultLoading": "Chargement du résultat du scrutin..."
+        },
+        "resultConfirmation": {
+            "title": "Confirmation du résultat",
+            "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
+            "name": "Nom",
+            "signature": "Signature"
+        },
+        "document": {
+            "title": "Résultat du scrutin",
+            "overallInformation": "Informations générales",
+            "label": {
+                "candidateName": "Nom",
+                "candidateVotes": "Suffrages nominatifs",
+                "partyVotes": "Suffrages de parti",
+                "additionalVotes": "Suffrages complémentaires",
+                "confirmedVotes": "Votes confirmés",
+                "eligibleVoters": "Électeurs éligibles",
+                "writeInPositions": "Votes manuscrits"
+            }
+        }
+    },
+    "goodbye": {
+        "completed": "Terminé",
+        "title": "Verifier-PC terminé",
+        "instruction": "Les opérations sur le Verifier-PC sont terminées.",
+        "message": "Les étapes sur le Verifier-PC sont terminées et le Verifier peut maintenant être fermé."
     }
-  },
-  "verificationDetails": {
-    "header": {
-      "status": "Status",
-      "phase": "Phase",
-      "id": "Id",
-      "name": "Nom",
-      "category": "Catégorie",
-      "description": "Description"
-    },
-    "showError": "Voir les détails",
-    "hideError": "Masquer les détails"
-  },
-  "result": {
-    "instructions": "Veuillez exporter le résultat du scrutin.",
-    "title": "Résultat du scrutin",
-    "action": {
-      "export": "Exporter",
-      "exportGenerating": "Génération de l’export...",
-      "exportCompleted": "Export terminé.",
-      "resultLoading": "Chargement du résultat du scrutin..."
-    },
-    "resultConfirmation": {
-      "title": "Confirmation du résultat",
-      "signersConfirmation": "Les signataires confirment par la présente qu’ils ont vérifié l’exactitude des informations ci-dessus.",
-      "name": "Nom",
-      "signature": "Signature"
-    },
-    "document": {
-      "title": "Résultat du scrutin",
-      "overallInformation": "Informations générales",
-      "label": {
-        "candidateName": "Nom",
-        "candidateVotes": "Suffrages nominatifs",
-        "partyVotes": "Suffrages de parti",
-        "additionalVotes": "Suffrages complémentaires",
-        "confirmedVotes": "Votes confirmés",
-        "eligibleVoters": "Électeurs éligibles",
-        "writeInPositions": "Votes manuscrits"
-      }
-    }
-  },
-  "goodbye": {
-    "completed": "Terminé",
-    "title": "Verifier-PC terminé",
-    "instruction": "Les opérations sur le Verifier-PC sont terminées.",
-    "message": "Les étapes sur le Verifier-PC sont terminées et le Verifier peut maintenant être fermé."
-  }
 }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 export class DatasetConfigurationTally {
-  filename: string;
-  hash: string;
-  eCH0222Hash: string;
+    filename: string;
+    hash: string;
+    eCH0222Hash: string;
 }

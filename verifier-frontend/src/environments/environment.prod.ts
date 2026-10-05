@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 export const environment = {
-  production: true,
-  appUrl: 'http://localhost:8080',
-  authorizationHeaderValue: 'Basic dmVyaWZpZXItY2xpZW50OlRPX0JFX0RFRklORUQ='
+    production: true,
+    appUrl: 'http://localhost:8080',
+    authorizationHeaderValue: 'Basic dmVyaWZpZXItY2xpZW50OlRPX0JFX0RFRklORUQ=',
 };

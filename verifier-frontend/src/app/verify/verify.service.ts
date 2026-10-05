@@ -13,34 +13,39 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {environment} from '../../environments/environment';
-import {VerifierMode} from "../shared/types/verifier-mode.enum";
+import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { VerifierMode } from '../shared/types/verifier-mode.enum';
 
 @Injectable()
 export class VerifyService {
+    private readonly VERIFICATIONS_API = `${environment.appUrl}/api/verifications`;
+    private readonly http: HttpClient = inject(HttpClient);
 
-  private readonly VERIFICATIONS_API = `${environment.appUrl}/api/verifications`;
-  private readonly http: HttpClient = inject(HttpClient);
+    httpOptions = {
+        headers: new HttpHeaders({
+            Authorization: environment.authorizationHeaderValue,
+        }),
+    };
 
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Authorization': environment.authorizationHeaderValue
-    })
-  };
+    getVerifications(verifierMode: VerifierMode): Observable<any> {
+        return this.http.get<any>(
+            `${this.VERIFICATIONS_API}?mode=${verifierMode}`,
+            this.httpOptions,
+        );
+    }
 
-  getVerifications(verifierMode: VerifierMode): Observable<any> {
-    return this.http.get<any>(`${this.VERIFICATIONS_API}?mode=${verifierMode}`, this.httpOptions);
-  }
+    processVerifications(runOptions: string): Observable<Object> {
+        return this.http.post(
+            `${this.VERIFICATIONS_API}?runOptions=${runOptions}`,
+            null,
+            this.httpOptions,
+        );
+    }
 
-  processVerifications(runOptions: string): Observable<Object> {
-    return this.http.post(`${this.VERIFICATIONS_API}?runOptions=${runOptions}`, null, this.httpOptions);
-  }
-
-  resetVerifications(): Observable<Object> {
-    return this.http.post(`${this.VERIFICATIONS_API}/reset`, null, this.httpOptions);
-  }
-
+    resetVerifications(): Observable<Object> {
+        return this.http.post(`${this.VERIFICATIONS_API}/reset`, null, this.httpOptions);
+    }
 }

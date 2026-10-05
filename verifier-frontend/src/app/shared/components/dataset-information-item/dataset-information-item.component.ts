@@ -13,13 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  templateUrl: 'dataset-information-item.component.html',
-  selector: 'ver-dataset-information-item'
+    templateUrl: 'dataset-information-item.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'ver-dataset-information-item',
 })
 export class DatasetInformationItemComponent {
-  @Input() info: string;
-  @Input() value: string | number;
+    @Input() info: string;
+    @Input() value: string | number;
 }

@@ -15,91 +15,122 @@
   -->
 
 <ver-page-title
-  [instructions]="'verify.instructions' | translate"
-  [title]="'verify.title' | translate">
-  @if (processStarted && !isProcessComplete()) {
-    <div class="alert alert-primary page-actions">
-      <div class="spinner">
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
-      </div>
-      <p>
-        {{ 'verify.verificationRunning' | translate }}
-        <span [hidden]="statusCounterCompleted() === verificationsSize && this.statusCounterRunning() == 0">
-          ({{ 'verify.verificationProgress' | translate:{completed: statusCounterCompleted(), total: verificationsSize} }})
-        </span>
-      </p>
-    </div>
-  }
-  @if (isProcessComplete()) {
-    <div [ngClass]="{'alert-success': !hasFailed() && !hasError(), 'alert-warning': hasFailed(), 'alert-danger': hasError()}"
-         class="alert page-actions">
-      <i aria-hidden="true"
-         [ngClass]="{'bi-check-circle': !hasFailed() && !hasError(), 'bi-x-circle': hasFailed(), 'bi-exclamation-circle': hasError()}"
-         class="bi"></i>
-      <p>
-        {{ 'verify.verificationCompleted' | translate }}
-        @if (hasError()) {
-          {{ 'verify.verificationHasErrors' | translate }}
-        }
-        @if (hasFailed()) {
-          {{ 'verify.verificationHasFailed' | translate }}
-        }
-      </p>
-      <button (click)="resetProcess()" [disabled]="!isProcessComplete()" class="btn btn-link" type="button">
-        <i aria-hidden="true" class="bi-arrow-counterclockwise"></i>
-        {{ 'verify.action.reset' | translate }}
-      </button>
-      <button (click)="next()" class="btn btn-primary" type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.next' | translate }}
-      </button>
-    </div>
-  }
-  @if (!processStarted && !isProcessComplete()) {
-    <div class="alert alert-info page-actions">
-      <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-      <p>
-        {{ 'verify.instructions' | translate }}
-      </p>
-      <button (click)="startVerification()" class="btn btn-primary" type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'verify.action.verify' | translate }}
-      </button>
-    </div>
-  }
+    [instructions]="'verify.instructions' | translate"
+    [title]="'verify.title' | translate"
+>
+    @if (processStarted && !isProcessComplete()) {
+        <div class="alert alert-primary page-actions">
+            <div class="spinner">
+                <span aria-hidden="true" class="spinner-border"></span>
+                <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+            </div>
+            <p>
+                {{ 'verify.verificationRunning' | translate }}
+                <span
+                    [hidden]="
+                        statusCounterCompleted() === verificationsSize &&
+                        this.statusCounterRunning() == 0
+                    "
+                >
+                    ({{
+                        'verify.verificationProgress'
+                            | translate
+                                : { completed: statusCounterCompleted(), total: verificationsSize }
+                    }})
+                </span>
+            </p>
+        </div>
+    }
+    @if (isProcessComplete()) {
+        <div
+            [ngClass]="{
+                'alert-success': !hasFailed() && !hasError(),
+                'alert-warning': hasFailed(),
+                'alert-danger': hasError(),
+            }"
+            class="alert page-actions"
+        >
+            <i
+                aria-hidden="true"
+                [ngClass]="{
+                    'bi-check-circle': !hasFailed() && !hasError(),
+                    'bi-x-circle': hasFailed(),
+                    'bi-exclamation-circle': hasError(),
+                }"
+                class="bi"
+            ></i>
+            <p>
+                {{ 'verify.verificationCompleted' | translate }}
+                @if (hasError()) {
+                    {{ 'verify.verificationHasErrors' | translate }}
+                }
+                @if (hasFailed()) {
+                    {{ 'verify.verificationHasFailed' | translate }}
+                }
+            </p>
+            <button
+                (click)="resetProcess()"
+                [disabled]="!isProcessComplete()"
+                class="btn btn-link"
+                type="button"
+            >
+                <i aria-hidden="true" class="bi-arrow-counterclockwise"></i>
+                {{ 'verify.action.reset' | translate }}
+            </button>
+            <button (click)="next()" class="btn btn-primary" type="button">
+                <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                {{ 'common.next' | translate }}
+            </button>
+        </div>
+    }
+    @if (!processStarted && !isProcessComplete()) {
+        <div class="alert alert-info page-actions">
+            <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+            <p>
+                {{ 'verify.instructions' | translate }}
+            </p>
+            <button (click)="startVerification()" class="btn btn-primary" type="button">
+                <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                {{ 'verify.action.verify' | translate }}
+            </button>
+        </div>
+    }
 
-  @if (processStarted) {
-    <div class="alert alert-light mt-2">
-      <div class="row">
-        <div class="col-3 d-flex align-items-center gap-2 text-nowrap">
-          <i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
-          {{ processTime.runtime | date:"H'h' mm'm' ss's'" }}
+    @if (processStarted) {
+        <div class="alert alert-light mt-2">
+            <div class="row">
+                <div class="col-3 d-flex align-items-center gap-2 text-nowrap">
+                    <i aria-hidden="true" class="bi bi-stopwatch fs-5"></i>
+                    {{ processTime.runtime | date: "H'h' mm'm' ss's'" }}
+                </div>
+                <div class="col-9">
+                    @if (processTime.start) {
+                        <span>{{ processTime.start | date: 'dd.MM.yyyy HH:mm:ss' }}</span>
+                    }
+                    @if (processTime.end) {
+                        <span> - {{ processTime.end | date: 'dd.MM.yyyy HH:mm:ss' }}</span>
+                    }
+                </div>
+            </div>
         </div>
-        <div class="col-9">
-          @if (processTime.start) {
-            <span>{{ processTime.start | date:'dd.MM.yyyy HH:mm:ss' }}</span>
-          }
-          @if (processTime.end) {
-            <span> - {{ processTime.end | date:'dd.MM.yyyy HH:mm:ss' }}</span>
-          }
-        </div>
-      </div>
-    </div>
-  }
+    }
 </ver-page-title>
 
-<div class="table-responsive" style="box-sizing: border-box; max-height: calc(92vh - 370px); overflow-y: auto;">
-  <ver-dataset-information
-    [displayMode]="DatasetDisplayMode.VERIFICATION"
-    [configuration]="configuration"
-    [startDate]="processTime.start | date:'dd.MM.yyyy HH:mm:ss'"
-    [endDate]="processTime.end | date:'dd.MM.yyyy HH:mm:ss'"
-    [totalNumberOfVerifications]="verificationsSize"
-    [verifierMode]="verifierMode"
-  />
-  <ver-verification-details style="box-sizing: border-box;"
-    [isReportDisplay]="false"
-    [verifications]="verifications"
-  ></ver-verification-details>
+<div
+    class="table-responsive"
+    style="box-sizing: border-box; max-height: calc(92vh - 370px); overflow-y: auto"
+>
+    <ver-dataset-information
+        [displayMode]="DatasetDisplayMode.VERIFICATION"
+        [configuration]="configuration"
+        [startDate]="processTime.start | date: 'dd.MM.yyyy HH:mm:ss'"
+        [endDate]="processTime.end | date: 'dd.MM.yyyy HH:mm:ss'"
+        [totalNumberOfVerifications]="verificationsSize"
+        [verifierMode]="verifierMode"
+    />
+    <ver-verification-details
+        style="box-sizing: border-box"
+        [isReportDisplay]="false"
+        [verifications]="verifications"
+    ></ver-verification-details>
 </div>

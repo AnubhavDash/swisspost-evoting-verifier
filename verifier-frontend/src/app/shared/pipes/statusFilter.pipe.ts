@@ -13,37 +13,40 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Pipe, PipeTransform} from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'statusFilter',
-  standalone: true
+    name: 'statusFilter',
+    standalone: true,
 })
 export class StatusFilterPipe implements PipeTransform {
-  /**
-   * Transform
-   *
-   * @param {any[]} items
-   * @param {string} searchText
-   * @returns {any[]}
-   */
-  transform(raw: any, statusFilter: string): any {
-    if (!statusFilter || statusFilter === '') {
-      return [];
-    }
-
-    return Object.keys(raw)
-      .filter(key => {
-        if (statusFilter.includes('|')) {
-          const filters = statusFilter.split('|');
-          return filters.includes(raw[key].status);
-        } else {
-          return raw[key].status === statusFilter;
+    /**
+     * Transform
+     *
+     * @param {any[]} items
+     * @param {string} searchText
+     * @returns {any[]}
+     */
+    transform(raw: any, statusFilter: string): any {
+        if (!statusFilter || statusFilter === '') {
+            return [];
         }
-      })
-      .reduce((obj, key) => ({
-          ...obj,
-          [key]: raw[key]
-        }), {});
-  }
+
+        return Object.keys(raw)
+            .filter(key => {
+                if (statusFilter.includes('|')) {
+                    const filters = statusFilter.split('|');
+                    return filters.includes(raw[key].status);
+                } else {
+                    return raw[key].status === statusFilter;
+                }
+            })
+            .reduce(
+                (obj, key) => ({
+                    ...obj,
+                    [key]: raw[key],
+                }),
+                {},
+            );
+    }
 }

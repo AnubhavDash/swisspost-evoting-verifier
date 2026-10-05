@@ -13,23 +13,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Injectable} from "@angular/core";
-import {CanActivate, Router} from "@angular/router";
-import {SessionStorageService} from "../shared/services/session-storage.service";
+import { inject, Injectable } from '@angular/core';
+import { CanActivate, Router } from '@angular/router';
+import { SessionStorageService } from '../shared/services/session-storage.service';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class VerifyGuard implements CanActivate {
-  private readonly router: Router = inject(Router);
-  private readonly sessionStorageService = inject(SessionStorageService);
+    private readonly router: Router = inject(Router);
+    private readonly sessionStorageService = inject(SessionStorageService);
 
-  canActivate(): boolean {
-    if (this.sessionStorageService.getVerifierMode() && this.sessionStorageService.getConfiguration()) {
-      return true;
-    } else {
-      this.router.navigate(['/dataset']);
-      return false;
+    canActivate(): boolean {
+        if (
+            this.sessionStorageService.getVerifierMode() &&
+            this.sessionStorageService.getConfiguration()
+        ) {
+            return true;
+        } else {
+            this.router.navigate(['/dataset']);
+            return false;
+        }
     }
-  }
 }

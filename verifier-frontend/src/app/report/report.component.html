@@ -15,71 +15,76 @@
   -->
 
 <ver-page-title
-  [instructions]="'report.instructions' | translate"
-  [title]="'report.title' | translate">
-  @if (isReportGenerating()) {
-    <div class="alert alert-primary page-actions">
-      <div class="spinner">
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
-      </div>
-      <p>
-        {{ 'report.action.exportGenerating' | translate }}
-      </p>
-    </div>
-  }
-  @if (!isReportGenerating() && !isReportGenerated()) {
-    <div class="alert alert-info page-actions">
-      <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-      <p>
-        {{ 'report.instructions' | translate }}
-      </p>
-      <button (click)="exportToPDF()" class="btn btn-primary" type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'report.action.export' | translate }}
-      </button>
-    </div>
-  }
-  @if (!isReportGenerating() && isReportGenerated()) {
-    <div class="alert alert-success page-actions">
-      <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-      <p>
-        {{ 'report.action.exportCompleted' | translate }}
-      </p>
-      <button (click)="exportToPDF()" class="btn btn-link" type="button">
-        <i aria-hidden="true" class="bi-arrow-counterclockwise"></i>
-        {{ 'report.action.export' | translate }}
-      </button>
-      @if (isShownNextButton()) {
-        <button (click)="next()" class="btn btn-primary" type="button">
-          <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-          {{ 'common.next' | translate }}
-        </button>
-      } @else {
-        <button (click)="navigateToGoodbyePage()" class="btn btn-primary" type="button">
-          <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-          {{ 'common.finish' | translate }}
-        </button>
-      }
-    </div>
-  }
+    [instructions]="'report.instructions' | translate"
+    [title]="'report.title' | translate"
+>
+    @if (isReportGenerating()) {
+        <div class="alert alert-primary page-actions">
+            <div class="spinner">
+                <span aria-hidden="true" class="spinner-border"></span>
+                <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+            </div>
+            <p>
+                {{ 'report.action.exportGenerating' | translate }}
+            </p>
+        </div>
+    }
+    @if (!isReportGenerating() && !isReportGenerated()) {
+        <div class="alert alert-info page-actions">
+            <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+            <p>
+                {{ 'report.instructions' | translate }}
+            </p>
+            <button (click)="exportToPDF()" class="btn btn-primary" type="button">
+                <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                {{ 'report.action.export' | translate }}
+            </button>
+        </div>
+    }
+    @if (!isReportGenerating() && isReportGenerated()) {
+        <div class="alert alert-success page-actions">
+            <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+            <p>
+                {{ 'report.action.exportCompleted' | translate }}
+            </p>
+            <button (click)="exportToPDF()" class="btn btn-link" type="button">
+                <i aria-hidden="true" class="bi-arrow-counterclockwise"></i>
+                {{ 'report.action.export' | translate }}
+            </button>
+            @if (isShownNextButton()) {
+                <button (click)="next()" class="btn btn-primary" type="button">
+                    <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                    {{ 'common.next' | translate }}
+                </button>
+            } @else {
+                <button (click)="navigateToGoodbyePage()" class="btn btn-primary" type="button">
+                    <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                    {{ 'common.finish' | translate }}
+                </button>
+            }
+        </div>
+    }
 </ver-page-title>
 
-<div class="table-responsive" style="box-sizing: border-box; max-height: calc(100vh - 400px); overflow-y: auto;">
-  <div id="verification-report">
-    <ver-dataset-information
-      [displayMode]="DatasetDisplayMode.REPORT"
-      [configuration]="configuration"
-      [startDate]="processTime.start | date:'dd.MM.yyyy HH:mm:ss'"
-      [endDate]="processTime.end | date:'dd.MM.yyyy HH:mm:ss'"
-      [statusCounterERROR]="statusCounterERROR()"
-      [statusCounterNOK]="statusCounterNOK()"
-      [statusCounterOK]="statusCounterOK()"
-      [totalNumberOfVerifications]="verificationsSize"
-      [verifierMode]="verifierMode"
-    />
-    <ver-verification-details
-      [isReportDisplay]="true"
-      [verifications]="verifications"></ver-verification-details>
-  </div>
+<div
+    class="table-responsive"
+    style="box-sizing: border-box; max-height: calc(100vh - 400px); overflow-y: auto"
+>
+    <div id="verification-report">
+        <ver-dataset-information
+            [displayMode]="DatasetDisplayMode.REPORT"
+            [configuration]="configuration"
+            [startDate]="processTime.start | date: 'dd.MM.yyyy HH:mm:ss'"
+            [endDate]="processTime.end | date: 'dd.MM.yyyy HH:mm:ss'"
+            [statusCounterERROR]="statusCounterERROR()"
+            [statusCounterNOK]="statusCounterNOK()"
+            [statusCounterOK]="statusCounterOK()"
+            [totalNumberOfVerifications]="verificationsSize"
+            [verifierMode]="verifierMode"
+        />
+        <ver-verification-details
+            [isReportDisplay]="true"
+            [verifications]="verifications"
+        ></ver-verification-details>
+    </div>
 </div>

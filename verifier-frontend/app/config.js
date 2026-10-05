@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 module.exports = {
-	serverConnectionCheckUrl: function () {
-		return 'http://127.0.0.1:8080/actuator/health';
-	}
-}
+    serverConnectionCheckUrl: function () {
+        return 'http://127.0.0.1:8080/actuator/health';
+    },
+};

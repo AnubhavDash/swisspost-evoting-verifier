@@ -13,18 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Injectable} from "@angular/core";
-import {CanActivate} from "@angular/router";
-import {SessionStorageService} from "../shared/services/session-storage.service";
+import { inject, Injectable } from '@angular/core';
+import { CanActivate } from '@angular/router';
+import { SessionStorageService } from '../shared/services/session-storage.service';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class ReportGuard implements CanActivate {
-  private readonly sessionStorageService = inject(SessionStorageService);
+    private readonly sessionStorageService = inject(SessionStorageService);
 
-  canActivate(): boolean {
-    return this.sessionStorageService.getVerifications() !== null
-      &&  this.sessionStorageService.getConfiguration() !== null;
-  }
+    canActivate(): boolean {
+        return (
+            this.sessionStorageService.getVerifications() !== null &&
+            this.sessionStorageService.getConfiguration() !== null
+        );
+    }
 }

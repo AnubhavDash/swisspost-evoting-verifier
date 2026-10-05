@@ -15,7 +15,7 @@
  */
 
 export class ProcessTime {
-  start: Date;
-  end: Date;
-  runtime: number;
+    start: Date;
+    end: Date;
+    runtime: number;
 }

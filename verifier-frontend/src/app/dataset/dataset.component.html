@@ -15,71 +15,94 @@
   -->
 
 <ver-page-title
-  [instructions]="'dataset.instructions' | translate"
-  [title]="'dataset.title' | translate"
+    [instructions]="'dataset.instructions' | translate"
+    [title]="'dataset.title' | translate"
 >
-  @if (loadingDataset) {
-    <div class="alert alert-primary page-actions">
-      <div class="spinner">
-        <span aria-hidden="true" class="spinner-border"></span>
-        <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
-      </div>
-      <p>
-        {{ 'dataset.loading' | translate }}
-      </p>
-    </div>
-  } @else {
-    <div [ngClass]="{'alert-success': isEnabledNextButton, 'alert-info': !isEnabledNextButton}" class="alert page-actions">
-      <i [ngClass]="{'bi-check-circle': isEnabledNextButton, 'bi-upload': !isEnabledNextButton }" aria-hidden="true" class="bi"></i>
-      <p>
-        {{ (isEnabledNextButton ? 'dataset.action.complete' : 'dataset.instructions' ) | translate }}
-      </p>
-      <button [disabled]="!isEnabledNextButton" (click)="next()" class="btn btn-primary" type="button">
-        <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-        {{ 'common.next' | translate }}
-      </button>
-    </div>
-  }
+    @if (loadingDataset) {
+        <div class="alert alert-primary page-actions">
+            <div class="spinner">
+                <span aria-hidden="true" class="spinner-border"></span>
+                <span class="visually-hidden">{{ 'common.loading' | translate }}</span>
+            </div>
+            <p>
+                {{ 'dataset.loading' | translate }}
+            </p>
+        </div>
+    } @else {
+        <div
+            [ngClass]="{ 'alert-success': isEnabledNextButton, 'alert-info': !isEnabledNextButton }"
+            class="alert page-actions"
+        >
+            <i
+                [ngClass]="{
+                    'bi-check-circle': isEnabledNextButton,
+                    'bi-upload': !isEnabledNextButton,
+                }"
+                aria-hidden="true"
+                class="bi"
+            ></i>
+            <p>
+                {{
+                    (isEnabledNextButton ? 'dataset.action.complete' : 'dataset.instructions')
+                        | translate
+                }}
+            </p>
+            <button
+                [disabled]="!isEnabledNextButton"
+                (click)="next()"
+                class="btn btn-primary"
+                type="button"
+            >
+                <i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+                {{ 'common.next' | translate }}
+            </button>
+        </div>
+    }
 </ver-page-title>
 
-<div class="table-responsive" style="box-sizing: border-box; max-height: calc(100vh - 370px); overflow-y: auto;">
+<div
+    class="table-responsive"
+    style="box-sizing: border-box; max-height: calc(100vh - 370px); overflow-y: auto"
+>
+    <div class="card mb-3">
+        <div class="card-header">
+            {{ 'dataset.datasetLoad.title' | translate }}
+        </div>
+        <div class="card-body">
+            <ver-verifier-mode
+                (newVerifierMode)="setVerifierMode($event)"
+                [changeModeDisabled]="actionsDisabled()"
+                [verifierMode]="verifierMode"
+            ></ver-verifier-mode>
 
-<div class="card mb-3">
-  <div class="card-header">
-    {{ 'dataset.datasetLoad.title' | translate }}
-  </div>
-  <div class="card-body">
-    <ver-verifier-mode
-      (newVerifierMode)="setVerifierMode($event)"
-      [changeModeDisabled]="actionsDisabled()"
-      [verifierMode]="verifierMode"
-    ></ver-verifier-mode>
+            @if (isShownLoadContext) {
+                <hr />
+                <ver-dataset-load
+                    (datasetConfiguration)="setDatasetConfigurationContext($event)"
+                    (loadingDataset)="datasetContextReset($event)"
+                    [datasetType]="getDatasetTypeContext()"
+                    [loadDisabled]="actionsDisabled()"
+                    [verifierMode]="verifierMode"
+                    [configuration]="configuration"
+                />
+            }
+            @if (isShownLoadTally) {
+                <ver-dataset-load
+                    (datasetConfiguration)="setDatasetConfigurationTally($event)"
+                    (loadingDataset)="datasetTallyReset($event)"
+                    [datasetType]="DatasetType.TALLY"
+                    [loadDisabled]="actionsDisabled()"
+                    [configuration]="configuration"
+                />
+            }
+        </div>
+    </div>
 
-    @if (isShownLoadContext) {
-      <hr>
-      <ver-dataset-load
-        (datasetConfiguration)="setDatasetConfigurationContext($event)"
-        (loadingDataset)="datasetContextReset($event)"
-        [datasetType]="getDatasetTypeContext()"
-        [loadDisabled]="actionsDisabled()"
-        [verifierMode]="verifierMode"
-        [configuration]="configuration"/>
+    @if (isShownDatasetInformation) {
+        <ver-dataset-information
+            [displayMode]="DatasetDisplayMode.PREVIEW"
+            [configuration]="configuration"
+            [verifierMode]="verifierMode"
+        />
     }
-    @if (isShownLoadTally) {
-      <ver-dataset-load
-        (datasetConfiguration)="setDatasetConfigurationTally($event)"
-        (loadingDataset)="datasetTallyReset($event)"
-        [datasetType]="DatasetType.TALLY"
-        [loadDisabled]="actionsDisabled()"
-        [configuration]="configuration"/>
-    }
-  </div>
-</div>
-
-@if (isShownDatasetInformation) {
-  <ver-dataset-information
-    [displayMode]="DatasetDisplayMode.PREVIEW"
-    [configuration]="configuration"
-    [verifierMode]="verifierMode" />
-}
 </div>
