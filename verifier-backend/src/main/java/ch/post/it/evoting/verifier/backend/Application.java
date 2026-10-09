@@ -33,7 +33,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import ch.post.it.evoting.verifier.backend.caching.GqGroupCacheWarmUpProperties;
 
 @EnableCaching
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "ch.post.it.evoting.verifier")
 @EnableConfigurationProperties(GqGroupCacheWarmUpProperties.class)
 public class Application {
 

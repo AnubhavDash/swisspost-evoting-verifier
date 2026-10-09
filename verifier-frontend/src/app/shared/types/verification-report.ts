@@ -13,17 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {VerificationDefinition} from "./verification-definition";
-import {DatasetConfiguration} from "./dataset-configuration";
-import {VerifierMode} from "./verifier-mode.enum";
+import { VerificationDefinition } from './verification-definition';
+import { DatasetConfiguration } from './dataset-configuration';
+import { VerifierMode } from './verifier-mode.enum';
 
 export class VerificationReport {
-  configuration: DatasetConfiguration;
-  startDate: string;
-  endDate: string;
-  verifierMode: VerifierMode;
-  statusCounterOK: number;
-  statusCounterNOK: number;
-  statusCounterERROR: number;
-  verifications: Record<string, VerificationDefinition>
+    configuration: DatasetConfiguration;
+    startDate: string;
+    endDate: string;
+    verifierMode: VerifierMode;
+    statusCounterOK: number;
+    statusCounterNOK: number;
+    statusCounterERROR: number;
+    verifications: Record<string, VerificationDefinition>;
 }

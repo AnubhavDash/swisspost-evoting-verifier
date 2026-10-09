@@ -51,15 +51,15 @@ public class VerificationResult {
 		return new VerificationResult(verificationDefinition, Status.NOK, message, null);
 	}
 
-	public static VerificationResult error(final VerificationDefinition verificationDefinition, final Exception exception) {
+	public static VerificationResult error(final VerificationDefinition verificationDefinition, final Throwable throwable) {
 		final ImmutableMap<Language, String> message = Arrays.stream(Language.values())
 				.collect(toImmutableMap(
 						lang -> lang,
 						lang -> ResourceBundle.getBundle(RESOURCE_BUNDLE_NAME, lang.getLocale()).getString("core.error.unexpected.message")));
 
-		final StackTraceElement[] stackTrace = exception.getStackTrace();
+		final StackTraceElement[] stackTrace = throwable.getStackTrace();
 		final ImmutableList<String> errorStack = Stream.concat(
-						Stream.of(exception.toString()),
+						Stream.of(throwable.toString()),
 						Arrays.stream(stackTrace).map(StackTraceElement::toString))
 				.collect(toImmutableList());
 		return new VerificationResult(verificationDefinition, Status.UNEXPECTED_ERROR, message, errorStack);

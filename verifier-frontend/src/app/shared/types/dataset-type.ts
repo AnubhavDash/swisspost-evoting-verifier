@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 export enum DatasetType {
-  CONTEXT = 'context',
-  TALLY = 'tally'
+    CONTEXT = 'context',
+    TALLY = 'tally',
 }

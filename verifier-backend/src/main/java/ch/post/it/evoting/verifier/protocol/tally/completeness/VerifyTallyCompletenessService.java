@@ -1,0 +1,100 @@
+/*
+ * (c) Copyright 2026 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.verifier.protocol.tally.completeness;
+
+import static ch.post.it.evoting.verifier.backend.tools.DatasetType.TALLY;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
+import ch.post.it.evoting.verifier.backend.Category;
+import ch.post.it.evoting.verifier.backend.VerificationDefinition;
+import ch.post.it.evoting.verifier.backend.VerificationResult;
+import ch.post.it.evoting.verifier.backend.event.PreTallyEvent;
+import ch.post.it.evoting.verifier.backend.event.TallyEvent;
+import ch.post.it.evoting.verifier.backend.processor.ResultPublisherService;
+import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
+import ch.post.it.evoting.verifier.backend.tools.VerifyContextCompletenessService;
+import ch.post.it.evoting.verifier.backend.tools.path.PathService;
+import ch.post.it.evoting.verifier.backend.tools.path.StructureKey;
+import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
+import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationSuite;
+
+@Service
+public class VerifyTallyCompletenessService extends AbstractVerificationService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyTallyCompletenessService.class);
+	private final PathService pathService;
+	private final VerifyContextCompletenessService verifyContextCompletenessService;
+
+	protected VerifyTallyCompletenessService(final PathService pathService,
+			final ResultPublisherService resultPublisherService,
+			final VerifyContextCompletenessService verifyContextCompletenessService) {
+		super(resultPublisherService);
+		this.pathService = pathService;
+		this.verifyContextCompletenessService = verifyContextCompletenessService;
+	}
+
+	@Override
+	public VerificationDefinition getVerificationDefinition() {
+		final VerificationDefinition definition = new VerificationDefinition();
+		definition.setBlock(TallyVerificationSuite.BLOCK_NAME);
+		definition.setCategory(Category.COMPLETENESS);
+		definition.setDescription(
+				TranslationHelper.getFromResourceBundle(TallyVerificationSuite.RESOURCE_BUNDLE_NAME, "verification101.description"));
+		definition.setId("06.01");
+		definition.setName("VerifyTallyCompleteness");
+		definition.addVerifierEvent(PreTallyEvent.TYPE);
+		definition.addVerifierEvent(TallyEvent.TYPE);
+		return definition;
+	}
+
+	@Override
+	public VerificationResult verify(final Path inputDirectoryPath) {
+		if (verifyContextCompletenessService.verifyContextCompleteness(inputDirectoryPath) && verifyTallyCompleteness(inputDirectoryPath)) {
+			return VerificationResult.success(getVerificationDefinition());
+		} else {
+			return VerificationResult.failure(getVerificationDefinition(),
+					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "verification101.nok.message"));
+		}
+	}
+
+	private boolean verifyTallyCompleteness(final Path inputDirectoryPath) {
+		try {
+			pathService.checkStructureKeysExistence(TALLY.getRootStructureKey(), inputDirectoryPath);
+			final ImmutableList<Path> ballotBoxIds = pathService.buildFromRootPath(StructureKey.BALLOT_BOX_ID_DIR, inputDirectoryPath)
+					.getRegexPaths();
+			ballotBoxIds.forEach(bb -> checkState(
+					pathService.buildFromDynamicAncestorPath(StructureKey.CONTROL_COMPONENT_BALLOT_BOX, bb).getRegexPaths().size()
+							== ControlComponentNode.ids().size()));
+			ballotBoxIds.forEach(bb -> checkState(
+					pathService.buildFromDynamicAncestorPath(StructureKey.CONTROL_COMPONENT_SHUFFLE, bb).getRegexPaths().size()
+							== ControlComponentNode.ids().size()));
+			return true;
+		} catch (final UncheckedIOException | IllegalStateException e) {
+			LOGGER.error("Tally completeness failed.", e);
+			return false;
+		}
+	}
+}

@@ -17,7 +17,7 @@ if ""%1""==""shutdown"" goto shutdownServer
 
 :startupServer
 rem Run Spring boot backend server
-start "%VERIFIER_SERVICE%" %JAVA_HOME%\bin\java.exe -Xms20G -Xmx20G -XX:+UseAllWindowsProcessorGroups -jar ./verifier-backend.jar
+start "%VERIFIER_SERVICE%" %JAVA_HOME%\bin\java.exe -XX:MaxRAMPercentage=75.0 -XX:+UseAllWindowsProcessorGroups -jar ./verifier-backend.jar
 goto end
 
 :shutdownServer

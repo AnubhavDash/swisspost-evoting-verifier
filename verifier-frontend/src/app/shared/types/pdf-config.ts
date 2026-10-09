@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {jsPDF} from "jspdf";
+import { jsPDF } from 'jspdf';
 
 export interface PDFConfig {
-  doc: jsPDF;
-  pageWidth: number;
-  x: number;
-  y: number;
+    doc: jsPDF;
+    pageWidth: number;
+    x: number;
+    y: number;
 }

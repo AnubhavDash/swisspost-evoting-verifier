@@ -13,21 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
-import {RouterLink, RouterLinkActive} from "@angular/router";
-import {NgClass} from "@angular/common";
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NgClass } from '@angular/common';
 
 @Component({
-  templateUrl: 'stepper-item.component.html',
-  selector: 'ver-stepper-item',
-  imports: [
-    RouterLinkActive,
-    NgClass,
-    RouterLink
-  ]
+    templateUrl: 'stepper-item.component.html',
+    selector: 'ver-stepper-item',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLinkActive, NgClass, RouterLink],
 })
 export class StepperItemComponent {
-  @Input({required: true}) link: string;
-  @Input({required: true}) linkText: string;
-  @Input({required: true}) isComplete: boolean;
+    @Input({ required: true }) link: string;
+    @Input({ required: true }) linkText: string;
+    @Input({ required: true }) isComplete: boolean;
 }

@@ -13,18 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Inject, LOCALE_ID, Pipe, PipeTransform} from '@angular/core';
+import { Inject, LOCALE_ID, Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'localize',
-  standalone: true
+    name: 'localize',
+    standalone: true,
 })
 export class LocalizePipe implements PipeTransform {
+    constructor(@Inject(LOCALE_ID) private readonly language: string) {}
 
-  constructor(@Inject(LOCALE_ID) private readonly language: string) {
-  }
-
-  transform(value: string) {
-    return value?.[this.language] ?? '';
-  }
+    transform(value: string) {
+        return value?.[this.language] ?? '';
+    }
 }

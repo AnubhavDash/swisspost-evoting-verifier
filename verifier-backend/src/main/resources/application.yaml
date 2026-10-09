@@ -45,10 +45,15 @@ logging:
       file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i.log
 
 verifier:
+  verification:
+    # Maximum number of verifications executed concurrently. Default is 3. Must be at least 1.
+    max-concurrent: 3
   big-integer-exponentiation-optimizer:
     block-width:
       indefinite:
         gqgroup: STANDARD
+      step-wise:
+        verify-online-control-components: STANDARD
   warmup:
     deserialization-cache-enabled: true
     vmgj-cache-enabled: true
