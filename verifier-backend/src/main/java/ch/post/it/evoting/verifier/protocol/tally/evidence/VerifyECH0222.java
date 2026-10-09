@@ -17,6 +17,7 @@ package ch.post.it.evoting.verifier.protocol.tally.evidence;
 
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,6 +32,8 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
@@ -46,6 +49,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 
 @Component
 public class VerifyECH0222 {
+
+	private static final String ECH_0222_NAMESPACE_URI = "http://www.ech.ch/xmlns/eCH-0222/3";
 
 	private final XMLSignatureService xmlSignatureService;
 	private final XmlFileRepository<Delivery> ech0222XmlFileRepository;
@@ -132,13 +137,54 @@ public class VerifyECH0222 {
 		}
 	}
 
+	/**
+	 * Extracts the digest value of the enveloped signature located in the rawDataDelivery's extension.
+	 * <p>
+	 * The search is restricted to the rawDataDelivery subtree because the eCH-0222 deliveryHeader may carry arbitrary {@code attachment} and
+	 * {@code extension} elements (both of type {@code xs:anyType}) that could themselves contain a digest value or a full signature. Only the
+	 * signature added to the rawDataDelivery's extension is relevant here.
+	 *
+	 * @param signedDocument the signed eCH-0222 XML document.
+	 * @return the digest value of the rawDataDelivery signature.
+	 */
 	private static String extractDigest(final Document signedDocument) {
-		final NodeList nodeList = signedDocument.getElementsByTagNameNS(XMLSignature.XMLNS, "DigestValue");
-		if (nodeList.getLength() == 0) {
-			throw new IllegalArgumentException("Cannot find DigestValue element");
+		final Element rawDataDelivery = getRawDataDelivery(signedDocument);
+
+		final NodeList extension = rawDataDelivery.getElementsByTagNameNS(ECH_0222_NAMESPACE_URI, "extension");
+		checkState(extension.getLength() == 1, "There must be exactly one extension in the eCH-0222 rawDataDelivery.");
+
+		final NodeList extensionChilds = extension.item(0).getChildNodes();
+		checkState(extensionChilds.getLength() == 1, "The extension must have exactly one child.");
+
+		final Node childNode = extensionChilds.item(0);
+		checkState("Signature".equals(childNode.getLocalName())
+						&& XMLSignature.XMLNS.equals(childNode.getNamespaceURI())
+						&& childNode.getNodeType() == Node.ELEMENT_NODE,
+				"The extension's child must be a Signature element.");
+		final Element signature = (Element) childNode;
+		final NodeList digestValueNodes = signature.getElementsByTagNameNS(XMLSignature.XMLNS, "DigestValue");
+		checkState(digestValueNodes.getLength() == 1, "There must be exactly one digest value in the eCH-0222 rawDataDelivery.");
+
+		final Node digestValue = digestValueNodes.item(0);
+		return digestValue.getTextContent();
+	}
+
+	private static Element getRawDataDelivery(final Document signedDocument) {
+		final NodeList children = signedDocument.getDocumentElement().getChildNodes();
+
+		Element rawDataDelivery = null;
+		for (int i = 0; i < children.getLength(); i++) {
+			final Node child = children.item(i);
+			if (child.getNodeType() == Node.ELEMENT_NODE
+					&& ECH_0222_NAMESPACE_URI.equals(child.getNamespaceURI())
+					&& "rawDataDelivery".equals(child.getLocalName())) {
+				rawDataDelivery = (Element) child;
+				break;
+			}
 		}
 
-		return nodeList.item(0).getTextContent();
+		checkState(rawDataDelivery != null, "There must be a rawDataDelivery element in the eCH-0222 XML document.");
+		return rawDataDelivery;
 	}
 
 	private static PrivateKey genSecretKey() {
