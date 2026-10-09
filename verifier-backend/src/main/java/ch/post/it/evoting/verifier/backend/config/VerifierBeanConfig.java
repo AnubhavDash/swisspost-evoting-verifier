@@ -67,7 +67,7 @@ import ch.post.it.evoting.evotinglibraries.toolbox.BigIntegerExponentiationOptim
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.verifier.backend.tools.KeystoreRepository;
-import ch.post.it.evoting.verifier.backend.verifications.setup.consistency.VerifyPrimesMappingTableConsistencyAlgorithm;
+import ch.post.it.evoting.verifier.protocol.setup.consistency.VerifyPrimesMappingTableConsistency;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -120,8 +120,8 @@ public class VerifierBeanConfig {
 	}
 
 	@Bean
-	public VerifyPrimesMappingTableConsistencyAlgorithm verifyPrimesMappingTableConsistencyAlgorithm() {
-		return new VerifyPrimesMappingTableConsistencyAlgorithm();
+	public VerifyPrimesMappingTableConsistency verifyPrimesMappingTableConsistency() {
+		return new VerifyPrimesMappingTableConsistency();
 	}
 
 	@Bean

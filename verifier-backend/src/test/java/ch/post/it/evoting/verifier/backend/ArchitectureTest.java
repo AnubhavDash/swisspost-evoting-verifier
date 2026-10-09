@@ -30,7 +30,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-@AnalyzeClasses(packages = "ch.post.it.evoting.verifier.backend")
+@AnalyzeClasses(packages = "ch.post.it.evoting.verifier")
 class ArchitectureTest {
 
 	@ArchTest
@@ -57,19 +57,26 @@ class ArchitectureTest {
 
 	@ArchTest
 	static final ArchRule servicesAreWellAnnotated = classes().that()
-			.haveNameMatching(".*(Service|Algorithm)")
+			.haveNameMatching(".*Service")
 			.should()
 			.beAnnotatedWith(Service.class);
 
 	@ArchTest
 	static final ArchRule classesThatAreNotServicesAreWellAnnotated = classes().that()
-			.haveNameNotMatching(".*(Service|Algorithm)")
+			.haveNameNotMatching(".*Service")
 			.should()
 			.notBeAnnotatedWith(Service.class);
 
 	@ArchTest
 	static final ArchRule noCyclesInBackend = slices()
 			.matching("..(backend).(*)..")
+			.namingSlices("$2 of $1")
+			.should()
+			.beFreeOfCycles();
+
+	@ArchTest
+	static final ArchRule noCyclesInProtocol = slices()
+			.matching("..(protocol).(*)..")
 			.namingSlices("$2 of $1")
 			.should()
 			.beFreeOfCycles();
@@ -90,13 +97,13 @@ class ArchitectureTest {
 
 	@ArchTest
 	static final ArchRule noDependenciesFromSetupPackage = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.verifier.backend.verifications.setup..")
+			.resideInAPackage("ch.post.it.evoting.verifier.protocol.setup..")
 			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.verifier.backend.verifications.tally..");
+			.resideInAnyPackage("ch.post.it.evoting.verifier.protocol.tally..");
 
 	@ArchTest
 	static final ArchRule noDependenciesFromTallyPackage = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.verifier.backend.verifications.tally..")
+			.resideInAPackage("ch.post.it.evoting.verifier.protocol.tally..")
 			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.verifier.backend.verifications.setup..");
+			.resideInAnyPackage("ch.post.it.evoting.verifier.protocol.setup..");
 }

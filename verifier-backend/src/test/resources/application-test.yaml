@@ -25,6 +25,8 @@ verifier:
     block-width:
       indefinite:
         gqgroup: TINY
+      step-wise:
+        verify-online-control-components: TINY
   warmup:
     deserialization-cache-enabled: true
     vmgj-cache-enabled: true

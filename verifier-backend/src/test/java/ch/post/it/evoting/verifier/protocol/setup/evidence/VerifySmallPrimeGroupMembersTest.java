@@ -1,0 +1,86 @@
+/*
+ * (c) Copyright 2026 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.verifier.protocol.setup.evidence;
+
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigInteger;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
+
+class VerifySmallPrimeGroupMembersTest {
+
+	private final VerifySmallPrimeGroupMembers verifySmallPrimeGroupMembers = new VerifySmallPrimeGroupMembers();
+
+	private GqGroup gqGroup;
+	private GroupVector<PrimeGqElement, GqGroup> primes;
+
+	@BeforeEach
+	void setup() {
+		gqGroup = new GqGroup(BigInteger.valueOf(181358268525299L), BigInteger.valueOf(90679134262649L), BigInteger.valueOf(3));
+
+		primes = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
+	}
+
+	@Test
+	@DisplayName("null argument throws NullPointerException")
+	void nullArgumentThrows() {
+		assertThrows(NullPointerException.class, () -> verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(null, primes));
+		assertThrows(NullPointerException.class, () -> verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(gqGroup, null));
+	}
+
+	@Test
+	@DisplayName("wrong primes fails")
+	void wrongPrimesFails() {
+		final GroupVector<PrimeGqElement, GqGroup> wrongPrimes = primes.subVector(1, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
+		assertFalse(verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(gqGroup, wrongPrimes));
+	}
+
+	@Test
+	@DisplayName("too many primes fails")
+	void tooManyPrimesFails() {
+		final GroupVector<PrimeGqElement, GqGroup> tooManyPrimes = primes.append(primes.getFirst());
+		assertThrows(IllegalArgumentException.class,
+				() -> verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(gqGroup, tooManyPrimes));
+	}
+
+	@Test
+	@DisplayName("wrong order primes fails")
+	void wrongOrderPrimesFails() {
+		final GroupVector<PrimeGqElement, GqGroup> wrongOrderPrimes = primes.prepend(primes.getFirst())
+				.subVector(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		assertThrows(IllegalArgumentException.class,
+				() -> verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(gqGroup, wrongOrderPrimes));
+	}
+
+	@Test
+	@DisplayName("valid input returns true")
+	void validInput() {
+		assertTrue(verifySmallPrimeGroupMembers.verifySmallPrimeGroupMembers(gqGroup,
+				primes.subVector(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)));
+	}
+
+}

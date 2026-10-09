@@ -13,31 +13,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {environment} from '../../environments/environment';
-import {DatasetConfiguration} from '../shared/types/dataset-configuration';
-import {DatasetType} from '../shared/types/dataset-type';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { DatasetConfiguration } from '../shared/types/dataset-configuration';
+import { DatasetType } from '../shared/types/dataset-type';
 
 @Injectable()
 export class DatasetService {
+    private readonly DATASET_API = `${environment.appUrl}/api/dataset`;
+    private readonly http: HttpClient = inject(HttpClient);
 
-  private readonly DATASET_API = `${environment.appUrl}/api/dataset`;
-  private readonly http: HttpClient = inject(HttpClient);
+    getDatasetConfiguration(): Observable<DatasetConfiguration> {
+        return this.http.get<DatasetConfiguration>(this.DATASET_API);
+    }
 
-  getDatasetConfiguration(): Observable<DatasetConfiguration> {
-    return this.http.get<DatasetConfiguration>(this.DATASET_API);
-  }
+    cleanDatasets(): Observable<Object> {
+        return this.http.post(`${this.DATASET_API}/clean`, null);
+    }
 
-  cleanDatasets(): Observable<Object> {
-    return this.http.post(`${this.DATASET_API}/clean`, null);
-  }
-
-  loadDataset(file: File, datasetType: DatasetType): Observable<Object> {
-    const formData = new FormData();
-    formData.append('file', file);
-    return this.http.post(`${this.DATASET_API}/${datasetType}`, formData);
-  }
-
+    loadDataset(file: File, datasetType: DatasetType): Observable<Object> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post(`${this.DATASET_API}/${datasetType}`, formData);
+    }
 }

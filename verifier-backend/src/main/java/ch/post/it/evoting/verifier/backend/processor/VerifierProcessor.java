@@ -64,7 +64,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Authorization
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.verifier.backend.AbstractVerification;
+import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
 import ch.post.it.evoting.verifier.backend.caching.GqGroupCacheWarmUpProperties;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfiguration;
 import ch.post.it.evoting.verifier.backend.dto.DatasetConfigurationContext;
@@ -131,11 +131,11 @@ public class VerifierProcessor {
 
 	@PostConstruct
 	private void init() {
-		final Map<String, AbstractVerification> verificationBeans = applicationContext.getBeansOfType(AbstractVerification.class);
-		LOGGER.debug("Found {} beans of type AbstractVerification.", verificationBeans.size());
+		final Map<String, AbstractVerificationService> verificationBeans = applicationContext.getBeansOfType(AbstractVerificationService.class);
+		LOGGER.debug("Found {} beans of type AbstractVerificationService.", verificationBeans.size());
 
 		verifications = verificationBeans.values().stream()
-				.map(AbstractVerification::getVerificationDefinition)
+				.map(AbstractVerificationService::getVerificationDefinition)
 				.map(VerificationMapper.INSTANCE::map)
 				.sorted(Comparator.comparing(Verification::getBlock)
 						.thenComparing((o1, o2) -> {

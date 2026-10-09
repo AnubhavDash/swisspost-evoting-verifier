@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 export enum VerifierEvent {
-  PRE_SETUP = 'PRE_SETUP',
-  SETUP = 'SETUP',
-  PRE_TALLY = 'PRE_TALLY',
-  TALLY = 'TALLY'
+    PRE_SETUP = 'PRE_SETUP',
+    SETUP = 'SETUP',
+    PRE_TALLY = 'PRE_TALLY',
+    TALLY = 'TALLY',
 }

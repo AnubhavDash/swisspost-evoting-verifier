@@ -15,11 +15,11 @@
  */
 
 #main-router-outlet + * {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 .bi {
-  line-height: 1;
+    line-height: 1;
 }

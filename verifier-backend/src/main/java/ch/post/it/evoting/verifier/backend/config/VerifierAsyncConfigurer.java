@@ -15,9 +15,14 @@
  */
 package ch.post.it.evoting.verifier.backend.config;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.concurrent.Executor;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
@@ -28,21 +33,25 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 public class VerifierAsyncConfigurer implements AsyncConfigurer {
 
-	private static final int CORE_POOL_SIZE = 10;
-	private static final int MAX_POOL_SIZE = 100;
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerifierAsyncConfigurer.class);
 
 	private final AsyncExceptionHandler asyncExceptionHandler;
+	private final int maxConcurrent;
 
-	@Lazy
-	VerifierAsyncConfigurer(final AsyncExceptionHandler asyncExceptionHandler) {
+	VerifierAsyncConfigurer(@Lazy final AsyncExceptionHandler asyncExceptionHandler,
+			@Value("${verifier.verification.max-concurrent}") final int maxConcurrent) {
+		LOGGER.debug("Configuring the verification executor... [maxConcurrent: {}]", maxConcurrent);
+
 		this.asyncExceptionHandler = asyncExceptionHandler;
+		checkArgument(maxConcurrent >= 1, "The maximum number of concurrent verifications must be at least 1. [maxConcurrent: %s]", maxConcurrent);
+		this.maxConcurrent = maxConcurrent;
 	}
 
 	@Override
 	public Executor getAsyncExecutor() {
 		final ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-		executor.setCorePoolSize(CORE_POOL_SIZE);
-		executor.setMaxPoolSize(MAX_POOL_SIZE);
+		executor.setCorePoolSize(maxConcurrent);
+		executor.setMaxPoolSize(maxConcurrent);
 		executor.initialize();
 
 		return executor;

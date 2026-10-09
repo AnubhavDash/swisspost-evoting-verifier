@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 export enum DatasetDisplayMode {
-  PREVIEW,
-  VERIFICATION,
-  REPORT
+    PREVIEW,
+    VERIFICATION,
+    REPORT,
 }

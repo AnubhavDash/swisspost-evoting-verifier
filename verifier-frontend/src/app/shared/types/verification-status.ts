@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 export enum VerificationStatus {
-  IDLE = 'IDLE',
-  RUNNING = 'RUNNING',
-  OK = 'OK',
-  NOK = 'NOK',
-  ERROR = 'UNEXPECTED_ERROR',
-  NA = 'NA'
+    IDLE = 'IDLE',
+    RUNNING = 'RUNNING',
+    OK = 'OK',
+    NOK = 'NOK',
+    ERROR = 'UNEXPECTED_ERROR',
+    NA = 'NA',
 }

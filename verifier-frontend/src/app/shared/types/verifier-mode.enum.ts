@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 export enum VerifierMode {
-  SETUP = 'setup',
-  TALLY = 'tally'
+    SETUP = 'setup',
+    TALLY = 'tally',
 }

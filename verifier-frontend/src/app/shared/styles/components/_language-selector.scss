@@ -17,7 +17,7 @@
 @use '../base';
 
 .dropdown-menu {
-  &.language-selector {
-    z-index: base.$zindex-fixed;
-  }
+    &.language-selector {
+        z-index: base.$zindex-fixed;
+    }
 }

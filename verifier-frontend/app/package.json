@@ -1,11 +1,11 @@
 {
-  "name": "Verifier",
-  "version": "1.7.1-1",
-  "license": "MIT",
-  "main": "electron-main.js",
-  "dependencies": {
-    "winston": "3.19.0",
-    "minimal-request-promise": "1.5.0",
-    "tree-kill": "1.2.2"
-  }
+    "name": "Verifier",
+    "version": "1.7.2-0-RC1",
+    "license": "MIT",
+    "main": "electron-main.js",
+    "dependencies": {
+        "winston": "3.19.0",
+        "minimal-request-promise": "1.5.0",
+        "tree-kill": "1.2.2"
+    }
 }

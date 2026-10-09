@@ -13,20 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Injectable} from "@angular/core";
-import {CanActivate} from "@angular/router";
-import {SessionStorageService} from "../shared/services/session-storage.service";
-import {VerifierMode} from "../shared/types/verifier-mode.enum";
+import { inject, Injectable } from '@angular/core';
+import { CanActivate } from '@angular/router';
+import { SessionStorageService } from '../shared/services/session-storage.service';
+import { VerifierMode } from '../shared/types/verifier-mode.enum';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class GoodbyeGuard implements CanActivate {
-  private readonly sessionStorageService = inject(SessionStorageService);
+    private readonly sessionStorageService = inject(SessionStorageService);
 
-  canActivate(): boolean {
-    const verifierMode = this.sessionStorageService.getVerifierMode();
-    return (VerifierMode.SETUP === verifierMode && this.sessionStorageService.getVerificationReportGenerated())
-      || (VerifierMode.TALLY === verifierMode && this.sessionStorageService.getElectionResultReportGenerated());
-  }
+    canActivate(): boolean {
+        const verifierMode = this.sessionStorageService.getVerifierMode();
+        return (
+            (VerifierMode.SETUP === verifierMode &&
+                this.sessionStorageService.getVerificationReportGenerated()) ||
+            (VerifierMode.TALLY === verifierMode &&
+                this.sessionStorageService.getElectionResultReportGenerated())
+        );
+    }
 }
