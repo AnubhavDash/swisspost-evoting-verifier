@@ -27,7 +27,7 @@
 	<artifactId>verifier-backend</artifactId>
 
 	<properties>
-		<archunit.version>1.5.0</archunit.version>
+		<archunit.version>1.5.1</archunit.version>
 		<caffeine.version>3.3.0</caffeine.version>
 		<jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
 		<hash-generator.skip>true</hash-generator.skip>
