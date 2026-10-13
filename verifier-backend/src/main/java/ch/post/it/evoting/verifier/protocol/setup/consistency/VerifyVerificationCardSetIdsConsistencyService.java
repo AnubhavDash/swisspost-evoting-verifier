@@ -1,0 +1,91 @@
+/*
+ * (c) Copyright 2026 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.verifier.protocol.setup.consistency;
+
+import java.nio.file.Path;
+
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
+import ch.post.it.evoting.verifier.backend.Category;
+import ch.post.it.evoting.verifier.backend.VerificationDefinition;
+import ch.post.it.evoting.verifier.backend.VerificationResult;
+import ch.post.it.evoting.verifier.backend.event.SetupEvent;
+import ch.post.it.evoting.verifier.backend.processor.ResultPublisherService;
+import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
+import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
+import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
+
+/**
+ * This verification ensures that the verification card set IDs in all files in the same directory and with the name of the parent folder are
+ * consistent.
+ */
+@Service
+public class VerifyVerificationCardSetIdsConsistencyService extends AbstractVerificationService {
+
+	private final ElectionDataExtractionService electionDataExtractionService;
+
+	public VerifyVerificationCardSetIdsConsistencyService(final ResultPublisherService resultPublisherService,
+			final ElectionDataExtractionService electionDataExtractionService) {
+		super(resultPublisherService);
+		this.electionDataExtractionService = electionDataExtractionService;
+	}
+
+	@Override
+	public VerificationDefinition getVerificationDefinition() {
+		final VerificationDefinition definition = new VerificationDefinition();
+		definition.setBlock(SetupVerificationSuite.BLOCK_NAME);
+		definition.setCategory(Category.CONSISTENCY);
+		definition.setDescription(
+				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification305.description"));
+		definition.setId("03.05");
+		definition.setName("VerifyVerificationCardSetIdsConsistency");
+		definition.addVerifierEvent(SetupEvent.TYPE);
+		return definition;
+	}
+
+	@Override
+	public VerificationResult verify(final Path inputDirectoryPath) {
+
+		if (verifyVerificationCardSetIdsConsistency(inputDirectoryPath)) {
+			return VerificationResult.success(getVerificationDefinition());
+		} else {
+			return VerificationResult.failure(getVerificationDefinition(),
+					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification305.nok.message"));
+		}
+	}
+
+	private boolean verifyVerificationCardSetIdsConsistency(final Path inputDirectoryPath) {
+		// Input.
+		final ImmutableList<Path> verificationCardSetIdPaths = electionDataExtractionService.getContextVerificationCardSetIdPaths(inputDirectoryPath);
+
+		// Operation.
+		return verificationCardSetIdPaths.stream()
+				.parallel()
+				.map(verificationCardSetIdPath -> {
+					final String verificationCardSetId = verificationCardSetIdPath.getFileName().toString();
+
+					final String setupComponentTallyDataVerificationCardSetId = electionDataExtractionService.getSetupComponentTallyDataPayload(
+							inputDirectoryPath, verificationCardSetId).getVerificationCardSetId();
+
+					return verificationCardSetId.equals(setupComponentTallyDataVerificationCardSetId);
+				})
+				.reduce(Boolean::logicalAnd)
+				.orElse(Boolean.FALSE);
+	}
+}
+

@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {DatasetConfigurationTally} from './dataset-configuration-tally';
-import {DatasetConfigurationContext} from './dataset-configuration-context';
+import { DatasetConfigurationTally } from './dataset-configuration-tally';
+import { DatasetConfigurationContext } from './dataset-configuration-context';
 
 export class DatasetConfiguration {
-  context: DatasetConfigurationContext;
-  tally: DatasetConfigurationTally;
+    context: DatasetConfigurationContext;
+    tally: DatasetConfigurationTally;
 }

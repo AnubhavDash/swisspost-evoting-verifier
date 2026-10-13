@@ -13,72 +13,70 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import packageJson from '../../../../../package.json';
-import {DatasetConfiguration} from '../../types/dataset-configuration';
-import {VerifierMode} from '../../types/verifier-mode.enum';
-import {DatasetInformationItemComponent} from "../dataset-information-item/dataset-information-item.component";
-import {TranslatePipe} from "@ngx-translate/core";
-import {DatasetDisplayMode} from "../../types/dataset-display-mode.enum";
+import { DatasetConfiguration } from '../../types/dataset-configuration';
+import { VerifierMode } from '../../types/verifier-mode.enum';
+import { DatasetInformationItemComponent } from '../dataset-information-item/dataset-information-item.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DatasetDisplayMode } from '../../types/dataset-display-mode.enum';
 
 @Component({
-  templateUrl: 'dataset-information.component.html',
-  selector: 'ver-dataset-information',
-  imports: [
-    DatasetInformationItemComponent,
-    TranslatePipe
-  ]
+    templateUrl: 'dataset-information.component.html',
+    selector: 'ver-dataset-information',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DatasetInformationItemComponent, TranslatePipe],
 })
 export class DatasetInformationComponent {
-  @Input({required: true}) displayMode: DatasetDisplayMode;
-  @Input({required: true}) configuration: DatasetConfiguration | undefined;
+    @Input({ required: true }) displayMode: DatasetDisplayMode;
+    @Input({ required: true }) configuration: DatasetConfiguration | undefined;
 
-  @Input() startDate: string | undefined;
-  @Input() endDate: string | undefined;
-  @Input() statusCounterERROR: number | undefined;
-  @Input() statusCounterNOK: number | undefined;
-  @Input() statusCounterOK: number | undefined;
-  @Input() totalNumberOfVerifications: number | undefined;
-  @Input() verifierMode: VerifierMode | undefined;
+    @Input() startDate: string | undefined;
+    @Input() endDate: string | undefined;
+    @Input() statusCounterERROR: number | undefined;
+    @Input() statusCounterNOK: number | undefined;
+    @Input() statusCounterOK: number | undefined;
+    @Input() totalNumberOfVerifications: number | undefined;
+    @Input() verifierMode: VerifierMode | undefined;
 
-  appVersion = packageJson.version;
-  fingerprintsKeys: string[] = [
-    'canton',
-    'sdm_config',
-    'sdm_tally',
-    'control_component_1',
-    'control_component_2',
-    'control_component_3',
-    'control_component_4'
-  ];
+    appVersion = packageJson.version;
+    fingerprintsKeys: string[] = [
+        'canton',
+        'sdm_config',
+        'sdm_tally',
+        'control_component_1',
+        'control_component_2',
+        'control_component_3',
+        'control_component_4',
+    ];
 
-  protected readonly DatasetDisplayMode = DatasetDisplayMode;
+    protected readonly DatasetDisplayMode = DatasetDisplayMode;
 
-  isReportMode(): boolean {
-    return this.displayMode === DatasetDisplayMode.REPORT;
-  }
+    isReportMode(): boolean {
+        return this.displayMode === DatasetDisplayMode.REPORT;
+    }
 
-  isVerificationMode(): boolean {
-    return this.displayMode === DatasetDisplayMode.VERIFICATION;
-  }
+    isVerificationMode(): boolean {
+        return this.displayMode === DatasetDisplayMode.VERIFICATION;
+    }
 
-  isTally(): boolean {
-    return this.verifierMode === VerifierMode.TALLY;
-  }
+    isTally(): boolean {
+        return this.verifierMode === VerifierMode.TALLY;
+    }
 
-  getEndDate(): string {
-    return this.endDate ?? '-';
-  }
+    getEndDate(): string {
+        return this.endDate ?? '-';
+    }
 
-  getTallyHash(): string {
-    return this.configuration.tally?.hash ?? '-';
-  }
+    getTallyHash(): string {
+        return this.configuration.tally?.hash ?? '-';
+    }
 
-  getECH0222Hash(): string {
-    return this.configuration.tally?.eCH0222Hash ?? '-';
-  }
+    getECH0222Hash(): string {
+        return this.configuration.tally?.eCH0222Hash ?? '-';
+    }
 
-  getTotalNumberOfVerifications(): number {
-    return this.totalNumberOfVerifications ? this.totalNumberOfVerifications : 0;
-  }
+    getTotalNumberOfVerifications(): number {
+        return this.totalNumberOfVerifications ? this.totalNumberOfVerifications : 0;
+    }
 }

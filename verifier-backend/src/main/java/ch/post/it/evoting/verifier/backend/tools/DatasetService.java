@@ -187,8 +187,8 @@ public class DatasetService {
 	/**
 	 * This method is called for each file in the uploaded zip. It ensures the file is in the whitelist of the expected {@link DatasetType}, i.e. the
 	 * dataset type chosen to upload. The verifications
-	 * {@link ch.post.it.evoting.verifier.backend.verifications.setup.completeness.VerifySetupCompleteness} and
-	 * {@link ch.post.it.evoting.verifier.backend.verifications.tally.completeness.VerifyTallyCompleteness} ensure all the needed files are present in
+	 * {@link ch.post.it.evoting.verifier.protocol.setup.completeness.VerifySetupCompletenessService} and
+	 * {@link ch.post.it.evoting.verifier.protocol.tally.completeness.VerifyTallyCompletenessService} ensure all the needed files are present in
 	 * the uploaded datasets.
 	 *
 	 * @param dataset  the dataset information as a {@link Dataset}.

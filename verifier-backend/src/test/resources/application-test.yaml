@@ -20,6 +20,17 @@ direct:
       password:
         location: target/test-classes/datasets/direct-trust/local_direct_trust_pw_verifier.txt
 
+verifier:
+  big-integer-exponentiation-optimizer:
+    block-width:
+      indefinite:
+        gqgroup: TINY
+      step-wise:
+        verify-online-control-components: TINY
+  warmup:
+    deserialization-cache-enabled: true
+    vmgj-cache-enabled: true
+
 import:
   zip:
     decryption:

@@ -1,5 +1,13 @@
 # Changelog
 
+## Release 1.7.1
+
+Release 1.7.1 is a minor maintenance patch containing the following changes:
+
+* Adapted VerifyPrimesMappingTableConsistency by normalizing the abstention semantic information relative to the verification card set.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.7.0
 
 Release 1.7.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.

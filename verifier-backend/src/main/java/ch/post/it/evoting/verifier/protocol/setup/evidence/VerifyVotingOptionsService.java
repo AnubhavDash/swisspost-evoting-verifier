@@ -1,0 +1,107 @@
+/*
+ * (c) Copyright 2026 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.verifier.protocol.setup.evidence;
+
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Comparator;
+
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
+import ch.post.it.evoting.verifier.backend.Category;
+import ch.post.it.evoting.verifier.backend.VerificationDefinition;
+import ch.post.it.evoting.verifier.backend.VerificationResult;
+import ch.post.it.evoting.verifier.backend.event.SetupEvent;
+import ch.post.it.evoting.verifier.backend.processor.ResultPublisherService;
+import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
+import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
+import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
+
+@Service
+public class VerifyVotingOptionsService extends AbstractVerificationService {
+
+	private final ElectionDataExtractionService extractionService;
+	private final VerifyVotingOptions verifyVotingOptions;
+
+	public VerifyVotingOptionsService(
+			final ElectionDataExtractionService extractionService,
+			final ResultPublisherService resultPublisherService,
+			final VerifyVotingOptions verifyVotingOptions) {
+		super(resultPublisherService);
+		this.extractionService = extractionService;
+		this.verifyVotingOptions = verifyVotingOptions;
+	}
+
+	@Override
+	public VerificationDefinition getVerificationDefinition() {
+		final VerificationDefinition definition = new VerificationDefinition();
+		definition.setBlock(SetupVerificationSuite.BLOCK_NAME);
+		definition.setCategory(Category.EVIDENCE);
+		definition.setDescription(TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME,
+				"setup.verification503.description"));
+		definition.setId("05.03");
+		definition.setName("VerifyVotingOptions");
+		definition.addVerifierEvent(SetupEvent.TYPE);
+		return definition;
+	}
+
+	@Override
+	public VerificationResult verify(final Path inputDirectoryPath) {
+		// Get the election event context payload.
+		final ElectionEventContextPayload electionEventContextPayload = extractionService.getElectionEventContextPayload(inputDirectoryPath);
+
+		// Get the primes from the file.
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = electionEventContextPayload.getSmallPrimes();
+
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = extractEncodedVotingOptions(inputDirectoryPath);
+
+		if (verifyVotingOptions.verifyVotingOptions(electionEventContextPayload.getEncryptionGroup(), smallPrimeGroupMembers,
+				encodedVotingOptions)) {
+			return VerificationResult.success(getVerificationDefinition());
+		} else {
+			return VerificationResult.failure(getVerificationDefinition(),
+					TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification503.nok.message"));
+		}
+	}
+
+	/**
+	 * The consistency checks of the primes mapping tables are done in another verification.
+	 */
+	private GroupVector<PrimeGqElement, GqGroup> extractEncodedVotingOptions(final Path inputDirectoryPath) {
+		final ElectionEventContext electionEventContext = extractionService.getElectionEventContext(inputDirectoryPath);
+
+		return electionEventContext.verificationCardSetContexts().stream()
+				.map(VerificationCardSetContext::getPrimesMappingTable)
+				.map(PrimesMappingTable::pTable)
+				.flatMap(Collection::stream)
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.distinct()
+				.sorted(Comparator.comparing(GroupElement::getValue))
+				.collect(GroupVector.toGroupVector());
+	}
+
+}
+

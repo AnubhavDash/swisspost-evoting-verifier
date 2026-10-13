@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 export class VerificationDefinition {
-  id: string;
-  verificationId: number;
-  block: string;
-  name: string;
-  category: string;
-  description: string;
-  status: string;
-  message: string;
-  verifierEvents: string[];
-  errorStack: string[];
+    id: string;
+    verificationId: number;
+    block: string;
+    name: string;
+    category: string;
+    description: string;
+    status: string;
+    message: string;
+    verifierEvents: string[];
+    errorStack: string[];
 }

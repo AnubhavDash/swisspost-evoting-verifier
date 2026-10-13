@@ -13,33 +13,51 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {VerificationDefinition} from "../types/verification-definition";
-import {VerificationStatus} from "../types/verification-status";
+import { VerificationDefinition } from '../types/verification-definition';
+import { VerificationStatus } from '../types/verification-status';
 
-export function isDefault(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].status === VerificationStatus.IDLE;
+export function isDefault(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): boolean {
+    return verifications[key].status === VerificationStatus.IDLE;
 }
 
-export function isRunning(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].status === VerificationStatus.RUNNING;
+export function isRunning(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): boolean {
+    return verifications[key].status === VerificationStatus.RUNNING;
 }
 
 export function isOK(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].status === VerificationStatus.OK;
+    return verifications[key].status === VerificationStatus.OK;
 }
 
-export function isNotOK(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].status === VerificationStatus.NOK;
+export function isNotOK(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): boolean {
+    return verifications[key].status === VerificationStatus.NOK;
 }
 
-export function isError(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].status === VerificationStatus.ERROR;
+export function isError(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): boolean {
+    return verifications[key].status === VerificationStatus.ERROR;
 }
 
-export function showErrorStack(key: string, verifications: Record<string, VerificationDefinition>): boolean {
-  return verifications[key].errorStack !== null && !this.isReportDisplay;
+export function showErrorStack(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): boolean {
+    return verifications[key].errorStack !== null && !this.isReportDisplay;
 }
 
-export function errorStack(key: string, verifications: Record<string, VerificationDefinition>): string[] {
-  return verifications[key].errorStack || [];
+export function errorStack(
+    key: string,
+    verifications: Record<string, VerificationDefinition>,
+): string[] {
+    return verifications[key].errorStack || [];
 }

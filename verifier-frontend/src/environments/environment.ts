@@ -19,7 +19,7 @@
 // The list of which env maps to which file can be found in `.angular-cli.json`.
 
 export const environment = {
-  production: false,
-  appUrl: '',
-  authorizationHeaderValue: 'Basic dmVyaWZpZXItY2xpZW50OlRPX0JFX0RFRklORUQ='
+    production: false,
+    appUrl: '',
+    authorizationHeaderValue: 'Basic dmVyaWZpZXItY2xpZW50OlRPX0JFX0RFRklORUQ=',
 };
