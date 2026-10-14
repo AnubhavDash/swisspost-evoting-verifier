@@ -27,6 +27,7 @@ import { VerifierModeComponent } from './components/verifier-mode/verifier-mode.
 import { DatasetLoadComponent } from './components/dataset-load/dataset-load.component';
 import { DatasetInformationComponent } from '../shared/components/dataset-information/dataset-information.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { VerifyService } from '../verify/verify.service';
 
 @Component({
     templateUrl: 'dataset.component.html',
@@ -49,6 +50,7 @@ export class DatasetComponent implements OnInit {
     protected readonly DatasetDisplayMode = DatasetDisplayMode;
     protected readonly DatasetType = DatasetType;
     private readonly datasetService: DatasetService = inject(DatasetService);
+    private readonly verifyService: VerifyService = inject(VerifyService);
     private readonly router: Router = inject(Router);
     private readonly sessionStorageService = inject(SessionStorageService);
 
@@ -92,10 +94,7 @@ export class DatasetComponent implements OnInit {
 
         this.sessionStorageService.setVerifierMode(verifierMode);
         this.sessionStorageService.clearConfiguration();
-        this.sessionStorageService.clearVerifications();
-        this.sessionStorageService.clearProcessTime();
-        this.sessionStorageService.clearVerificationReportGenerated();
-        this.sessionStorageService.clearElectionResultReportGenerated();
+        this.sessionStorageService.clearVerificationState();
 
         this.datasetService.cleanDatasets().subscribe(_value => {
             this.verifierMode = verifierMode;
@@ -131,6 +130,10 @@ export class DatasetComponent implements OnInit {
         this.loadingDataset = loadingState;
 
         if (loadingState) {
+            this.sessionStorageService.clearConfiguration();
+            this.sessionStorageService.clearVerificationState();
+            this.verifyService.resetVerifications().subscribe();
+
             this.configuration = new DatasetConfiguration();
         }
     }
@@ -139,10 +142,7 @@ export class DatasetComponent implements OnInit {
         this.loadingDataset = loadingState;
 
         if (loadingState && this.configuration.tally !== null) {
-            this.sessionStorageService.clearVerifications();
-            this.sessionStorageService.clearProcessTime();
-            this.sessionStorageService.clearVerificationReportGenerated();
-            this.sessionStorageService.clearElectionResultReportGenerated();
+            this.sessionStorageService.clearVerificationState();
 
             this.configuration.tally = null;
         }

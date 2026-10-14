@@ -180,6 +180,8 @@ public class VerifierProcessor {
 		if (this.contextDataset != null) {
 			datasetService.clean(contextDataset, false);
 		}
+		this.contextDataset = null;
+		this.datasetConfigurationContext = null;
 		this.tallyDataset = null;
 		this.datasetConfigurationTally = null;
 
