@@ -55,6 +55,7 @@ The following table indicates the correspondence between the Verifier and E-voti
 | 1.6.3            | 1.5.3                                                                      |
 | 1.7.0            | 1.6.0                                                                      |
 | 1.7.1            | 1.6.1                                                                      |
+| 1.7.2            | 1.6.2                                                                      |
 
 ## Build information
 
@@ -62,8 +63,8 @@ The following instructions provide step-by-step information to build the Verifie
 
 1. Ensure you have Maven and Node installed. We tested with following versions:
    * OpenJDK Runtime Environment Temurin-25.0.4.1+1 (build 25.0.4.1+1)
-    * Apache Maven 3.9.11
-    * Node: v22.22.3
+   * Apache Maven 3.9.11
+   * Node: v24.21.0
 
 2. Build using Maven
     * `mvn clean install`

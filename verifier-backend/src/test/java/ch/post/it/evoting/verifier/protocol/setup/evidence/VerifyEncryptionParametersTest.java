@@ -39,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
+@DisplayName("VerifyEncryptionParameters with")
 class VerifyEncryptionParametersTest {
 
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();

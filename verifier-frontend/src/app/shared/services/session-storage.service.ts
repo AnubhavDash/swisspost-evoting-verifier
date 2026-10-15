@@ -91,6 +91,13 @@ export class SessionStorageService {
         this.verificationCompletedSubject.next(false);
     }
 
+    clearVerificationState(): void {
+        this.clearVerifications();
+        this.clearProcessTime();
+        this.clearVerificationReportGenerated();
+        this.clearElectionResultReportGenerated();
+    }
+
     setProcessTime(value: ProcessTime): void {
         sessionStorage.setItem(PROCESS_TIME_KEY, JSON.stringify(value));
     }

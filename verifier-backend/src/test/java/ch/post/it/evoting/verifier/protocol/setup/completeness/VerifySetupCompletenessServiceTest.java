@@ -35,6 +35,7 @@ import ch.post.it.evoting.verifier.backend.tools.path.StructureKey;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifySetupCompletenessService with")
 class VerifySetupCompletenessServiceTest extends SetupVerificationTest {
 
 	@BeforeAll

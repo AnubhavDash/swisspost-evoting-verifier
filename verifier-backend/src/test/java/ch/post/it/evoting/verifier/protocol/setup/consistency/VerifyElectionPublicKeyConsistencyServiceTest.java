@@ -37,6 +37,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyElectionPublicKeyConsistencyService with")
 class VerifyElectionPublicKeyConsistencyServiceTest extends SetupVerificationTest {
 
 	private static final ElGamal EL_GAMAL = ElGamalFactory.createElGamal();

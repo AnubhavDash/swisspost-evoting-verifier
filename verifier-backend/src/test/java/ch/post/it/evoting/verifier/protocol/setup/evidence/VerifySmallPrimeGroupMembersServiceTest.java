@@ -23,6 +23,7 @@ import static org.mockito.Mockito.spy;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.verifier.backend.VerificationResult;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifySmallPrimeGroupMembersService with")
 class VerifySmallPrimeGroupMembersServiceTest extends SetupVerificationTest {
 
 	private static VerifySmallPrimeGroupMembers verifySmallPrimeGroupMembers;
@@ -49,6 +51,7 @@ class VerifySmallPrimeGroupMembersServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void executeTestOk() {
 		final VerificationResult result = verification.verify(datasetPath);
 
@@ -57,6 +60,7 @@ class VerifySmallPrimeGroupMembersServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("algorithm returning false fails")
 	void executeTestNOK() {
 		doReturn(false).when(verifySmallPrimeGroupMembers).verifySmallPrimeGroupMembers(any(), any());
 

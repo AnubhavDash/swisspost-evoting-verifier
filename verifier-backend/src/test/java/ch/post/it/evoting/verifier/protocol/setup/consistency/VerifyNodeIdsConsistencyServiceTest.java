@@ -22,6 +22,7 @@ import static org.mockito.Mockito.spy;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Streams;
@@ -33,6 +34,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyNodeIdsConsistencyService with")
 class VerifyNodeIdsConsistencyServiceTest extends SetupVerificationTest {
 
 	@BeforeAll
@@ -41,6 +43,7 @@ class VerifyNodeIdsConsistencyServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void verifyOk() {
 		final VerificationResult verificationResult = verification.verify(datasetPath);
 
@@ -49,6 +52,7 @@ class VerifyNodeIdsConsistencyServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("missing control component public keys payload fails")
 	void verifyNokControlComponentPublicKeysCompleteness() {
 		final Stream<ControlComponentPublicKeysPayload> stream = electionDataExtractionService.getControlComponentPublicKeysPayloads(
 				datasetPath).skip(1);
@@ -65,6 +69,7 @@ class VerifyNodeIdsConsistencyServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("control component public keys payloads with duplicated and missing node ids fails")
 	void verifyNokControlComponentPublicKeysUniqueness() {
 		final Stream<ControlComponentPublicKeysPayload> stream = electionDataExtractionService.getControlComponentPublicKeysPayloads(
 				datasetPath)

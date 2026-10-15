@@ -96,22 +96,21 @@ export class VerifyComponent implements OnInit {
     initializeWebSocketConnection(): void {
         const ws = new SockJS(environment.appUrl + '/socket');
         const stompClient = Stomp.over(ws);
-        const that = this;
         stompClient.connect(
             { authorization: environment.authorizationHeaderValue },
-            function (_frame) {
+            _frame => {
                 stompClient.subscribe('/pushUpdate', message => {
                     if (message.body) {
-                        const verificationsCopy = JSON.parse(JSON.stringify(that.verifications));
+                        const verificationsCopy = structuredClone(this.verifications);
                         const result = JSON.parse(message.body);
                         verificationsCopy[result.id] = result;
-                        that.verifications = verificationsCopy;
+                        this.verifications = verificationsCopy;
 
-                        if (that.startedEvent === VerifierEvent.PRE_SETUP) {
-                            that.startSecondaryProcess(VerifierEvent.SETUP);
+                        if (this.startedEvent === VerifierEvent.PRE_SETUP) {
+                            this.startSecondaryProcess(VerifierEvent.SETUP);
                         }
-                        if (that.startedEvent === VerifierEvent.PRE_TALLY) {
-                            that.startSecondaryProcess(VerifierEvent.TALLY);
+                        if (this.startedEvent === VerifierEvent.PRE_TALLY) {
+                            this.startSecondaryProcess(VerifierEvent.TALLY);
                         }
                     }
                 });
