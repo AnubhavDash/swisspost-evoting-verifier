@@ -37,6 +37,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyVerificationCardSetIdsConsistencyService with")
 class VerifyVerificationCardSetIdsConsistencyServiceTest extends SetupVerificationTest {
 
 	@BeforeAll

@@ -22,6 +22,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -32,6 +33,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyFileNameNodeIdsConsistencyService with")
 class VerifyFileNameNodeIdsConsistencyServiceTest extends TallyVerificationTest {
 
 	@BeforeAll
@@ -40,6 +42,7 @@ class VerifyFileNameNodeIdsConsistencyServiceTest extends TallyVerificationTest 
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void verifyOk() {
 		final VerificationResult verificationResult = verification.verify(datasetPath);
 
@@ -48,6 +51,7 @@ class VerifyFileNameNodeIdsConsistencyServiceTest extends TallyVerificationTest 
 	}
 
 	@Test
+	@DisplayName("control component ballot box payload with node id not matching its file name fails")
 	void verifyNokBallotBoxPayloadNodeId() {
 		final ElectionDataExtractionService electionDataExtractionServiceMock = spy(electionDataExtractionService);
 		final ControlComponentBallotBoxPayload firstBallotBoxPayload = electionDataExtractionService.getAllControlComponentBallotBoxPayloadsOrderedByNodeId(
@@ -64,6 +68,7 @@ class VerifyFileNameNodeIdsConsistencyServiceTest extends TallyVerificationTest 
 	}
 
 	@Test
+	@DisplayName("control component shuffle payload with node id not matching its file name fails")
 	void verifyNokShufflePayloadNodeId() {
 		final ElectionDataExtractionService electionDataExtractionServiceMock = spy(electionDataExtractionService);
 		final ControlComponentShufflePayload firstShufflePayload = electionDataExtractionService.getAllControlComponentShufflePayloadsOrderedByNodeId(

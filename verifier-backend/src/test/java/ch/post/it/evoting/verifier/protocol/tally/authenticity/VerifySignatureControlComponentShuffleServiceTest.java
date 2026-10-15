@@ -58,13 +58,14 @@ import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
 import tools.jackson.databind.deser.DeserializationContextExt;
 
+@DisplayName("VerifySignatureControlComponentShuffleService with")
 class VerifySignatureControlComponentShuffleServiceTest extends TallyVerificationTest {
 
 	private Hash hash;
 	private Base64 base64;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		verification = new VerifySignatureControlComponentShuffleService(resultPublisherServiceMock, electionDataExtractionService,
 				datasetSignatureVerification);
 
@@ -73,11 +74,13 @@ class VerifySignatureControlComponentShuffleServiceTest extends TallyVerificatio
 	}
 
 	@Test
+	@DisplayName("dataset path without required files throws UncheckedIOException")
 	void testAbsentFileDoesNotVerify() {
 		assertThrows(Exception.class, () -> verification.verify(Path.of("")));
 	}
 
 	@Test
+	@DisplayName("valid control component shuffle payload signature is successful")
 	void testOK() {
 		final ControlComponentShufflePayload controlComponentShufflePayload = electionDataExtractionService.getAllControlComponentShufflePayloadsOrderedByNodeId(
 						datasetPath)
@@ -88,6 +91,7 @@ class VerifySignatureControlComponentShuffleServiceTest extends TallyVerificatio
 	}
 
 	@Test
+	@DisplayName("invalid control component shuffle payload signature fails")
 	void testNOK() throws SignatureException {
 		final ControlComponentShufflePayload controlComponentShufflePayload = electionDataExtractionService.getAllControlComponentShufflePayloadsOrderedByNodeId(
 						datasetPath)

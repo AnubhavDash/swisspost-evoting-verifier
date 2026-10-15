@@ -31,19 +31,21 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.verifier.protocol.authenticity.DatasetSignatureFactory;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifySignatureTallyComponentECH0222Service with")
 class VerifySignatureTallyComponentECH0222ServiceTest extends TallyVerificationTest {
 
 	private KeyStore keyStoreMock;
 	private XMLSignatureService xmlSignatureServiceMock;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		keyStoreMock = spy(new DatasetSignatureFactory().getKeystore());
 		xmlSignatureServiceMock = spy(new XMLSignatureService());
 		verification = new VerifySignatureTallyComponentECH0222Service(resultPublisherServiceMock, electionDataExtractionService, xmlSignatureServiceMock,
@@ -51,6 +53,7 @@ class VerifySignatureTallyComponentECH0222ServiceTest extends TallyVerificationT
 	}
 
 	@Test
+	@DisplayName("valid eCH-0222 signature is successful")
 	void testOK() {
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
 
@@ -58,6 +61,7 @@ class VerifySignatureTallyComponentECH0222ServiceTest extends TallyVerificationT
 	}
 
 	@Test
+	@DisplayName("invalid eCH-0222 XML signature fails")
 	void testNOK() {
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
 		doReturn(false).when(xmlSignatureServiceMock).verifyXMLSignature(any(), any());
@@ -66,6 +70,7 @@ class VerifySignatureTallyComponentECH0222ServiceTest extends TallyVerificationT
 	}
 
 	@Test
+	@DisplayName("wrong verification key fails")
 	void testVerificationKeyNOK() throws KeyStoreException, NoSuchAlgorithmException {
 		final Path deliveryPath = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
 		final Certificate certificateMock = mock(Certificate.class);

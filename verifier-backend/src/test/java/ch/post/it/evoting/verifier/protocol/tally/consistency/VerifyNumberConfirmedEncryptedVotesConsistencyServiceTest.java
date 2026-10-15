@@ -36,6 +36,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyNumberConfirmedEncryptedVotesConsistencyService with")
 class VerifyNumberConfirmedEncryptedVotesConsistencyServiceTest extends TallyVerificationTest {
 
 	@BeforeAll

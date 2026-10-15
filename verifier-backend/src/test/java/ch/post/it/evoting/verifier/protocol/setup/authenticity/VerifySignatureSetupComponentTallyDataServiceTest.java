@@ -64,13 +64,14 @@ import tools.jackson.core.JsonParser;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.deser.DeserializationContextExt;
 
+@DisplayName("VerifySignatureSetupComponentTallyDataService with")
 class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificationTest {
 
 	private Hash hash;
 	private Base64 base64;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		verification = new VerifySignatureSetupComponentTallyDataService(resultPublisherServiceMock, electionDataExtractionService,
 				datasetSignatureVerification);
 
@@ -79,11 +80,13 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 	}
 
 	@Test
+	@DisplayName("dataset path without required files throws UncheckedIOException")
 	void testAbsentFileDoesNotVerify() {
 		assertThrows(Exception.class, () -> verification.verify(Path.of("")));
 	}
 
 	@Test
+	@DisplayName("valid setup component tally data payload signature is successful")
 	void testOK() {
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = electionDataExtractionService.getSetupComponentTallyDataPayloads(
 						datasetPath)
@@ -94,6 +97,7 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 	}
 
 	@Test
+	@DisplayName("invalid setup component tally data payload signature fails")
 	void testNOK() throws SignatureException {
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = electionDataExtractionService.getSetupComponentTallyDataPayloads(
 						datasetPath)

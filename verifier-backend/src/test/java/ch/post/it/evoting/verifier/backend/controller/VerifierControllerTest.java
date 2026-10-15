@@ -20,10 +20,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.verifier.backend.processor.VerifierProcessor;
 
+@DisplayName("VerifierController with")
 class VerifierControllerTest {
 
 	private VerifierController controller;
@@ -36,6 +38,7 @@ class VerifierControllerTest {
 	}
 
 	@Test
+	@DisplayName("setup block querying the processor for the setup verifications gets the verification list")
 	void getVerificationList() {
 		controller.getVerificationList("setup");
 		verify(processorMock, atLeast(1)).getVerifications("setup");

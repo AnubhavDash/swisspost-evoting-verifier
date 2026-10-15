@@ -81,6 +81,10 @@ public class VerificationResult {
 		return errorStack;
 	}
 
+	public boolean isVerified() {
+		return status == Status.OK;
+	}
+
 	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {

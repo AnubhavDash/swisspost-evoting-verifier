@@ -35,6 +35,7 @@ import ch.post.it.evoting.verifier.backend.tools.path.StructureKey;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyTallyCompletenessService with")
 class VerifyTallyCompletenessServiceTest extends TallyVerificationTest {
 
 	@BeforeAll
