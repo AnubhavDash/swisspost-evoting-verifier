@@ -59,13 +59,14 @@ import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
 import tools.jackson.databind.deser.DeserializationContextExt;
 
+@DisplayName("VerifySignatureSetupComponentPublicKeysService with")
 class VerifySignatureSetupComponentPublicKeysServiceTest extends SetupVerificationTest {
 
 	private Hash hash;
 	private Base64 base64;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		verification = new VerifySignatureSetupComponentPublicKeysService(resultPublisherServiceMock, electionDataExtractionService,
 				datasetSignatureVerification);
 
@@ -74,11 +75,13 @@ class VerifySignatureSetupComponentPublicKeysServiceTest extends SetupVerificati
 	}
 
 	@Test
+	@DisplayName("dataset path without required files throws UncheckedIOException")
 	void testAbsentFileDoesNotVerify() {
 		assertThrows(Exception.class, () -> verification.verify(Path.of("")));
 	}
 
 	@Test
+	@DisplayName("valid setup component public keys payload signature is successful")
 	void testOK() {
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = electionDataExtractionService.getSetupComponentPublicKeysPayload(
 				datasetPath);
@@ -87,6 +90,7 @@ class VerifySignatureSetupComponentPublicKeysServiceTest extends SetupVerificati
 	}
 
 	@Test
+	@DisplayName("invalid setup component public keys payload signature fails")
 	void testNOK() throws SignatureException {
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = electionDataExtractionService.getSetupComponentPublicKeysPayload(
 				datasetPath);

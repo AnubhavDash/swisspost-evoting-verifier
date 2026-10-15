@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.Random;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -35,6 +36,7 @@ import ch.post.it.evoting.verifier.backend.tools.path.StructureKey;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationSuite;
 
+@DisplayName("VerifyFileNameNodeIdsConsistencyService with")
 class VerifyFileNameNodeIdsConsistencyServiceTest extends SetupVerificationTest {
 
 	private final Random random = new Random();
@@ -45,6 +47,7 @@ class VerifyFileNameNodeIdsConsistencyServiceTest extends SetupVerificationTest 
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void verifyOk() {
 		final VerificationResult verificationResult = verification.verify(datasetPath);
 
@@ -53,6 +56,7 @@ class VerifyFileNameNodeIdsConsistencyServiceTest extends SetupVerificationTest 
 	}
 
 	@Test
+	@DisplayName("control component public keys payload with node id not matching its file name fails")
 	void verifyNok() {
 		final ImmutableList<Path> regexPaths = pathService.buildFromRootPath(StructureKey.CONTROL_COMPONENT_PUBLIC_KEYS, datasetPath).getRegexPaths();
 		final int regexPathsSize = regexPaths.size();

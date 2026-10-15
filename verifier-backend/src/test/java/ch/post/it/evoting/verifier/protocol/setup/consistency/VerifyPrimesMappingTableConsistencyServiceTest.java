@@ -52,6 +52,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyPrimesMappingTableConsistencyService with")
 class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTest {
 
 	private static VerifyPrimesMappingTableConsistency verifyPrimesMappingTableConsistency;
@@ -78,6 +79,7 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 	}
 
 	@Test
+	@DisplayName("encoded voting options exchanged between actual voting options in one verification card set fails")
 	void verifyNokExchangedActualVotingOptions() {
 		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
@@ -100,6 +102,7 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 	}
 
 	@Test
+	@DisplayName("actual voting option absent from the configuration fails")
 	void verifyNokActualVotingOptionNotInConfig() {
 		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
@@ -119,6 +122,7 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 	}
 
 	@Test
+	@DisplayName("actual voting option mapped to two different encoded voting options fails")
 	void verifyNokActualVotingOptionMapsToTwoDifferentEncodedVotingOptions() {
 		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();

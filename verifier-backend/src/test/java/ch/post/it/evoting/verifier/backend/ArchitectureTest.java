@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.verifier.backend;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -29,6 +32,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+
+import ch.post.it.evoting.verifier.protocol.setup.authenticity.VerifySignatureCantonConfigService;
+import ch.post.it.evoting.verifier.protocol.setup.authenticity.VerifySignatureControlComponentPublicKeysService;
+import ch.post.it.evoting.verifier.protocol.setup.authenticity.VerifySignatureElectionEventContextService;
+import ch.post.it.evoting.verifier.protocol.setup.authenticity.VerifySignatureSetupComponentPublicKeysService;
+import ch.post.it.evoting.verifier.protocol.setup.authenticity.VerifySignatureSetupComponentTallyDataService;
 
 @AnalyzeClasses(packages = "ch.post.it.evoting.verifier")
 class ArchitectureTest {
@@ -98,12 +107,20 @@ class ArchitectureTest {
 	@ArchTest
 	static final ArchRule noDependenciesFromSetupPackage = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.verifier.protocol.setup..")
-			.should().dependOnClassesThat()
+			.should()
+			.dependOnClassesThat()
 			.resideInAnyPackage("ch.post.it.evoting.verifier.protocol.tally..");
 
 	@ArchTest
 	static final ArchRule noDependenciesFromTallyPackage = noClasses().that()
 			.resideInAPackage("ch.post.it.evoting.verifier.protocol.tally..")
-			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.verifier.protocol.setup..");
+			.should()
+			.dependOnClassesThat(resideInAnyPackage("ch.post.it.evoting.verifier.protocol.setup..")
+					// Exception for the VerifyTally verification 07.06 VerifySignatureSetup that re-verifies the authenticity of the context dataset.
+					.and(not(belongToAnyOf(
+							VerifySignatureCantonConfigService.class,
+							VerifySignatureSetupComponentPublicKeysService.class,
+							VerifySignatureControlComponentPublicKeysService.class,
+							VerifySignatureSetupComponentTallyDataService.class,
+							VerifySignatureElectionEventContextService.class))));
 }

@@ -26,6 +26,7 @@ import java.nio.file.Path;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.ech.xmlns.ech_0222._3.Delivery;
@@ -77,6 +78,7 @@ public abstract class TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("verification definition containing the minimum required fields is successful")
 	public void verificationDefinitionTestOK() {
 		assertNotNull(verification);
 

@@ -25,6 +25,7 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Streams;
@@ -37,6 +38,7 @@ import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyConfirmedEncryptedVotesConsistencyService with")
 class VerifyConfirmedEncryptedVotesConsistencyServiceTest extends TallyVerificationTest {
 
 	@BeforeAll
@@ -45,6 +47,7 @@ class VerifyConfirmedEncryptedVotesConsistencyServiceTest extends TallyVerificat
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void testVerifyOk() {
 		final VerificationResult verificationResult = verification.verify(datasetPath);
 
@@ -53,6 +56,7 @@ class VerifyConfirmedEncryptedVotesConsistencyServiceTest extends TallyVerificat
 	}
 
 	@Test
+	@DisplayName("confirmed encrypted vote missing in one control component ballot box fails")
 	void testVerifyNok() {
 		final Stream<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = electionDataExtractionService.getAllControlComponentBallotBoxPayloadsOrderedByNodeId(
 				datasetPath);
@@ -84,6 +88,7 @@ class VerifyConfirmedEncryptedVotesConsistencyServiceTest extends TallyVerificat
 	}
 
 	@Test
+	@DisplayName("confirmed encrypted votes in a different order is successful")
 	void testVerifyOkWithDifferentOrder() {
 		final Stream<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = electionDataExtractionService.getAllControlComponentBallotBoxPayloadsOrderedByNodeId(
 				datasetPath);

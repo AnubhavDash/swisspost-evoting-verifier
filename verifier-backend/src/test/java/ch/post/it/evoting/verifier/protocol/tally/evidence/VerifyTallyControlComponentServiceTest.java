@@ -22,6 +22,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -50,6 +51,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
 @ExtendWith({ SystemStubsExtension.class })
+@DisplayName("VerifyTallyControlComponentService with")
 class VerifyTallyControlComponentServiceTest extends TallyVerificationTest {
 
 	private static final PrimesMappingTableAlgorithms PRIMES_MAPPING_TABLE_ALGORITHMS = new PrimesMappingTableAlgorithms();
@@ -86,6 +88,7 @@ class VerifyTallyControlComponentServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void verifyOk() {
 		final VerificationResult result = verification.verify(datasetPath);
 
@@ -94,6 +97,7 @@ class VerifyTallyControlComponentServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("decryption proof verification returning false fails")
 	void verifyTallyControlComponentBallotBoxVerifyDecryptionNok() {
 		final Mixnet mixnet = MixnetFactory.createMixnet();
 		final ZeroKnowledgeProof zeroKnowledgeProofMock = mock(ZeroKnowledgeProof.class);
@@ -114,6 +118,7 @@ class VerifyTallyControlComponentServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("process plaintexts verification returning false fails")
 	void verifyTallyControlComponentBallotBoxVerifyProcessPlaintextsNok() {
 		final Mixnet mixnet = MixnetFactory.createMixnet();
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
@@ -133,6 +138,7 @@ class VerifyTallyControlComponentServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("eCH-0222 verification returning false fails")
 	void verifyECH0222Nok() {
 		final VerifyECH0222 algorithmMock = mock(VerifyECH0222.class);
 		when(algorithmMock.verifyECH0222(any())).thenReturn(false);

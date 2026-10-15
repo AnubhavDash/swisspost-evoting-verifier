@@ -48,7 +48,7 @@ public class VerifySignatureCantonConfigService extends AbstractVerificationServ
 	private final XMLSignatureService xmlSignatureService;
 	private final KeyStore keyStore;
 
-	protected VerifySignatureCantonConfigService(
+	public VerifySignatureCantonConfigService(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final XMLSignatureService xmlSignatureService,
