@@ -23,4 +23,9 @@ public class DatasetExtractionException extends Exception {
 	public DatasetExtractionException(final String message) {
 		super(message);
 	}
+
+	public DatasetExtractionException(final String message, final Throwable throwable) {
+		super(message, throwable);
+	}
+
 }

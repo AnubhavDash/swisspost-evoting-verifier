@@ -15,7 +15,21 @@
  */
 package ch.post.it.evoting.verifier.backend.tools.path;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.nio.file.Path;
 
-public record StructureNode(PathType type, Path parentPath, String qualifier, boolean dynamicAncestor) {
+public record StructureNode(PathType type, Path parentPath, String qualifier, int count, boolean dynamicAncestor) {
+
+	public StructureNode {
+		checkNotNull(type);
+		checkNotNull(parentPath);
+		checkNotNull(qualifier);
+		checkArgument(!qualifier.isBlank(), "The structure node qualifier must not be blank. [structureNode: %s]", qualifier);
+
+		if (PathType.FILE.equals(type)) {
+			checkArgument(count > 0, "The count must be greater than 0 for structure nodes of type FILE. [structureNode: %s]", qualifier);
+		}
+	}
 }
