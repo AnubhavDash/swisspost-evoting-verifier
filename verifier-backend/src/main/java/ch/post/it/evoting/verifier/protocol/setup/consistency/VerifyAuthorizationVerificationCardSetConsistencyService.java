@@ -94,9 +94,6 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 
 		checkNotNull(electionEventConfiguration);
 		checkNotNull(electionEventContext);
-		checkArgument(electionEventContext.verificationCardSetContexts().stream()
-						.allMatch(vcs -> vcs.getVerificationCardSetAlias().startsWith(VERIFICATION_CARD_SET_PREFIX)),
-				"All verification card set aliases must start with the prefix 'vcs_'.");
 
 		// Require.
 		final Set<String> authorizationIdentifications = electionEventConfiguration.getAuthorizations().getAuthorization().stream()

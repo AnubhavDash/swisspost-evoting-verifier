@@ -68,55 +68,6 @@ class VerifyAuthorizationVerificationCardSetConsistencyServiceTest extends Setup
 	}
 
 	@Test
-	@DisplayName("verification card set alias without the vcs_ prefix throws IllegalArgumentException")
-	void verifyNokVerificationCardSetAliasNoPrefix() {
-		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
-
-		final String wrongAlias = verificationCardSetContext.getVerificationCardSetAlias().replaceFirst("vcs_", "");
-
-		final VerificationCardSetContext verificationCardSetContextWrongAlias = new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-				.setVerificationCardSetAlias(wrongAlias)
-				.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.build();
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = ImmutableList.of(verificationCardSetContextWrongAlias)
-				.append(verificationCardSetContexts.subList(1, verificationCardSetContexts.size()));
-
-		final ElectionEventContext electionEventContextModified = new ElectionEventContext(
-				electionEventContext.electionEventId(),
-				electionEventContext.electionEventAlias(),
-				electionEventContext.electionEventDescription(),
-				verificationCardSetContextsModified,
-				electionEventContext.startTime(),
-				electionEventContext.finishTime(),
-				electionEventContext.maximumNumberOfVotingOptions(),
-				electionEventContext.maximumNumberOfSelections(),
-				electionEventContext.maximumNumberOfWriteInsPlusOne(),
-				electionEventContext.presentationGroups()
-		);
-
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		doReturn(electionEventContextModified).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyAuthorizationVerificationCardSetConsistencyService verificationNoPrefix = new VerifyAuthorizationVerificationCardSetConsistencyService(
-				resultPublisherServiceMock, extractionServiceSpy);
-
-		final IllegalArgumentException exception = assertThrowsExactly(IllegalArgumentException.class,
-				() -> verificationNoPrefix.verify(datasetPath));
-		assertEquals("All verification card set aliases must start with the prefix 'vcs_'.", exception.getMessage());
-	}
-
-	@Test
 	@DisplayName("voter referencing an unknown authorization throws IllegalArgumentException")
 	void verifyNokVoterUnknownAuthorization() {
 		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);

@@ -9,6 +9,7 @@ Release 1.7.2 is a minor maintenance release containing the following changes:
 * Strengthened input validation by requiring tally datasets to contain exactly one eCH-0222 file.
 * Fixed an issue with digest value confusion that could cause the verifier to accept a modified eCH-0222 file.
 * Replaced VerifyTotalVotersConsistency with VerifyAuthorizationVerificationCardSetConsistency (feedback from Thomas Haines).
+* Strengthened VerifyTallyControlComponent by relying on the election event context payload to create Map_decodedVotes and Map_writeIns.
 * Improved configuration XML identifier validation and validation-state handling.
 * Ensured verification results are reset when loading a new context dataset, so the displayed verification status reflects the current dataset.
 * Improved cryptographic performance with group-value caching and fixed-base exponentiation tables.
