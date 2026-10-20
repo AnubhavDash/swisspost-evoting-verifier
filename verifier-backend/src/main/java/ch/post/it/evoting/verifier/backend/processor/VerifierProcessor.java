@@ -16,6 +16,7 @@
 package ch.post.it.evoting.verifier.backend.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -180,6 +181,7 @@ public class VerifierProcessor {
 	private void setDatasetContext(final String filename, final Path filePath) throws DatasetExtractionException {
 		checkNotNull(filename);
 		checkNotNull(filePath);
+		validateCiphertextSize(filePath);
 
 		if (this.contextDataset != null) {
 			datasetService.clean(contextDataset, false);
@@ -299,6 +301,7 @@ public class VerifierProcessor {
 		checkNotNull(filename);
 		checkNotNull(filePath);
 		checkNotNull(datasetConfigurationContext, "A context dataset must be uploaded first.");
+		validateCiphertextSize(filePath);
 
 		if (tallyDataset != null) {
 			datasetService.clean(tallyDataset, true);
