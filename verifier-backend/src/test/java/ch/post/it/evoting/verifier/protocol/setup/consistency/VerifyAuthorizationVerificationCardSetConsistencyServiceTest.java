@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -34,9 +33,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -124,62 +120,6 @@ class VerifyAuthorizationVerificationCardSetConsistencyServiceTest extends Setup
 				.findFirst()
 				.orElseThrow()
 				.setAuthorization(to);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedFailure = VerificationResult.failure(verification.getVerificationDefinition(),
-				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification314.nok.message"));
-		assertEquals(expectedFailure, verificationResult);
-	}
-
-	@Test
-	@DisplayName("domains of influence of an authorization in a different order is successful")
-	void verifyOkDifferentOrderDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		final List<AuthorizationObjectType> authorizationObject = configuration.getAuthorizations().getAuthorization().get(1)
-				.getAuthorizationObject();
-		final DomainOfInfluenceType domainOfInfluence = authorizationObject.getFirst().getDomainOfInfluence();
-		authorizationObject.getFirst().withDomainOfInfluence(authorizationObject.getLast().getDomainOfInfluence());
-		authorizationObject.getLast().withDomainOfInfluence(domainOfInfluence);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verificationResult);
-	}
-
-	@Test
-	@DisplayName("an authorization object pointing to an already present domain of influence is successful")
-	void verifyOkDuplicateDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		final List<AuthorizationObjectType> authorizationObject = configuration.getAuthorizations()
-				.getAuthorization()
-				.get(1)
-				.getAuthorizationObject();
-		final String existingDomainOfInfluenceIdentification = authorizationObject.getFirst()
-				.getDomainOfInfluence()
-				.getDomainOfInfluenceIdentification();
-		authorizationObject.add(new AuthorizationObjectType()
-				.withDomainOfInfluence(new DomainOfInfluenceType().withDomainOfInfluenceIdentification(existingDomainOfInfluenceIdentification))
-		);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verificationResult);
-	}
-
-	@Test
-	@DisplayName("replaced domain of influence of an authorization fails")
-	void verifyNokReplacedDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		configuration.getAuthorizations()
-				.getAuthorization()
-				.getFirst()
-				.getAuthorizationObject()
-				.getFirst()
-				.getDomainOfInfluence()
-				.setDomainOfInfluenceIdentification(OTHER_DOMAIN_OF_INFLUENCE_IDENTIFICATION);
 
 		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
 

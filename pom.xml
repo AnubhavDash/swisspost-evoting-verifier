@@ -41,7 +41,7 @@
 		<bouncycastle.version>1.86</bouncycastle.version>
 		<commons-codec.version>1.23.0</commons-codec.version>
 		<crypto-primitives-version>1.6.2.0-RC2</crypto-primitives-version>
-		<e-voting-libraries.version>1.6.1.2-b11</e-voting-libraries.version>
+		<e-voting-libraries.version>1.6.1.2-b12</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.6.4</exec-maven-plugin.version>
 		<guava.version>33.7.2-jre</guava.version>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
