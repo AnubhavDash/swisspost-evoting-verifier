@@ -11,6 +11,7 @@ Release 1.7.2 is a minor maintenance release containing the following changes:
 * Replaced VerifyTotalVotersConsistency with VerifyAuthorizationVerificationCardSetConsistency (feedback from Thomas Haines and Olivier Pereira).
 * Strengthened VerifyTallyControlComponent by relying on the election event context payload to create Map_decodedVotes and Map_writeIns.
 * Strengthened VerifyVerificationCardIdsConsistency by checking that verification card IDs are unique across all verification card sets (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Extended VerifyPrimesMappingTableConsistency with bijection requirement, removed semantic information normalization and strengthened consistency checks.
 * Improved configuration XML identifier validation and validation-state handling.
 * Ensured verification results are reset when loading a new context dataset, so the displayed verification status reflects the current dataset.
 * Improved cryptographic performance with group-value caching and fixed-base exponentiation tables.
