@@ -166,7 +166,6 @@ class VerifyVerificationCardIdsConsistencyServiceTest extends TallyVerificationT
 										setupComponentTallyDataPayloads.getFirst().getElectionEventId(),
 										setupComponentTallyDataPayloads.getFirst().getVerificationCardSetId(),
 										setupComponentTallyDataPayloads.getFirst().getVerificationCardIds().subList(0, 1),
-										setupComponentTallyDataPayloads.getFirst().getBallotBoxDefaultTitle(),
 										setupComponentTallyDataPayloads.getFirst().getVerificationCardPublicKeys().subVector(0, 1)
 								)
 						)),
@@ -177,7 +176,6 @@ class VerifyVerificationCardIdsConsistencyServiceTest extends TallyVerificationT
 										setupComponentTallyDataPayloads.getFirst().getElectionEventId(),
 										uuidGenerator.generate(),
 										setupComponentTallyDataPayloads.getFirst().getVerificationCardIds(),
-										setupComponentTallyDataPayloads.getFirst().getBallotBoxDefaultTitle(),
 										setupComponentTallyDataPayloads.getFirst().getVerificationCardPublicKeys()
 								)
 						)));

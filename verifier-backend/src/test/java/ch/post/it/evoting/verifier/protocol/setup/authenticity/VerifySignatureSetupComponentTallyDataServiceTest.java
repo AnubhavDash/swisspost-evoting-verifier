@@ -149,8 +149,6 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 				.map(HashableString::from)
 				.collect(toHashableList());
 
-		final HashableString ballotBoxDefaultTitle = HashableString.from(setupComponentTallyDataPayload.getBallotBoxDefaultTitle());
-
 		final HashableList K = setupComponentTallyDataPayload.getVerificationCardPublicKeys().stream()
 				.map(votes -> votes.stream()
 						.map(GqElement::getValue)
@@ -158,7 +156,7 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 						.collect(toHashableList()))
 				.collect(toHashableList());
 
-		final HashableList h = HashableList.of(p_q_g, ee, vcs, vc, ballotBoxDefaultTitle, K);
+		final HashableList h = HashableList.of(p_q_g, ee, vcs, vc, K);
 
 		return base64.base64Encode(hash.recursiveHash(h));
 	}
@@ -183,7 +181,6 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 				final ImmutableList<String> verificationCardIds = ImmutableList.from(deserializationContext
 						.readValue(input.getJsonData("verificationCardIds").jsonNode().traverse(parser.objectReadContext()), new TypeReference<>() {
 						}));
-				final String ballotBoxDefaultTitle = input.getJsonData("ballotBoxDefaultTitle").jsonNode().asString();
 				final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = Arrays.stream(deserializationContext
 								.setAttribute("group", encryptionGroup)
 								.readTreeAsValue(input.getJsonData("verificationCardPublicKeys").jsonNode(), GqElement[][].class))
@@ -191,7 +188,7 @@ class VerifySignatureSetupComponentTallyDataServiceTest extends SetupVerificatio
 						.map(ElGamalMultiRecipientPublicKey::new)
 						.collect(toGroupVector());
 				final SetupComponentTallyDataPayload electionEventContextPayload = new SetupComponentTallyDataPayload(encryptionGroup,
-						electionEventId, verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle, verificationCardPublicKeys);
+						electionEventId, verificationCardSetId, verificationCardIds, verificationCardPublicKeys);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();

@@ -54,7 +54,6 @@ import com.google.common.collect.MoreCollectors;
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.ech.xmlns.ech_0222._3.ReportingBodyType;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
@@ -100,15 +99,11 @@ class VerifyECH0222Test {
 		return electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
 				.map(verificationCardSetContext -> {
 					final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
-					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-
-					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = electionDataExtractionService.getSetupComponentTallyDataPayload(
-							datasetPath, verificationCardSetId);
-					final String ballotBoxDefaultTitle = setupComponentTallyDataPayload.getBallotBoxDefaultTitle();
 
 					final AuthorizationType authorization = cantonConfig.getAuthorizations()
 							.getAuthorization().stream()
-							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDefaultTitle))
+							.filter(authorizationType -> authorizationType.getAuthorizationIdentification()
+									.equals(verificationCardSetContext.getAuthorizationIdentification()))
 							.collect(MoreCollectors.onlyElement());
 
 					final TallyComponentVotesPayload tallyComponentVotesPayload = electionDataExtractionService.getTallyComponentVotesPayload(
@@ -117,6 +112,74 @@ class VerifyECH0222Test {
 					return new TallyComponentVotesTuple(authorization, tallyComponentVotesPayload);
 				})
 				.collect(toImmutableMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::payload));
+	}
+
+	private static Delivery deliveryWithRawDataDeliveryDigestCopiedToHeader(final DeliveryHeaderDigestLocation location)
+			throws ParserConfigurationException, SAXException, IOException, TransformerException {
+		final Path ech0222Path = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
+		final Document document = parseXml(ech0222Path);
+		final Element rawDataDelivery = childElement(document.getDocumentElement(), ECH_0222_NAMESPACE_URI, "rawDataDelivery");
+		final String rawDataDeliveryDigest = rawDataDelivery.getElementsByTagNameNS(XMLSignature.XMLNS, "DigestValue").item(0).getTextContent();
+		location.copyDigestToHeader(childElement(document.getDocumentElement(), ECH_0222_NAMESPACE_URI, "deliveryHeader"), rawDataDeliveryDigest);
+		return ech0222XmlFileRepository.read(new ByteArrayInputStream(serializeXml(document)), TALLY_COMPONENT_ECH_0222, Delivery.class);
+	}
+
+	private static Document parseXml(final Path path) throws ParserConfigurationException, SAXException, IOException {
+		final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+		documentBuilderFactory.setNamespaceAware(true);
+		documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		return documentBuilderFactory.newDocumentBuilder().parse(path.toFile());
+	}
+
+	private static byte[] serializeXml(final Document document) throws TransformerException {
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		TransformerFactory.newInstance().newTransformer().transform(new DOMSource(document), new StreamResult(outputStream));
+		return outputStream.toByteArray();
+	}
+
+	private static Element digestValueContainer(final Element deliveryHeader, final String containerQualifiedName, final String digest) {
+		final Document document = deliveryHeader.getOwnerDocument();
+		final Element container = document.createElementNS(ECH_0058_NAMESPACE_URI, containerQualifiedName);
+		final Element digestValue = document.createElementNS(XMLSignature.XMLNS, "ds:DigestValue");
+		digestValue.setTextContent(digest);
+		container.appendChild(digestValue);
+		return container;
+	}
+
+	private static Element childElement(final Element parent, final String namespaceUri, final String localName) {
+		final NodeList children = parent.getChildNodes();
+		return IntStream.range(0, children.getLength())
+				.mapToObj(children::item)
+				.filter(Element.class::isInstance)
+				.map(Element.class::cast)
+				.filter(element -> namespaceUri.equals(element.getNamespaceURI()) && localName.equals(element.getLocalName()))
+				.collect(MoreCollectors.onlyElement());
+	}
+
+	private static boolean deliveryHeaderContainsDigestValue(final Delivery delivery) {
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		ech0222XmlFileRepository.write(outputStream, delivery, TALLY_COMPONENT_ECH_0222);
+		final String xml = outputStream.toString(StandardCharsets.UTF_8);
+		final int rawDataDeliveryStart = xml.indexOf("rawDataDelivery");
+		return rawDataDeliveryStart > 0 && xml.substring(0, rawDataDeliveryStart).contains("DigestValue");
+	}
+
+	private enum DeliveryHeaderDigestLocation {
+		ATTACHMENT {
+			@Override
+			void copyDigestToHeader(final Element deliveryHeader, final String digest) {
+				final Element attachment = digestValueContainer(deliveryHeader, "eCH-0058:attachment", digest);
+				deliveryHeader.insertBefore(attachment, childElement(deliveryHeader, ECH_0058_NAMESPACE_URI, "testDeliveryFlag"));
+			}
+		},
+		EXTENSION {
+			@Override
+			void copyDigestToHeader(final Element deliveryHeader, final String digest) {
+				deliveryHeader.appendChild(digestValueContainer(deliveryHeader, "eCH-0058:extension", digest));
+			}
+		};
+
+		abstract void copyDigestToHeader(Element deliveryHeader, String digest);
 	}
 
 	@Nested
@@ -184,73 +247,5 @@ class VerifyECH0222Test {
 
 			assertFalse(verifyECH0222.verifyECH0222(input));
 		}
-	}
-
-	private enum DeliveryHeaderDigestLocation {
-		ATTACHMENT {
-			@Override
-			void copyDigestToHeader(final Element deliveryHeader, final String digest) {
-				final Element attachment = digestValueContainer(deliveryHeader, "eCH-0058:attachment", digest);
-				deliveryHeader.insertBefore(attachment, childElement(deliveryHeader, ECH_0058_NAMESPACE_URI, "testDeliveryFlag"));
-			}
-		},
-		EXTENSION {
-			@Override
-			void copyDigestToHeader(final Element deliveryHeader, final String digest) {
-				deliveryHeader.appendChild(digestValueContainer(deliveryHeader, "eCH-0058:extension", digest));
-			}
-		};
-
-		abstract void copyDigestToHeader(Element deliveryHeader, String digest);
-	}
-
-	private static Delivery deliveryWithRawDataDeliveryDigestCopiedToHeader(final DeliveryHeaderDigestLocation location)
-			throws ParserConfigurationException, SAXException, IOException, TransformerException {
-		final Path ech0222Path = electionDataExtractionService.getTallyComponentEch0222Path(datasetPath);
-		final Document document = parseXml(ech0222Path);
-		final Element rawDataDelivery = childElement(document.getDocumentElement(), ECH_0222_NAMESPACE_URI, "rawDataDelivery");
-		final String rawDataDeliveryDigest = rawDataDelivery.getElementsByTagNameNS(XMLSignature.XMLNS, "DigestValue").item(0).getTextContent();
-		location.copyDigestToHeader(childElement(document.getDocumentElement(), ECH_0222_NAMESPACE_URI, "deliveryHeader"), rawDataDeliveryDigest);
-		return ech0222XmlFileRepository.read(new ByteArrayInputStream(serializeXml(document)), TALLY_COMPONENT_ECH_0222, Delivery.class);
-	}
-
-	private static Document parseXml(final Path path) throws ParserConfigurationException, SAXException, IOException {
-		final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-		documentBuilderFactory.setNamespaceAware(true);
-		documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-		return documentBuilderFactory.newDocumentBuilder().parse(path.toFile());
-	}
-
-	private static byte[] serializeXml(final Document document) throws TransformerException {
-		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		TransformerFactory.newInstance().newTransformer().transform(new DOMSource(document), new StreamResult(outputStream));
-		return outputStream.toByteArray();
-	}
-
-	private static Element digestValueContainer(final Element deliveryHeader, final String containerQualifiedName, final String digest) {
-		final Document document = deliveryHeader.getOwnerDocument();
-		final Element container = document.createElementNS(ECH_0058_NAMESPACE_URI, containerQualifiedName);
-		final Element digestValue = document.createElementNS(XMLSignature.XMLNS, "ds:DigestValue");
-		digestValue.setTextContent(digest);
-		container.appendChild(digestValue);
-		return container;
-	}
-
-	private static Element childElement(final Element parent, final String namespaceUri, final String localName) {
-		final NodeList children = parent.getChildNodes();
-		return IntStream.range(0, children.getLength())
-				.mapToObj(children::item)
-				.filter(Element.class::isInstance)
-				.map(Element.class::cast)
-				.filter(element -> namespaceUri.equals(element.getNamespaceURI()) && localName.equals(element.getLocalName()))
-				.collect(MoreCollectors.onlyElement());
-	}
-
-	private static boolean deliveryHeaderContainsDigestValue(final Delivery delivery) {
-		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		ech0222XmlFileRepository.write(outputStream, delivery, TALLY_COMPONENT_ECH_0222);
-		final String xml = outputStream.toString(StandardCharsets.UTF_8);
-		final int rawDataDeliveryStart = xml.indexOf("rawDataDelivery");
-		return rawDataDeliveryStart > 0 && xml.substring(0, rawDataDeliveryStart).contains("DigestValue");
 	}
 }

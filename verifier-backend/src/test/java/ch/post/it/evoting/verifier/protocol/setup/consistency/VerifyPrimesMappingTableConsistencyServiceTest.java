@@ -42,9 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
 import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
@@ -61,7 +59,8 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 	static void setupAll() {
 		verifyPrimesMappingTableConsistency = spy(VerifyPrimesMappingTableConsistency.class);
 
-		verification = new VerifyPrimesMappingTableConsistencyService(electionDataExtractionService, verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
+		verification = new VerifyPrimesMappingTableConsistencyService(electionDataExtractionService, verifyPrimesMappingTableConsistency,
+				resultPublisherServiceMock);
 	}
 
 	@BeforeEach
@@ -88,17 +87,13 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 						verificationCardSetContextWithPermutation)
 				.append(verificationCardSetContexts.subList(1, verificationCardSetContexts.size()));
 
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
 
-		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
-		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = new VerifyPrimesMappingTableConsistencyService(extractionServiceSpy,
-				verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
 		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
 				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
-		assertEquals(expectedResult, verifyPrimesMappingTableConsistencyService.verify(datasetPath));
+		assertEquals(expectedResult, verificationResult);
 	}
 
 	@Test
@@ -108,17 +103,13 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = addNewActualVotingOption(verificationCardSetContexts);
 
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
 
-		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
-		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = new VerifyPrimesMappingTableConsistencyService(extractionServiceSpy,
-				verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
 		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
 				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
-		assertEquals(expectedResult, verifyPrimesMappingTableConsistencyService.verify(datasetPath));
+		assertEquals(expectedResult, verificationResult);
 	}
 
 	@Test
@@ -130,83 +121,85 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = mapToTwoDifferentEncodedVotingOptions(
 				electionEventContextPayload.getSmallPrimes(), verificationCardSetContexts);
 
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
 
-		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
-		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = new VerifyPrimesMappingTableConsistencyService(extractionServiceSpy,
-				verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
 		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
 				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
-		assertEquals(expectedResult, verifyPrimesMappingTableConsistencyService.verify(datasetPath));
+		assertEquals(expectedResult, verificationResult);
 	}
 
 	@Test
-	@DisplayName("differing abstention presentation group position across verification card sets is still consistent")
-	void verifyOkAbstentionPresentationGroupPositionDiffers() {
-		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
+	@DisplayName("encoded voting option mapped to two different actual voting options fails")
+	void verifyNokEncodedVotingOptionMapsToTwoDifferentActualVotingOptions() {
+		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = shiftAbstentionPresentationGroupPositions(
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = mapToTwoDifferentActualVotingOptions(
 				verificationCardSetContexts);
 
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
 
-		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
-		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = new VerifyPrimesMappingTableConsistencyService(extractionServiceSpy,
-				verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verifyPrimesMappingTableConsistencyService.verify(datasetPath));
+		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
+				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
+		assertEquals(expectedResult, verificationResult);
 	}
 
-	/**
-	 * Shifts, in every PrimesMappingTable, the presentation group position embedded in the semantic information of every abstention position
-	 * entry by a fixed offset, simulating the fact that the presentation group position is relative to the domains of influence of the
-	 * verification card set and can therefore legitimately differ from the position the configuration would compute in another scope.
-	 */
-	private ImmutableList<VerificationCardSetContext> shiftAbstentionPresentationGroupPositions(
-			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
-		return verificationCardSetContexts.stream()
+	@Test
+	@DisplayName("same pTable for different domains of influence fails")
+	void verifyNokSamePTableForDifferentDomainsOfInfluence() {
+		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final PrimesMappingTable primesMappingTable = verificationCardSetContexts.getFirst().getPrimesMappingTable();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = verificationCardSetContexts.stream()
+				.map(verificationCardSetContext -> buildWithPrimesMappingTable(verificationCardSetContext, primesMappingTable))
+				.collect(toImmutableList());
+
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
+
+		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
+				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
+		assertEquals(expectedResult, verificationResult);
+	}
+
+	@Test
+	@DisplayName("swapped pTable between two verification card sets with different domains on influence fails")
+	void verifyNokSwappedPTableBetweenTwoVerificationCardSets() {
+		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final VerificationCardSetContext firstVerificationCardSetContext = verificationCardSetContexts.getFirst();
+		final VerificationCardSetContext otherVerificationCardSetContext = verificationCardSetContexts.stream()
+				.filter(verificationCardSetContext -> !verificationCardSetContext.getElectoralModelContext().domainsOfInfluence()
+						.equals(firstVerificationCardSetContext.getElectoralModelContext().domainsOfInfluence()))
+				.findFirst()
+				.orElseGet(verificationCardSetContexts::getLast);
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
-					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = verificationCardSetContext.getPrimesMappingTable().pTable();
-
-					final ImmutableList<PrimesMappingTableEntry> pTableModified = pTable.stream()
-							.map(entry -> {
-								final SemanticInformation semanticInformation = entry.semanticInformation();
-								if (!semanticInformation.startsWith(VotingOptionType.ABSTENTION)) {
-									return entry;
-								}
-
-								final String[] information = semanticInformation.value().split("\\|", -1);
-								final int abstentionPosition = Integer.parseInt(information[2].split("-")[1]);
-								final int shiftedPresentationGroupPosition = semanticInformation.getPresentationGroupPositionNumber() + 100;
-								final SemanticInformation shiftedSemanticInformation = SemanticInformation.getAbstentionPositionSemanticInformation(
-										shiftedPresentationGroupPosition, abstentionPosition);
-
-								return new PrimesMappingTableEntry(entry.actualVotingOption(), entry.encodedVotingOption(),
-										shiftedSemanticInformation, entry.correctnessInformation());
-							})
-							.collect(toImmutableList());
-
-					return new VerificationCardSetContext.Builder()
-							.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-							.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
-							.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-							.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-							.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-							.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-							.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-							.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-							.setGracePeriod(verificationCardSetContext.getGracePeriod())
-							.setPrimesMappingTable(PrimesMappingTable.from(pTableModified))
-							.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-							.build();
+					if (verificationCardSetContext.getVerificationCardSetId().equals(firstVerificationCardSetContext.getVerificationCardSetId())) {
+						return buildWithPrimesMappingTable(verificationCardSetContext, otherVerificationCardSetContext.getPrimesMappingTable());
+					} else if (verificationCardSetContext.getVerificationCardSetId()
+							.equals(otherVerificationCardSetContext.getVerificationCardSetId())) {
+						return buildWithPrimesMappingTable(verificationCardSetContext, firstVerificationCardSetContext.getPrimesMappingTable());
+					} else {
+						return verificationCardSetContext;
+					}
 				})
 				.collect(toImmutableList());
+
+		final VerifyPrimesMappingTableConsistencyService verifyPrimesMappingTableConsistencyService = getVerifyPrimesMappingTableConsistencyService(
+				electionEventContext, verificationCardSetContextsModified);
+		final VerificationResult verificationResult = verifyPrimesMappingTableConsistencyService.verify(datasetPath);
+
+		final VerificationResult expectedResult = VerificationResult.failure(verification.getVerificationDefinition(),
+				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification313.nok.message"));
+		assertEquals(expectedResult, verificationResult);
 	}
 
 	private VerificationCardSetContext permuteActualVotingOptions(final VerificationCardSetContext verificationCardSetContext) {
@@ -236,19 +229,7 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 		}
 		final PrimesMappingTable permutedPrimesMappingTable = PrimesMappingTable.from(ImmutableList.from(permutedPTableList));
 
-		return new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-				.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
-				.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(permutedPrimesMappingTable)
-				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-				.build();
+		return buildWithPrimesMappingTable(verificationCardSetContext, permutedPrimesMappingTable);
 	}
 
 	private ImmutableList<VerificationCardSetContext> addNewActualVotingOption(
@@ -271,19 +252,7 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 								.append(toModify.get(false));
 						final PrimesMappingTable notInConfigPrimesMappingTable = PrimesMappingTable.from(pTableWithNewEntry);
 
-						return new VerificationCardSetContext.Builder()
-								.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-								.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
-								.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-								.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-								.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-								.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-								.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-								.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-								.setGracePeriod(verificationCardSetContext.getGracePeriod())
-								.setPrimesMappingTable(notInConfigPrimesMappingTable)
-								.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-								.build();
+						return buildWithPrimesMappingTable(verificationCardSetContext, notInConfigPrimesMappingTable);
 					}
 					return verificationCardSetContext;
 				}).collect(toImmutableList());
@@ -311,20 +280,66 @@ class VerifyPrimesMappingTableConsistencyServiceTest extends SetupVerificationTe
 
 		return IntStream.range(0, verificationCardSetContexts.size())
 				.mapToObj(i -> (i == chosenVerificationCardSetContextIndex)
-						? new VerificationCardSetContext.Builder()
-						.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-						.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
-						.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-						.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-						.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-						.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-						.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-						.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-						.setGracePeriod(verificationCardSetContext.getGracePeriod())
-						.setPrimesMappingTable(PrimesMappingTable.from(pTableModified))
-						.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-						.build()
+						? buildWithPrimesMappingTable(verificationCardSetContext, PrimesMappingTable.from(pTableModified))
 						: verificationCardSetContexts.get(i))
 				.collect(toImmutableList());
+	}
+
+	private ImmutableList<VerificationCardSetContext> mapToTwoDifferentActualVotingOptions(
+			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts) {
+		// Choose a new prime that's not in any pTable
+		final ActualVotingOption actualVotingOptionNotInPTables = new ActualVotingOption("actualVO|notInPTables");
+
+		// Choose any pTable to modify
+		final int chosenVerificationCardSetContextIndex = 0;
+		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(chosenVerificationCardSetContextIndex);
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = verificationCardSetContext.getPrimesMappingTable().pTable();
+
+		// Choose a voting option that does not represent a blank voting option
+		final int chosenPTableIndex = 2;
+		final PrimesMappingTableEntry pTableEntry = pTable.get(chosenPTableIndex);
+		final ImmutableList<PrimesMappingTableEntry> pTableModified = IntStream.range(0, pTable.size())
+				.mapToObj(i -> (i == chosenPTableIndex)
+						?
+						new PrimesMappingTableEntry(actualVotingOptionNotInPTables, pTableEntry.encodedVotingOption(),
+								pTableEntry.semanticInformation(),
+								pTableEntry.correctnessInformation())
+						:
+						pTable.get(i)
+				).collect(toImmutableList());
+
+		return IntStream.range(0, verificationCardSetContexts.size())
+				.mapToObj(i -> (i == chosenVerificationCardSetContextIndex)
+						? buildWithPrimesMappingTable(verificationCardSetContext, PrimesMappingTable.from(pTableModified))
+						: verificationCardSetContexts.get(i))
+				.collect(toImmutableList());
+	}
+
+	private VerificationCardSetContext buildWithPrimesMappingTable(final VerificationCardSetContext verificationCardSetContext,
+			final PrimesMappingTable primesMappingTable) {
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
+				.setVerificationCardSetAlias(verificationCardSetContext.getVerificationCardSetAlias())
+				.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
+				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
+				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
+				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
+				.setGracePeriod(verificationCardSetContext.getGracePeriod())
+				.setPrimesMappingTable(primesMappingTable)
+				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
+				.build();
+	}
+
+	private VerifyPrimesMappingTableConsistencyService getVerifyPrimesMappingTableConsistencyService(final ElectionEventContext electionEventContext,
+			final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified) {
+		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
+		final ElectionEventContext electionEventContextSpy = spy(electionEventContext);
+
+		doReturn(verificationCardSetContextsModified).when(electionEventContextSpy).verificationCardSetContexts();
+		doReturn(electionEventContextSpy).when(extractionServiceSpy).getElectionEventContext(datasetPath);
+
+		return new VerifyPrimesMappingTableConsistencyService(extractionServiceSpy, verifyPrimesMappingTableConsistency, resultPublisherServiceMock);
 	}
 }
