@@ -7,27 +7,32 @@
 			{
 				"key": "CONTEXT_MANIFEST",
 				"type": "FILE",
-				"name": "manifest\\.json"
+				"name": "manifest\\.json",
+				"count": 1
 			},
 			{
 				"key": "CONFIGURATION_ANONYMIZED",
 				"type": "FILE",
-				"name": "configuration-anonymized\\.xml"
+				"name": "configuration-anonymized\\.xml",
+				"count": 1
 			},
 			{
 				"key": "ELECTION_EVENT_CONTEXT",
 				"type": "FILE",
-				"name": "electionEventContextPayload\\.json"
+				"name": "electionEventContextPayload\\.json",
+				"count": 1
 			},
 			{
 				"key": "SETUP_COMPONENT_PUBLIC_KEYS",
 				"type": "FILE",
-				"name": "setupComponentPublicKeysPayload\\.json"
+				"name": "setupComponentPublicKeysPayload\\.json",
+				"count": 1
 			},
 			{
 				"key": "CONTROL_COMPONENT_PUBLIC_KEYS",
 				"type": "FILE",
-				"name": "controlComponentPublicKeysPayload\\.([1-4])\\.json"
+				"name": "controlComponentPublicKeysPayload\\.([1-4])\\.json",
+				"count": 4
 			},
 			{
 				"key": "CONTEXT_VERIFICATION_CARD_SETS_DIR",
@@ -42,7 +47,8 @@
 							{
 								"key": "SETUP_COMPONENT_TALLY_DATA",
 								"type": "FILE",
-								"name": "setupComponentTallyDataPayload\\.json"
+								"name": "setupComponentTallyDataPayload\\.json",
+								"count": 1
 							}
 						]
 					}
@@ -58,12 +64,14 @@
 			{
 				"key": "TALLY_MANIFEST",
 				"type": "FILE",
-				"name": "manifest\\.json"
+				"name": "manifest\\.json",
+				"count": 1
 			},
 			{
 				"key": "TALLY_COMPONENT_ECH0222",
 				"type": "FILE",
-				"name": "eCH-0222_v[0-9]+-[0-9]+_[^\\x2F\\\\]+\\.xml"
+				"name": "eCH-0222_v[0-9]+-[0-9]+_[^\\x2F\\\\]+\\.xml",
+				"count": 1
 			},
 			{
 				"key": "BALLOT_BOXES_DIR",
@@ -78,22 +86,26 @@
 							{
 								"key": "CONTROL_COMPONENT_BALLOT_BOX",
 								"type": "FILE",
-								"name": "controlComponentBallotBoxPayload_([1-4])\\.json"
+								"name": "controlComponentBallotBoxPayload_([1-4])\\.json",
+								"count": 4
 							},
 							{
 								"key": "CONTROL_COMPONENT_SHUFFLE",
 								"type": "FILE",
-								"name": "controlComponentShufflePayload_([1-4])\\.json"
+								"name": "controlComponentShufflePayload_([1-4])\\.json",
+								"count": 4
 							},
 							{
 								"key": "TALLY_COMPONENT_SHUFFLE",
 								"type": "FILE",
-								"name": "tallyComponentShufflePayload\\.json"
+								"name": "tallyComponentShufflePayload\\.json",
+								"count": 1
 							},
 							{
 								"key": "TALLY_COMPONENT_VOTES",
 								"type": "FILE",
-								"name": "tallyComponentVotesPayload\\.json"
+								"name": "tallyComponentVotesPayload\\.json",
+								"count": 1
 							}
 						]
 					}

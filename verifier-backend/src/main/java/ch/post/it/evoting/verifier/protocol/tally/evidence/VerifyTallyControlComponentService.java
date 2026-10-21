@@ -27,7 +27,6 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -102,10 +101,11 @@ public class VerifyTallyControlComponentService extends AbstractVerificationServ
 	}
 
 	/**
-	 * Extract the {@link SetupComponentTallyDataPayload} and {@link TallyComponentVotesPayload} to create a mapping between the ballot box default
-	 * title and the {@link TallyComponentVotesPayload}.
+	 * Extract the {@link TallyComponentVotesPayload} to create a mapping between the authorization and the
+	 * {@link TallyComponentVotesPayload}.
 	 */
-	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(final Path inputDirectoryPath,
+	private ImmutableMap<AuthorizationType, TallyComponentVotesPayload> getAuthorizationNameToTallyComponentVotesPayloadMap(
+			final Path inputDirectoryPath,
 			final ElectionEventContextPayload electionEventContextPayload, final Configuration electionEventConfiguration) {
 
 		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload payload) {
@@ -114,19 +114,15 @@ public class VerifyTallyControlComponentService extends AbstractVerificationServ
 		return electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
 				.map(verificationCardSetContext -> {
 					final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
-					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-
-					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = extractionService.getSetupComponentTallyDataPayload(
-							inputDirectoryPath, verificationCardSetId);
-					final String ballotBoxDefaultTitle = setupComponentTallyDataPayload.getBallotBoxDefaultTitle();
 
 					final AuthorizationType authorization = electionEventConfiguration.getAuthorizations()
 							.getAuthorization().stream()
-							.filter(authorizationType -> authorizationType.getAuthorizationName().equals(ballotBoxDefaultTitle))
+							.filter(authorizationType -> authorizationType.getAuthorizationIdentification()
+									.equals(verificationCardSetContext.getAuthorizationIdentification()))
 							.collect(MoreCollectors.onlyElement());
 
-					final TallyComponentVotesPayload tallyComponentVotesPayload = extractionService.getTallyComponentVotesPayload(
-							inputDirectoryPath, ballotBoxId);
+					final TallyComponentVotesPayload tallyComponentVotesPayload = extractionService.getTallyComponentVotesPayload(inputDirectoryPath,
+							ballotBoxId);
 
 					return new TallyComponentVotesTuple(authorization, tallyComponentVotesPayload);
 				})

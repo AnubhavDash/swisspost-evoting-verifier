@@ -78,7 +78,6 @@ class VerifyVerificationCardSetIdsConsistencyServiceTest extends SetupVerificati
 				setupComponentTallyDataPayload.getElectionEventId(),
 				otherVerificationCardSetId,
 				setupComponentTallyDataPayload.getVerificationCardIds(),
-				setupComponentTallyDataPayload.getBallotBoxDefaultTitle(),
 				setupComponentTallyDataPayload.getVerificationCardPublicKeys(),
 				setupComponentTallyDataPayload.getSignature()))
 				.when(electionDataExtractionServiceSpy).getSetupComponentTallyDataPayload(datasetPath, verificationCardSetId);

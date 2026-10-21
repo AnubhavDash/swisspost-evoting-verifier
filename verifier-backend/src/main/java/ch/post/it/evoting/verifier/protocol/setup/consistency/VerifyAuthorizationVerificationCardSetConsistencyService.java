@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.verifier.protocol.setup.consistency;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -28,14 +29,20 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContextFactory;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
+import ch.post.it.evoting.evotinglibraries.xml.mapper.PresentationGroupsMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
 import ch.post.it.evoting.verifier.backend.Category;
@@ -54,7 +61,8 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 
 	private final ElectionDataExtractionService extractionService;
 
-	protected VerifyAuthorizationVerificationCardSetConsistencyService(final ResultPublisherService resultPublisherService,
+	protected VerifyAuthorizationVerificationCardSetConsistencyService(
+			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService extractionService) {
 		super(resultPublisherService);
 		this.extractionService = extractionService;
@@ -94,9 +102,6 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 
 		checkNotNull(electionEventConfiguration);
 		checkNotNull(electionEventContext);
-		checkArgument(electionEventContext.verificationCardSetContexts().stream()
-						.allMatch(vcs -> vcs.getVerificationCardSetAlias().startsWith(VERIFICATION_CARD_SET_PREFIX)),
-				"All verification card set aliases must start with the prefix 'vcs_'.");
 
 		// Require.
 		final Set<String> authorizationIdentifications = electionEventConfiguration.getAuthorizations().getAuthorization().stream()
@@ -123,19 +128,32 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 				numberOfVoters);
 
 		// Operation.
+		// 1.
 		final ImmutableMap<String, Long> N = ImmutableMap.from(electionEventConfiguration.getRegister().getVoter().stream()
 				.collect(Collectors.groupingBy(VoterType::getAuthorization, Collectors.counting())));
 
-		final ImmutableMap<String, ImmutableSet<String>> DoI = electionEventConfiguration.getAuthorizations()
+		// 2.
+		final PresentationGroupsType presentationGroupsType = electionEventConfiguration.getContest().getPresentationGroups();
+		final ImmutableList<PresentationGroup> presentationGroups = presentationGroupsType.getPresentationGroup().stream()
+				.map(presentationGroupType ->
+						PresentationGroupsMapper.INSTANCE.presentationGroupTypeToPresentationGroup(electionEventConfiguration, presentationGroupType))
+				.collect(toImmutableList());
+
+		final ImmutableMap<String, ElectoralModelContext> Lambda = electionEventConfiguration.getAuthorizations()
 				.getAuthorization().stream()
 				.collect(toImmutableMap(
 						AuthorizationType::getAuthorizationIdentification,
-						a -> a.getAuthorizationObject().stream()
-								.map(AuthorizationObjectType::getDomainOfInfluence)
-								.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
-								.collect(toImmutableSet())
+						a -> {
+							final ImmutableList<String> dois = a.getAuthorizationObject().stream()
+									.map(AuthorizationObjectType::getDomainOfInfluence)
+									.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
+									.collect(toImmutableList());
+
+							return ElectoralModelContextFactory.create(presentationGroups, dois);
+						}
 				));
 
+		// 3.
 		final ImmutableSet<Tuple> A = electionEventConfiguration.getAuthorizations().getAuthorization().stream()
 				.map(a -> new Tuple(
 						a.getAuthorizationIdentification(),
@@ -144,11 +162,12 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 						LocalDateTimeUtils.fromXMLGregorianCalendar(a.getAuthorizationFromDate()),
 						LocalDateTimeUtils.fromXMLGregorianCalendar(a.getAuthorizationToDate()),
 						a.getAuthorizationGracePeriod(),
-						DoI.get(a.getAuthorizationIdentification()), // DoI_a
+						Lambda.get(a.getAuthorizationIdentification()), // Lambda_a
 						N.get(a.getAuthorizationIdentification()) // N_a
 				))
 				.collect(toImmutableSet());
 
+		// 4.
 		final ImmutableSet<Tuple> V = electionEventContext.verificationCardSetContexts().stream()
 				.map(vcs -> new Tuple(
 						vcs.getVerificationCardSetAlias().replaceFirst(VERIFICATION_CARD_SET_PREFIX, ""), // vcsAlias with vcs_ stripped
@@ -157,16 +176,17 @@ public class VerifyAuthorizationVerificationCardSetConsistencyService extends Ab
 						vcs.getBallotBoxStartTime(), // t_s_bb
 						vcs.getBallotBoxFinishTime(), // t_f_bb
 						vcs.getGracePeriod(),
-						vcs.getElectoralModelContext().domainsOfInfluence().toImmutableSet(), // DoI_vcs
+						vcs.getElectoralModelContext(), // Lambda_vcs
 						vcs.getNumberOfEligibleVoters() // N_E
 				))
 				.collect(toImmutableSet());
 
+		// 5.
 		return A.equals(V);
 	}
 
 	private record Tuple(String authorizationIdentification, String authorizationName, boolean authorizationTest, LocalDateTime authorizationFromDate,
-						 LocalDateTime authorizationToDate, int authorizationGracePeriod, ImmutableSet<String> domainOfInfluenceIdentifiers,
+						 LocalDateTime authorizationToDate, int authorizationGracePeriod, ElectoralModelContext electoralModelContext,
 						 long numberOfVoters) {
 	}
 }

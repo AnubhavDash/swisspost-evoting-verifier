@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -34,9 +33,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
@@ -65,55 +61,6 @@ class VerifyAuthorizationVerificationCardSetConsistencyServiceTest extends Setup
 
 		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
 		assertEquals(expectedResult, verificationResult);
-	}
-
-	@Test
-	@DisplayName("verification card set alias without the vcs_ prefix throws IllegalArgumentException")
-	void verifyNokVerificationCardSetAliasNoPrefix() {
-		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
-
-		final String wrongAlias = verificationCardSetContext.getVerificationCardSetAlias().replaceFirst("vcs_", "");
-
-		final VerificationCardSetContext verificationCardSetContextWrongAlias = new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetContext.getVerificationCardSetId())
-				.setVerificationCardSetAlias(wrongAlias)
-				.setVerificationCardSetDescription(verificationCardSetContext.getVerificationCardSetDescription())
-				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
-				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
-				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
-				.setGracePeriod(verificationCardSetContext.getGracePeriod())
-				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-				.setElectoralModelContext(verificationCardSetContext.getElectoralModelContext())
-				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfEligibleVoters())
-				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
-				.build();
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContextsModified = ImmutableList.of(verificationCardSetContextWrongAlias)
-				.append(verificationCardSetContexts.subList(1, verificationCardSetContexts.size()));
-
-		final ElectionEventContext electionEventContextModified = new ElectionEventContext(
-				electionEventContext.electionEventId(),
-				electionEventContext.electionEventAlias(),
-				electionEventContext.electionEventDescription(),
-				verificationCardSetContextsModified,
-				electionEventContext.startTime(),
-				electionEventContext.finishTime(),
-				electionEventContext.maximumNumberOfVotingOptions(),
-				electionEventContext.maximumNumberOfSelections(),
-				electionEventContext.maximumNumberOfWriteInsPlusOne(),
-				electionEventContext.presentationGroups()
-		);
-
-		final ElectionDataExtractionService extractionServiceSpy = spy(electionDataExtractionService);
-		doReturn(electionEventContextModified).when(extractionServiceSpy).getElectionEventContext(datasetPath);
-
-		final VerifyAuthorizationVerificationCardSetConsistencyService verificationNoPrefix = new VerifyAuthorizationVerificationCardSetConsistencyService(
-				resultPublisherServiceMock, extractionServiceSpy);
-
-		final IllegalArgumentException exception = assertThrowsExactly(IllegalArgumentException.class,
-				() -> verificationNoPrefix.verify(datasetPath));
-		assertEquals("All verification card set aliases must start with the prefix 'vcs_'.", exception.getMessage());
 	}
 
 	@Test
@@ -173,62 +120,6 @@ class VerifyAuthorizationVerificationCardSetConsistencyServiceTest extends Setup
 				.findFirst()
 				.orElseThrow()
 				.setAuthorization(to);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedFailure = VerificationResult.failure(verification.getVerificationDefinition(),
-				TranslationHelper.getFromResourceBundle(SetupVerificationSuite.RESOURCE_BUNDLE_NAME, "setup.verification314.nok.message"));
-		assertEquals(expectedFailure, verificationResult);
-	}
-
-	@Test
-	@DisplayName("domains of influence of an authorization in a different order is successful")
-	void verifyOkDifferentOrderDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		final List<AuthorizationObjectType> authorizationObject = configuration.getAuthorizations().getAuthorization().get(1)
-				.getAuthorizationObject();
-		final DomainOfInfluenceType domainOfInfluence = authorizationObject.getFirst().getDomainOfInfluence();
-		authorizationObject.getFirst().withDomainOfInfluence(authorizationObject.getLast().getDomainOfInfluence());
-		authorizationObject.getLast().withDomainOfInfluence(domainOfInfluence);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verificationResult);
-	}
-
-	@Test
-	@DisplayName("an authorization object pointing to an already present domain of influence is successful")
-	void verifyOkDuplicateDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		final List<AuthorizationObjectType> authorizationObject = configuration.getAuthorizations()
-				.getAuthorization()
-				.get(1)
-				.getAuthorizationObject();
-		final String existingDomainOfInfluenceIdentification = authorizationObject.getFirst()
-				.getDomainOfInfluence()
-				.getDomainOfInfluenceIdentification();
-		authorizationObject.add(new AuthorizationObjectType()
-				.withDomainOfInfluence(new DomainOfInfluenceType().withDomainOfInfluenceIdentification(existingDomainOfInfluenceIdentification))
-		);
-
-		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
-
-		final VerificationResult expectedResult = VerificationResult.success(verification.getVerificationDefinition());
-		assertEquals(expectedResult, verificationResult);
-	}
-
-	@Test
-	@DisplayName("replaced domain of influence of an authorization fails")
-	void verifyNokReplacedDoI() {
-		final Configuration configuration = electionDataExtractionService.getCantonConfig(datasetPath);
-		configuration.getAuthorizations()
-				.getAuthorization()
-				.getFirst()
-				.getAuthorizationObject()
-				.getFirst()
-				.getDomainOfInfluence()
-				.setDomainOfInfluenceIdentification(OTHER_DOMAIN_OF_INFLUENCE_IDENTIFICATION);
 
 		final VerificationResult verificationResult = verificationWithConfiguration(configuration).verify(datasetPath);
 

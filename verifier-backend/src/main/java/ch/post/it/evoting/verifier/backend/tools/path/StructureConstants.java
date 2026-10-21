@@ -20,6 +20,7 @@ final class StructureConstants {
 	static final String STRUCTURE_KEY = "key";
 	static final String STRUCTURE_TYPE = "type";
 	static final String STRUCTURE_NAME = "name";
+	static final String STRUCTURE_COUNT = "count";
 	static final String STRUCTURE_CONTENT = "content";
 
 	private StructureConstants() {

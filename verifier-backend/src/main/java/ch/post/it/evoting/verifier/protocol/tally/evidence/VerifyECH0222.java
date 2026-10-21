@@ -110,7 +110,7 @@ public class VerifyECH0222 {
 						os -> ech0222XmlFileRepository.write(os, delivery, TALLY_COMPONENT_ECH_0222));
 				final OutputToInputStreamConverter converterSignature = new OutputToInputStreamConverter();
 				final InputStream signedEch0222Input = converterSignature.convert(
-						os -> xmlSignatureService.genXMLSignature(eCH0222InputStream, os, signingKey, "eCH-0222:rawDataDelivery",
+						os -> xmlSignatureService.genXMLSignature(eCH0222InputStream, os, signingKey, null, "eCH-0222:rawDataDelivery",
 								"eCH-0222:extension"))) {
 			return getSignedDocument(signedEch0222Input);
 		} catch (final IOException e) {

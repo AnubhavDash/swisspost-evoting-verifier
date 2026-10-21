@@ -15,14 +15,19 @@
  */
 package ch.post.it.evoting.verifier.protocol.setup.consistency;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.verifier.backend.AbstractVerificationService;
 import ch.post.it.evoting.verifier.backend.Category;
 import ch.post.it.evoting.verifier.backend.VerificationDefinition;
@@ -69,32 +74,33 @@ public class VerifyVerificationCardIdsConsistencyService extends AbstractVerific
 		}
 	}
 
+	@SuppressWarnings("java:S117")
 	private boolean verifyVerificationCardIdsConsistency(final Path inputDirectoryPath) {
 		// Input.
-		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = electionDataExtractionService.getElectionEventContext(
-				inputDirectoryPath).verificationCardSetContexts();
-		final ImmutableList<Path> verificationCardSetIdPaths = electionDataExtractionService.getContextVerificationCardSetIdPaths(inputDirectoryPath);
+		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(inputDirectoryPath);
+		final ImmutableList<SetupComponentTallyDataPayload> setupComponentTallyDataPayloads = electionDataExtractionService.getSetupComponentTallyDataPayloads(
+				inputDirectoryPath).collect(ImmutableList.toImmutableList());
 
 		// Operation.
-		return verificationCardSetIdPaths.stream()
-				.parallel()
-				.map(verificationCardSetIdPath -> {
-					final String verificationCardSetId = verificationCardSetIdPath.getFileName().toString();
+		final List<String> vc_all = new ArrayList<>();
+		for (final SetupComponentTallyDataPayload setupComponentTallyDataPayload : setupComponentTallyDataPayloads) {
+			final String vcs = setupComponentTallyDataPayload.getVerificationCardSetId();
+			final ImmutableList<String> vc_vcs = setupComponentTallyDataPayload.getVerificationCardIds();
 
-					final ImmutableList<String> setupComponentTallyDataVerificationCardIds = electionDataExtractionService.getSetupComponentTallyDataPayload(
-							inputDirectoryPath, verificationCardSetId).getVerificationCardIds();
+			final int N_E = electionEventContext.verificationCardSetContexts().stream()
+					.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(vcs))
+					.collect(MoreCollectors.onlyElement())
+					.getNumberOfEligibleVoters();
 
-					final int numberOfEligibleVoters = verificationCardSetContexts.stream()
-							.parallel()
-							.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))
-							.collect(MoreCollectors.onlyElement())
-							.getNumberOfEligibleVoters();
+			if (vc_vcs.size() != N_E) {
+				return false;
+			}
 
-					// The SetupComponentTallyData payload ensures no verification card id are duplicates.
-					return setupComponentTallyDataVerificationCardIds.size() == numberOfEligibleVoters;
-				})
-				.reduce(Boolean::logicalAnd)
-				.orElse(Boolean.FALSE);
+			vc_all.addAll(vc_vcs.asList());
+		}
+
+		// Corresponds to the if/else statement of the pseudo-code
+		return hasNoDuplicates(ImmutableList.from(vc_all));
 	}
 
 }
