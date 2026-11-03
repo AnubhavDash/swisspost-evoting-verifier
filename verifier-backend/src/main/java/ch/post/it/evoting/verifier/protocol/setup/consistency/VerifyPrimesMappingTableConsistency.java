@@ -37,7 +37,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.xml.primesmappingtable.PartialPrimesMappingTableEntryBuilder;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
@@ -106,27 +105,33 @@ public class VerifyPrimesMappingTableConsistency {
 	 */
 	private boolean verifyBijectiveMappingOfUnion(final ElectionEventContext electionEventContext) {
 
-		final ImmutableSet<PrimesMappingTableEntry> primesMappingTableEntries = electionEventContext.verificationCardSetContexts().stream()
+		record VotingOptionsPair(ActualVotingOption actualVotingOption, PrimeGqElement encodedVotingOption) {
+		}
+
+		final ImmutableSet<VotingOptionsPair> votingOptionsPairs = electionEventContext.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
 				.map(PrimesMappingTable::pTable)
 				.flatMap(GroupVector::stream)
+				.map(primesMappingTableEntry -> new VotingOptionsPair(
+						primesMappingTableEntry.actualVotingOption(),
+						primesMappingTableEntry.encodedVotingOption())
+				).collect(toImmutableSet());
+
+		final ImmutableSet<ActualVotingOption> actualVotingOptions = votingOptionsPairs.stream()
+				.map(VotingOptionsPair::actualVotingOption)
 				.collect(toImmutableSet());
 
-		final ImmutableSet<PrimeGqElement> encodedVotingOptions = primesMappingTableEntries.stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
+		final ImmutableSet<PrimeGqElement> encodedVotingOptions = votingOptionsPairs.stream()
+				.map(VotingOptionsPair::encodedVotingOption)
 				.collect(toImmutableSet());
 
-		final ImmutableSet<ActualVotingOption> actualVotingOptions = primesMappingTableEntries.stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.collect(toImmutableSet());
-
-		final boolean correctMapping = primesMappingTableEntries.size() == encodedVotingOptions.size() &&
-				primesMappingTableEntries.size() == actualVotingOptions.size();
-		if (!correctMapping) {
+		final boolean bijectiveMapping = votingOptionsPairs.size() == actualVotingOptions.size() &&
+				votingOptionsPairs.size() == encodedVotingOptions.size();
+		if (!bijectiveMapping) {
 			LOGGER.error(
 					"The mapping of the actual voting options and encoded voting options is not bijective in the union of the primes mapping tables of all verification card sets.");
 		}
-		return correctMapping;
+		return bijectiveMapping;
 	}
 
 	/**

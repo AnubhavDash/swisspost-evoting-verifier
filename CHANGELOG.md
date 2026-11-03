@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.7.2.1
+
+Release 1.7.2.1 is a minor maintenance patch containing the following changes:
+
+* Loosen bijectivity check in the VerifyPrimesMappingTableConsistency verification.
+
 ## Release 1.7.2
 
 Release 1.7.2 is a minor maintenance release containing the following changes:
