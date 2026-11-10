@@ -33,6 +33,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -47,6 +48,7 @@ import net.lingala.zip4j.io.outputstream.ZipOutputStream;
 import net.lingala.zip4j.model.ZipParameters;
 import net.lingala.zip4j.model.enums.CompressionLevel;
 
+@DisplayName("DatasetService with")
 class DatasetServiceTest {
 
 	private static final String DATASET_CONTEXT_EXPECTED_FILE = "configuration-anonymized.xml";
@@ -71,6 +73,7 @@ class DatasetServiceTest {
 	}
 
 	@ParameterizedTest
+	@DisplayName("a dataset matching the expected type unpacks it")
 	@MethodSource()
 	void testUnpackDataset(
 			final DatasetType expectedType,
@@ -100,6 +103,7 @@ class DatasetServiceTest {
 	}
 
 	@ParameterizedTest
+	@DisplayName("dataset not matching the expected type throws IllegalStateException")
 	@MethodSource()
 	void testUnpackWrongDatasetType(
 			final DatasetType expectedType,
@@ -128,6 +132,7 @@ class DatasetServiceTest {
 	}
 
 	@Test
+	@DisplayName("dataset without a known structure throws IllegalStateException")
 	void testUnpackNoDatasetTypeFound() throws IOException {
 		final String zipName = "tmp.zip";
 		final String filename1 = "file1.txt";

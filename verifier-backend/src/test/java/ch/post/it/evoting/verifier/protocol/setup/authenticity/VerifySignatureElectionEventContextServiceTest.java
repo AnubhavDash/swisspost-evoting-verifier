@@ -67,13 +67,14 @@ import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
 import tools.jackson.databind.deser.DeserializationContextExt;
 
+@DisplayName("VerifySignatureElectionEventContextService with")
 class VerifySignatureElectionEventContextServiceTest extends SetupVerificationTest {
 
 	private Hash hash;
 	private Base64 base64;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		verification = new VerifySignatureElectionEventContextService(resultPublisherServiceMock, electionDataExtractionService,
 				datasetSignatureVerification);
 
@@ -82,11 +83,13 @@ class VerifySignatureElectionEventContextServiceTest extends SetupVerificationTe
 	}
 
 	@Test
+	@DisplayName("dataset path without required files throws UncheckedIOException")
 	void testAbsentFileDoesNotVerify() {
 		assertThrows(Exception.class, () -> verification.verify(Path.of("")));
 	}
 
 	@Test
+	@DisplayName("valid election event context payload signature is successful")
 	void testOK() {
 		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
 
@@ -94,6 +97,7 @@ class VerifySignatureElectionEventContextServiceTest extends SetupVerificationTe
 	}
 
 	@Test
+	@DisplayName("invalid election event context payload signature fails")
 	void testNOK() throws SignatureException {
 		final ElectionEventContextPayload electionEventContextPayload = electionDataExtractionService.getElectionEventContextPayload(datasetPath);
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## Release 1.7.2.1
+
+Release 1.7.2.1 is a minor maintenance patch containing the following changes:
+
+* Loosen bijectivity check in the VerifyPrimesMappingTableConsistency verification.
+
+## Release 1.7.2
+
+Release 1.7.2 is a minor maintenance release containing the following changes:
+
+* Improved the performance and robustness of tally verifications.
+* Added VerifySignatureSetup verification to tally mode as a defense-in-depth measure.
+* Strengthened input validation by requiring tally datasets to contain exactly one eCH-0222 file.
+* Fixed an issue with digest value confusion that could cause the verifier to accept a modified eCH-0222 file.
+* Replaced VerifyTotalVotersConsistency with VerifyAuthorizationVerificationCardSetConsistency (feedback from Thomas Haines and Olivier Pereira).
+* Strengthened VerifyTallyControlComponent by relying on the election event context payload to create Map_decodedVotes and Map_writeIns.
+* Strengthened VerifyVerificationCardIdsConsistency by checking that verification card IDs are unique across all verification card sets (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Extended VerifyPrimesMappingTableConsistency with bijection requirement, removed semantic information normalization and strengthened consistency checks.
+* Improved configuration XML identifier validation and validation-state handling.
+* Ensured verification results are reset when loading a new context dataset, so the displayed verification status reflects the current dataset.
+* Improved cryptographic performance with group-value caching and fixed-base exponentiation tables.
+* Moved verifications into the protocol package and aligned their names.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.7.1
 
 Release 1.7.1 is a minor maintenance patch containing the following changes:

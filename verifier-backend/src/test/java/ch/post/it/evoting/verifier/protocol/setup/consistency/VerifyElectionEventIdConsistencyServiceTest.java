@@ -65,7 +65,6 @@ class VerifyElectionEventIdConsistencyServiceTest extends SetupVerificationTest 
 						inconsistentElectionEventId,
 						setupComponentTallyDataPayload.getVerificationCardSetId(),
 						setupComponentTallyDataPayload.getVerificationCardIds(),
-						setupComponentTallyDataPayload.getBallotBoxDefaultTitle(),
 						setupComponentTallyDataPayload.getVerificationCardPublicKeys(),
 						setupComponentTallyDataPayload.getSignature())
 				);

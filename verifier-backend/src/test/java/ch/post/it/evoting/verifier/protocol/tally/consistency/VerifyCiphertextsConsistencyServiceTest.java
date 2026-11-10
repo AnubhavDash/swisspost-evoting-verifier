@@ -21,6 +21,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyCiphertextsConsistencyService with")
 class VerifyCiphertextsConsistencyServiceTest extends TallyVerificationTest {
 
 	private static PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
@@ -42,6 +44,7 @@ class VerifyCiphertextsConsistencyServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void testVerifyOk() {
 		final VerificationResult verificationResult = verification.verify(datasetPath);
 
@@ -50,6 +53,7 @@ class VerifyCiphertextsConsistencyServiceTest extends TallyVerificationTest {
 	}
 
 	@Test
+	@DisplayName("number of allowed write-ins plus one larger than the ciphertext sizes fails")
 	void testVerifyNokBallotBoxCiphertexts() {
 		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(datasetPath);
 		final PrimesMappingTable primesMappingTable = electionEventContext.verificationCardSetContexts().get(0).getPrimesMappingTable();

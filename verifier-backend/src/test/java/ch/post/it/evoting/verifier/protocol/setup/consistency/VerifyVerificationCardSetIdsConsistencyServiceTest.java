@@ -37,6 +37,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyVerificationCardSetIdsConsistencyService with")
 class VerifyVerificationCardSetIdsConsistencyServiceTest extends SetupVerificationTest {
 
 	@BeforeAll
@@ -77,7 +78,6 @@ class VerifyVerificationCardSetIdsConsistencyServiceTest extends SetupVerificati
 				setupComponentTallyDataPayload.getElectionEventId(),
 				otherVerificationCardSetId,
 				setupComponentTallyDataPayload.getVerificationCardIds(),
-				setupComponentTallyDataPayload.getBallotBoxDefaultTitle(),
 				setupComponentTallyDataPayload.getVerificationCardPublicKeys(),
 				setupComponentTallyDataPayload.getSignature()))
 				.when(electionDataExtractionServiceSpy).getSetupComponentTallyDataPayload(datasetPath, verificationCardSetId);

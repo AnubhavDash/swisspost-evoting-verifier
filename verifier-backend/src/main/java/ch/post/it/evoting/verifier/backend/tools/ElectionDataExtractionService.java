@@ -17,6 +17,7 @@ package ch.post.it.evoting.verifier.backend.tools;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.xml.ConfigurationIdentifierValidator.validateUniqueIdentifiers;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
@@ -87,12 +88,14 @@ public class ElectionDataExtractionService {
 	 *
 	 * @param inputDirectoryPath the root directory containing project files.
 	 * @return the canton config as {@link Configuration} found in the project files, at the expected location if it exists.
-	 * @throws NullPointerException if {@code inputDirectoryPath} is null.
-	 * @throws UncheckedIOException if the file cannot be deserialized to a Configuration.
+	 * @throws NullPointerException     if {@code inputDirectoryPath} is null.
+	 * @throws UncheckedIOException     if the file cannot be deserialized to a Configuration.
+	 * @throws IllegalArgumentException if the configuration contains invalid duplicate identifiers.
 	 */
 	public Configuration getCantonConfig(final Path inputDirectoryPath) {
 		final PathNode configurationPathNode = pathService.buildFromRootPath(StructureKey.CONFIGURATION_ANONYMIZED, inputDirectoryPath);
-		return configurationXmlFileRepository.read(configurationPathNode.getPath(), XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
+		return validateUniqueIdentifiers(configurationXmlFileRepository.read(configurationPathNode.getPath(), XsdConstants.CANTON_CONFIG_XSD,
+				Configuration.class));
 	}
 
 	/**

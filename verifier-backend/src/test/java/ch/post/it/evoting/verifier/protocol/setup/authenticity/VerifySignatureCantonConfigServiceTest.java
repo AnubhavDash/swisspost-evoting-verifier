@@ -32,19 +32,21 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.XMLSignatureService;
 import ch.post.it.evoting.verifier.protocol.authenticity.DatasetSignatureFactory;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifySignatureCantonConfigService with")
 class VerifySignatureCantonConfigServiceTest extends SetupVerificationTest {
 
 	private KeyStore keyStoreMock;
 	private XMLSignatureService xmlSignatureServiceMock;
 
 	@BeforeEach
-	void setUpAll() {
+	void setUp() {
 		keyStoreMock = spy(new DatasetSignatureFactory().getKeystore());
 		xmlSignatureServiceMock = spy(xmlSignatureService);
 		verification = new VerifySignatureCantonConfigService(resultPublisherServiceMock, electionDataExtractionService, xmlSignatureServiceMock,
@@ -52,21 +54,24 @@ class VerifySignatureCantonConfigServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid canton config signature is successful")
 	void testOK() {
 		final Path configurationPath = electionDataExtractionService.getCantonConfigPath(datasetPath);
 
-		assertTrue(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath), "the signature is not valid");
+		assertTrue(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath));
 	}
 
 	@Test
+	@DisplayName("invalid canton config XML signature fails")
 	void testNOK() {
 		final Path configurationPath = electionDataExtractionService.getCantonConfigPath(datasetPath);
 		doReturn(false).when(xmlSignatureServiceMock).verifyXMLSignature(any(), any());
 
-		assertFalse(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath), "the signature is not valid");
+		assertFalse(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath));
 	}
 
 	@Test
+	@DisplayName("wrong verification key fails")
 	void testVerificationKeyNOK() throws KeyStoreException, NoSuchAlgorithmException {
 		final Path configurationPath = electionDataExtractionService.getCantonConfigPath(datasetPath);
 		final Certificate certificateMock = mock(Certificate.class);
@@ -76,6 +81,6 @@ class VerifySignatureCantonConfigServiceTest extends SetupVerificationTest {
 		doReturn(keyPair.getPublic()).when(certificateMock).getPublicKey();
 		doReturn(certificateMock).when(keyStoreMock).getCertificate(any());
 
-		assertFalse(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath), "the signature is not valid");
+		assertFalse(((VerifySignatureCantonConfigService) verification).verifySignatureCantonConfig(configurationPath));
 	}
 }

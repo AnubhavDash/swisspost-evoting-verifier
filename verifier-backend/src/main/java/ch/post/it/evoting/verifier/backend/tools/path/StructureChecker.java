@@ -16,9 +16,11 @@
 package ch.post.it.evoting.verifier.backend.tools.path;
 
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_CONTENT;
+import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_COUNT;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_KEY;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_NAME;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_TYPE;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import tools.jackson.databind.JsonNode;
 
@@ -84,16 +86,18 @@ class StructureChecker {
 	private static void checkFileNodeIntegrity(final JsonNode node) {
 		final JsonNode key = node.path(STRUCTURE_KEY);
 		final JsonNode name = node.path(STRUCTURE_NAME);
+		final JsonNode count = node.path(STRUCTURE_COUNT);
 
 		final String type = node.path(STRUCTURE_TYPE).asString();
 		checkNodeMissing(key, STRUCTURE_KEY, type);
 		checkNodeMissing(name, STRUCTURE_NAME, type);
+		checkNodeMissing(count, STRUCTURE_COUNT, type);
+
+		checkArgument(count.asInt() > 0, "Count must be greater than 0. [node: %s]", key);
 	}
 
 	private static void checkNodeMissing(final JsonNode node, final String field, final String type) {
-		if (node.isMissingNode()) {
-			throw new IllegalArgumentException(String.format("Mandatory %s is missing in %s node.", field, type));
-		}
+		checkArgument(!node.isMissingNode(), "Mandatory %s is missing in %s node.", field, type);
 	}
 
 }

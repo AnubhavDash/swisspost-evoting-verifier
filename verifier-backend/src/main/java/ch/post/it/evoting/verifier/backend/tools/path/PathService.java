@@ -17,11 +17,13 @@ package ch.post.it.evoting.verifier.backend.tools.path;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_CONTENT;
+import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_COUNT;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_KEY;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_NAME;
 import static ch.post.it.evoting.verifier.backend.tools.path.StructureConstants.STRUCTURE_TYPE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
 import java.io.IOException;
@@ -48,8 +50,9 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class PathService {
-	private final Map<StructureKey, StructureNode> structureMap = new EnumMap<>(StructureKey.class);
+
 	private final JsonNode rootNode;
+	private final Map<StructureKey, StructureNode> structureMap = new EnumMap<>(StructureKey.class);
 
 	public PathService() {
 		final ObjectMapper mapper = new ObjectMapper();
@@ -58,7 +61,6 @@ public class PathService {
 		StructureChecker.process(rootNode);
 
 		addMapEntry(rootNode, Paths.get(""));
-
 	}
 
 	/**
@@ -228,8 +230,9 @@ public class PathService {
 			// Register current node as long as it is not a dynamic name folder.
 			final PathType type = PathType.valueOf(node.path(STRUCTURE_TYPE).asString());
 			final String key = node.path(STRUCTURE_KEY).asString();
+			final int count = node.path(STRUCTURE_COUNT).asInt();
 			if (startKey == null || startKey.equals(key)) {
-				structureMap.put(StructureKey.valueOf(key), new StructureNode(type, parentPath, currentName, dynamicAncestor));
+				structureMap.put(StructureKey.valueOf(key), new StructureNode(type, parentPath, currentName, count, dynamicAncestor));
 			}
 
 			// If the current node is a folder or dynamic folder, recursively continue.
@@ -250,7 +253,6 @@ public class PathService {
 	 */
 	private void recursiveCheckStructureKeysExistence(final JsonNode currentNode, final Path parentPath) {
 		for (final JsonNode node : currentNode) {
-
 			final StructureKey structureKey = StructureKey.valueOf(node.path(STRUCTURE_KEY).asString());
 			final StructureNode structureNode = getStructureNode(structureKey);
 			// Building the node's path internally checks the existence of the file/directory.
@@ -259,6 +261,14 @@ public class PathService {
 					buildFromRootPath(structureKey, parentPath);
 
 			final PathType type = structureNode.type();
+
+			final int count = structureNode.count();
+			if (PathType.FILE.equals(type)) {
+				final int numberOfPaths = pathNode.getRegexPaths().size();
+				checkState(numberOfPaths == count, "Unexpected number of files found. [key: %s, expected: %s, actual: %s]", structureKey, count,
+						numberOfPaths);
+			}
+
 			final JsonNode content = node.path(STRUCTURE_CONTENT);
 			if (PathType.DYNAMIC_DIRECTORY.equals(type)) {
 				pathNode.getRegexPaths().forEach(regexPath ->

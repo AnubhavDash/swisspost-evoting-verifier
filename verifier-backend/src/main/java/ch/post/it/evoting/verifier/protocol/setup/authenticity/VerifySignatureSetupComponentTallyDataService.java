@@ -46,7 +46,7 @@ public class VerifySignatureSetupComponentTallyDataService extends AbstractVerif
 
 	private final SignatureVerification signatureVerification;
 
-	protected VerifySignatureSetupComponentTallyDataService(
+	public VerifySignatureSetupComponentTallyDataService(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final SignatureVerification signatureVerification) {

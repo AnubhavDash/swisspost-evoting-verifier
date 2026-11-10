@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.verifier.backend.VerificationResult;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyCCMAndCCRSchnorrProofsConsistencyService with")
 class VerifyCCMAndCCRSchnorrProofsConsistencyServiceTest extends SetupVerificationTest {
 
 	@BeforeAll

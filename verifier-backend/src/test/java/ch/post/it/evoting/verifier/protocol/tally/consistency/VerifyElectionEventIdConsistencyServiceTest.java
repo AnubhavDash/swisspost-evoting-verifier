@@ -34,6 +34,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.tally.TallyVerificationTest;
 
+@DisplayName("VerifyElectionEventIdConsistencyService with")
 class VerifyElectionEventIdConsistencyServiceTest extends TallyVerificationTest {
 
 	@BeforeAll

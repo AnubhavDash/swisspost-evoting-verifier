@@ -24,6 +24,7 @@ import static org.mockito.Mockito.spy;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -36,6 +37,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyEncryptionParametersService with")
 class VerifyEncryptionParametersServiceTest extends SetupVerificationTest {
 
 	private static VerifyEncryptionParameters verifyEncryptionParameters;
@@ -54,6 +56,7 @@ class VerifyEncryptionParametersServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("valid input files is successful")
 	void executeTestOK() {
 		final VerificationResult result;
 		try (final MockedStatic<SecurityLevelConfig> mocked = mockStatic(SecurityLevelConfig.class)) {
@@ -66,6 +69,7 @@ class VerifyEncryptionParametersServiceTest extends SetupVerificationTest {
 	}
 
 	@Test
+	@DisplayName("algorithm returning false fails")
 	void executeTestNOK() {
 		doReturn(false).when(verifyEncryptionParameters).verifyEncryptionParameters(any(), any(), any(), any());
 

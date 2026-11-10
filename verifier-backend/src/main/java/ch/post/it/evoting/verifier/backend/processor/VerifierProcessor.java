@@ -16,6 +16,7 @@
 package ch.post.it.evoting.verifier.backend.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -81,6 +82,7 @@ import ch.post.it.evoting.verifier.backend.tools.DatasetService;
 import ch.post.it.evoting.verifier.backend.tools.DatasetType;
 import ch.post.it.evoting.verifier.backend.tools.DirectoryService;
 import ch.post.it.evoting.verifier.backend.tools.ElectionDataExtractionService;
+import ch.post.it.evoting.verifier.backend.tools.path.PathService;
 
 @Component
 public class VerifierProcessor {
@@ -93,6 +95,7 @@ public class VerifierProcessor {
 	private static final String PRE_TALLY = PreTallyEvent.TYPE;
 
 	private final ApplicationContext applicationContext;
+	private final PathService pathService;
 	private final ApplicationEventPublisher applicationEventPublisher;
 	private final DatasetService datasetService;
 	private final ElectionDataExtractionService electionDataExtractionService;
@@ -109,6 +112,7 @@ public class VerifierProcessor {
 
 	public VerifierProcessor(
 			final ApplicationContext applicationContext,
+			final PathService pathService,
 			final ApplicationEventPublisher applicationEventPublisher,
 			final DatasetService datasetService,
 			final ElectionDataExtractionService electionDataExtractionService,
@@ -118,6 +122,7 @@ public class VerifierProcessor {
 			final char[] importDecryptionPassword,
 			final GqGroupCacheWarmUpProperties gqGroupCacheWarmUpProperties) {
 		this.applicationContext = applicationContext;
+		this.pathService = pathService;
 		this.applicationEventPublisher = applicationEventPublisher;
 		this.datasetService = datasetService;
 		this.electionDataExtractionService = electionDataExtractionService;
@@ -176,10 +181,13 @@ public class VerifierProcessor {
 	private void setDatasetContext(final String filename, final Path filePath) throws DatasetExtractionException {
 		checkNotNull(filename);
 		checkNotNull(filePath);
+		validateCiphertextSize(filePath);
 
 		if (this.contextDataset != null) {
 			datasetService.clean(contextDataset, false);
 		}
+		this.contextDataset = null;
+		this.datasetConfigurationContext = null;
 		this.tallyDataset = null;
 		this.datasetConfigurationTally = null;
 
@@ -199,6 +207,12 @@ public class VerifierProcessor {
 		}
 
 		final Path inputDirectory = unpackDataset(contextDataset);
+
+		try {
+			pathService.checkStructureKeysExistence(DatasetType.CONTEXT.getRootStructureKey(), inputDirectory);
+		} catch (final UncheckedIOException | IllegalStateException e) {
+			throw new DatasetExtractionException("The dataset structure could not be validated.", e);
+		}
 
 		// Get election event id and number of voters from election event context.
 		final ElectionEventContext electionEventContext = electionDataExtractionService.getElectionEventContext(inputDirectory);
@@ -287,6 +301,7 @@ public class VerifierProcessor {
 		checkNotNull(filename);
 		checkNotNull(filePath);
 		checkNotNull(datasetConfigurationContext, "A context dataset must be uploaded first.");
+		validateCiphertextSize(filePath);
 
 		if (tallyDataset != null) {
 			datasetService.clean(tallyDataset, true);
@@ -298,7 +313,13 @@ public class VerifierProcessor {
 			throw new DatasetExtractionException("Could not download tally dataset.");
 		}
 
-		unpackDataset(tallyDataset);
+		final Path inputDirectory = unpackDataset(tallyDataset);
+
+		try {
+			pathService.checkStructureKeysExistence(DatasetType.TALLY.getRootStructureKey(), inputDirectory);
+		} catch (final UncheckedIOException | IllegalStateException e) {
+			throw new DatasetExtractionException("The dataset structure could not be validated.", e);
+		}
 
 		final String datasetHash;
 		try {

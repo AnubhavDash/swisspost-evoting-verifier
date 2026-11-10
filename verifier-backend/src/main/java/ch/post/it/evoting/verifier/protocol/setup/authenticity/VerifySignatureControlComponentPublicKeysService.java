@@ -50,7 +50,7 @@ public class VerifySignatureControlComponentPublicKeysService extends AbstractVe
 
 	private final SignatureVerification signatureVerification;
 
-	protected VerifySignatureControlComponentPublicKeysService(
+	public VerifySignatureControlComponentPublicKeysService(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final SignatureVerification signatureVerification) {

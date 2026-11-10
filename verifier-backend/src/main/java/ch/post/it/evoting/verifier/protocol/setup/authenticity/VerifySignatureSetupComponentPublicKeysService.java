@@ -46,7 +46,7 @@ public class VerifySignatureSetupComponentPublicKeysService extends AbstractVeri
 
 	private final SignatureVerification signatureVerification;
 
-	protected VerifySignatureSetupComponentPublicKeysService(
+	public VerifySignatureSetupComponentPublicKeysService(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final SignatureVerification signatureVerification) {

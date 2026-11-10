@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.verifier.backend.processor.VerifierProcessor;
 
 @SpringBootTest(classes = Application.class)
 @ActiveProfiles("test")
+@DisplayName("VerificationIdCoherence with")
 class VerificationIdCoherenceTest {
 
 	@MockitoBean
@@ -53,42 +55,38 @@ class VerificationIdCoherenceTest {
 	VerifierProcessor verifierProcessor;
 
 	@Test
+	@DisplayName("verification ids of all registered verifications in the expected format is successful")
 	void validateIdFormat() {
-		// given
 		final Pattern idPattern = Pattern.compile("^\\d{1,2}\\.\\d{2}$");
 		final Collection<AbstractVerificationService> verificationBeans = applicationContext.getBeansOfType(AbstractVerificationService.class).values();
 
-		// when
 		final ImmutableSet<String> invalidIds = verificationBeans.stream()
 				.map(AbstractVerificationService::getVerificationDefinition)
 				.map(VerificationDefinition::getId)
 				.filter(id -> !idPattern.matcher(id).matches())
 				.collect(toImmutableSet());
 
-		// then
 		assertThat(invalidIds).isEmpty();
 	}
 
 	@Test
+	@DisplayName("unique verification ids across all registered verifications is successful")
 	void validateIdsUnique() {
-		// given
 		final Set<String> state = new HashSet<>();
 		final Collection<AbstractVerificationService> verificationBeans = applicationContext.getBeansOfType(AbstractVerificationService.class).values();
 
-		// when
 		final ImmutableSet<String> duplicates = verificationBeans.stream()
 				.map(AbstractVerificationService::getVerificationDefinition)
 				.map(VerificationDefinition::getId)
 				.filter(id -> !state.add(id))
 				.collect(toImmutableSet());
 
-		// then
 		assertThat(duplicates).isEmpty();
 	}
 
 	@Test
+	@DisplayName("verifications returned by the processor sorted by id is successful")
 	void validateSortingIsCorrect() {
-		// given
 		final ImmutableList<Double> idsAsDoubles = verifierProcessor.getVerifications("").stream()
 				.map(Verification::getVerificationId)
 				.map(Double::valueOf)
@@ -97,7 +95,6 @@ class VerificationIdCoherenceTest {
 				.sorted()
 				.collect(toImmutableList());
 
-		// when / then
 		assertThat(idsAsDoubles).containsExactlyElementsOf(expected);
 	}
 }

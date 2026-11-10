@@ -35,6 +35,7 @@ import ch.post.it.evoting.verifier.backend.tools.TranslationHelper;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationSuite;
 import ch.post.it.evoting.verifier.protocol.setup.SetupVerificationTest;
 
+@DisplayName("VerifyCCRChoiceReturnCodesPublicKeyConsistencyService with")
 class VerifyCCRChoiceReturnCodesPublicKeyConsistencyServiceTest extends SetupVerificationTest {
 
 	@BeforeAll

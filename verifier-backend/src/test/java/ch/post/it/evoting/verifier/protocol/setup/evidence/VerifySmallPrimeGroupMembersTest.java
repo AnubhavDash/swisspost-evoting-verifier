@@ -31,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 
+@DisplayName("VerifySmallPrimeGroupMembers with")
 class VerifySmallPrimeGroupMembersTest {
 
 	private final VerifySmallPrimeGroupMembers verifySmallPrimeGroupMembers = new VerifySmallPrimeGroupMembers();

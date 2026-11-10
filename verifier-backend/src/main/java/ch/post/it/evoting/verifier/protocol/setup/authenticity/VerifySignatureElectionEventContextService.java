@@ -46,7 +46,7 @@ public class VerifySignatureElectionEventContextService extends AbstractVerifica
 
 	private final SignatureVerification signatureVerification;
 
-	protected VerifySignatureElectionEventContextService(
+	public VerifySignatureElectionEventContextService(
 			final ResultPublisherService resultPublisherService,
 			final ElectionDataExtractionService electionDataExtractionService,
 			final SignatureVerification signatureVerification) {
