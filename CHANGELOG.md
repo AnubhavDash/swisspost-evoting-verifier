@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.7.2.2
+
+Release 1.7.2.2 is a minor maintenance patch containing the following changes:
+
+* Improved the display of majoritarian election results.
+* Updated Java version.
+
 ## Release 1.7.2.1
 
 Release 1.7.2.1 is a minor maintenance patch containing the following changes:

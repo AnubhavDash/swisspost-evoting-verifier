@@ -19,6 +19,7 @@ import {
     BallotBoxResults,
     ElectionInformation,
     ElectionTexts,
+    ElectionTypeSummary,
     getCandidateResult,
     getCandidateText,
     getListAdditionalVotesResult,
@@ -702,7 +703,10 @@ export class ExportToPdfService {
                 ),
             );
 
-            if (electionInformation.lists?.length) {
+            if (
+                electionInformation.lists?.length &&
+                electionInformation.election.typeOfElection === ElectionTypeSummary.Proportional
+            ) {
                 this.processElectionLists(config, electionInformation, ballotBoxResults);
             } else {
                 this.processElectionCandidates(config, electionInformation, ballotBoxResults);

@@ -1,6 +1,6 @@
 {
     "name": "verifier",
-    "version": "1.7.2-1",
+    "version": "1.7.2-2",
     "description": "Swiss Post Verifier",
     "license": "MIT",
     "main": "main.js",
